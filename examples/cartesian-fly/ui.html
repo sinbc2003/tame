@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>데카르트의 파리 — 좌표평면 도입</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      overflow: hidden;
+    }
+    .root {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      height: 100vh;
+    }
+    header.bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    header.bar h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    header.bar h1 .sub {
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 8px;
+      font-size: 13px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tabs button {
+      border: 0;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tabs button:hover { color: var(--ink); }
+    .tabs button.active {
+      background: var(--surface);
+      color: var(--curve);
+      box-shadow: 0 1px 2px rgba(62, 44, 27, 0.08);
+    }
+    .tabs button .key {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 11px;
+      color: var(--soft);
+      margin-left: 6px;
+    }
+    .score {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 14px;
+      color: var(--curve);
+      background: var(--surface-2);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .score strong { color: var(--accent); }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+    .stage {
+      position: relative;
+      padding: 20px;
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 1px 6px rgba(62, 44, 27, 0.08);
+      cursor: crosshair;
+      display: block;
+    }
+    aside.panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    aside.panel h2 {
+      margin: 0 0 4px 0;
+      font-size: 17px;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    aside.panel p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+    aside.panel p.muted {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .slide-frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      overflow-y: auto;
+    }
+    .slide-body .step-num {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .slide-body .step-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--curve);
+    }
+    .slide-body code {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .slide-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--soft); }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--surface);
+    }
+    .btn.primary:hover { background: var(--curve); border-color: var(--curve); }
+    .dots {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .dots span.active { background: var(--accent); }
+    .game-info {
+      padding: 16px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .game-info .target {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .game-info .target strong { color: var(--accent); }
+    .game-info .feedback {
+      font-size: 13px;
+      min-height: 20px;
+      color: var(--curve);
+      transition: color 0.2s;
+    }
+    .game-info .feedback.ok { color: var(--success); font-weight: 600; }
+    .game-info .feedback.err { color: var(--accent); }
+    .explore-info {
+      padding: 16px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .explore-info .coord {
+      font-family: 'D2Coding', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .explore-info .quad {
+      font-size: 13px;
+      color: var(--curve);
+    }
+    .explore-info .quad strong { color: var(--accent); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+    .hidden { display: none !important; }
+    .pulse {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.96); }
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <header class="bar">
+      <h1>데카르트의 파리<span class="sub">— 좌표평면의 발견</span></h1>
+      <div class="tabs" role="tablist">
+        <button class="active" data-mode="story">도입 스토리<span class="key">1</span></button>
+        <button data-mode="game">추측 게임<span class="key">2</span></button>
+        <button data-mode="explore">자유 탐색<span class="key">3</span></button>
+      </div>
+      <div class="score">맞힌 파리 <strong id="scoreVal">0</strong></div>
+    </header>
+
+    <main>
+      <div class="stage">
+        <canvas id="canvas"></canvas>
+      </div>
+      <aside class="panel" id="panel">
+
+        <section id="storyPanel" class="slide-frame">
+          <div>
+            <h2 id="storyTitle">데카르트의 천장</h2>
+            <p class="muted" id="storyLead">17세기 어느 날, 침대에 누운 데카르트의 시선이 천장에 앉은 파리를 좇았다.</p>
+          </div>
+          <div class="slide-body fade-in" id="storyBody"></div>
+          <div class="slide-controls">
+            <button class="btn" id="storyPrev">이전</button>
+            <button class="btn primary" id="storyNext">다음</button>
+            <div class="dots" id="storyDots"></div>
+          </div>
+        </section>
+
+        <section id="gamePanel" class="hidden">
+          <h2>파리의 좌표를 맞혀라</h2>
+          <p class="muted">캔버스의 빨간 파리를 보고 좌표를 입력하세요. 형식은 <code>(3, -2)</code> 또는 <code>3, -2</code> 모두 가능합니다.</p>
+          <div class="game-info">
+            <div class="target">현재 파리: <strong id="gameTarget">출제 중…</strong></div>
+            <div class="feedback" id="gameFeedback">아래 버튼을 눌러 좌표를 입력하세요.</div>
+            <div class="row">
+              <button class="btn primary" id="answerBtn">좌표 입력</button>
+              <button class="btn" id="hintBtn">힌트</button>
+              <button class="btn" id="newFlyBtn">새 파리</button>
+            </div>
+          </div>
+          <p class="muted">파리의 사분면을 확인하면 부호를 먼저 결정할 수 있어요.</p>
+        </section>
+
+        <section id="explorePanel" class="hidden">
+          <h2>자유 탐색</h2>
+          <p class="muted">캔버스 위 어디든 클릭하면 그 지점의 좌표와 사분면이 표시됩니다. 마우스를 움직여 격자선을 따라가 보세요.</p>
+          <div class="explore-info">
+            <div class="coord" id="exploreCoord">(— , —)</div>
+            <div class="quad" id="exploreQuad">아직 클릭하지 않았어요.</div>
+          </div>
+          <div class="legend">
+            <span><span class="swatch" style="background: var(--surface)"></span>제1사분면 (+, +)</span>
+            <span><span class="swatch" style="background: #ECE3CC"></span>제2사분면 (−, +)</span>
+            <span><span class="swatch" style="background: var(--bg)"></span>제3사분면 (−, −)</span>
+            <span><span class="swatch" style="background: #E5DCC0"></span>제4사분면 (+, −)</span>
+          </div>
+          <p class="muted">키보드 <code>1</code>·<code>2</code>·<code>3</code> 으로 모드를 빠르게 바꿀 수 있습니다.</p>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

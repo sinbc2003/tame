@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.cartesian-fly",
+  "name": "데카르트의 파리 — 좌표평면 도입",
+  "shortDescription": "데카르트의 파리 일화로 좌표평면을 발견하게 하는 동기유발 데모",
+  "description": "데카르트가 천장에 앉은 파리의 위치를 두 벽으로부터의 거리로 표현하며 좌표평면을 발견했다는 일화를 따라가는 동기유발용 .eduapp.\n\n학생은 (1) 도입 스토리, (2) 무작위로 등장하는 파리의 좌표를 맞히는 추측 게임, (3) 캔버스를 자유롭게 클릭하며 사분면을 탐색하는 모드를 거치면서 좌표평면의 필요성을 스스로 발견한다.\n\n적용 단원: 중1 좌표평면과 그래프 (도입/동기유발). 초등 고학년 좌표 도입 차시에도 사용 가능.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["좌표평면", "데카르트", "동기유발", "사분면", "중1"],
+  "subjects": ["수학"],
+  "gradeLevels": ["elementary", "middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

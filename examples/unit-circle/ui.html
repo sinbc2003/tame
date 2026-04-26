@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>단위원과 삼각함수</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      overflow: hidden;
+    }
+    .root {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      height: 100vh;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 16px 16px 8px 16px;
+      min-height: 0;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 10px 16px 6px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+    }
+    canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 18px 16px 18px;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .ctl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ctl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .ctl-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--curve);
+    }
+    .ctl-val {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .seg button {
+      flex: 1;
+      padding: 6px 12px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .seg button.on {
+      background: var(--primary);
+      color: white;
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 13px;
+    }
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--curve);
+    }
+    .toggles input[type=checkbox] { accent-color: var(--accent); }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 2px;
+    }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { filter: brightness(1.05); }
+    .btn.primary.active {
+      background: var(--curve);
+      border-color: var(--curve);
+    }
+    .jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .jumps .btn {
+      padding: 5px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+    }
+    .values {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    .values .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .values .name { color: var(--muted); }
+    .values .num { font-weight: 700; }
+    .v-sin { color: var(--accent); }
+    .v-cos { color: var(--primary); }
+    .v-tan { color: var(--success); }
+    h1 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .speed-row input { flex: 1; }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">단위원 · P(cos θ, sin θ)</div>
+          <div class="panel-sub" id="paneSubLeft">θ = 0°</div>
+        </div>
+        <canvas id="circle"></canvas>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">y = sin θ · cos θ · tan θ</div>
+          <div class="panel-sub" id="paneSubRight">x : 0 ~ 4π</div>
+        </div>
+        <canvas id="graph"></canvas>
+      </section>
+    </div>
+
+    <div class="controls">
+      <div class="ctl-block">
+        <div class="ctl-row">
+          <span class="ctl-label">각도 θ</span>
+          <span class="ctl-val" id="thetaVal">0°</span>
+        </div>
+        <input type="range" id="theta" min="-360" max="720" step="1" value="0" />
+        <div class="jumps" id="jumps">
+          <button class="btn" data-deg="0">0°</button>
+          <button class="btn" data-deg="30">30°</button>
+          <button class="btn" data-deg="45">45°</button>
+          <button class="btn" data-deg="60">60°</button>
+          <button class="btn" data-deg="90">90°</button>
+          <button class="btn" data-deg="180">180°</button>
+          <button class="btn" data-deg="270">270°</button>
+          <button class="btn" data-deg="360">360°</button>
+        </div>
+      </div>
+
+      <div class="ctl-block">
+        <div class="ctl-row">
+          <span class="ctl-label">단위</span>
+          <div class="seg" id="unitSeg">
+            <button data-unit="deg" class="on">도(°)</button>
+            <button data-unit="rad">라디안</button>
+          </div>
+        </div>
+        <div class="ctl-row">
+          <span class="ctl-label">x축 범위</span>
+          <div class="seg" id="rangeSeg">
+            <button data-range="0_4pi" class="on">0 ~ 4π</button>
+            <button data-range="-2pi_2pi">−2π ~ 2π</button>
+          </div>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="showSin" checked /><span class="swatch" style="background:var(--accent)"></span>sin</label>
+          <label><input type="checkbox" id="showCos" checked /><span class="swatch" style="background:var(--primary)"></span>cos</label>
+          <label><input type="checkbox" id="showTan" checked /><span class="swatch" style="background:var(--success)"></span>tan</label>
+          <label><input type="checkbox" id="showTangent" /> 접선 시각화</label>
+        </div>
+        <div class="speed-row">
+          <button class="btn primary" id="autoBtn">자동 회전</button>
+          <input type="range" id="speed" min="10" max="240" step="5" value="60" />
+          <span class="hint" id="speedVal">60°/s</span>
+        </div>
+      </div>
+
+      <div class="ctl-block">
+        <h1>현재 값</h1>
+        <div class="values" id="valuesBox">
+          <div class="row"><span class="name">θ</span><span class="num" id="vTheta">0.0000</span></div>
+          <div class="row"><span class="name v-sin">sin θ</span><span class="num v-sin" id="vSin">0.0000</span></div>
+          <div class="row"><span class="name v-cos">cos θ</span><span class="num v-cos" id="vCos">1.0000</span></div>
+          <div class="row"><span class="name v-tan">tan θ</span><span class="num v-tan" id="vTan">0.0000</span></div>
+        </div>
+        <div class="hint">←/→ 1°씩 이동 · Space 자동회전 토글</div>
+      </div>
+    </div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

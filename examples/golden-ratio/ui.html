@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>황금비와 피보나치 나선</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    }
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      height: 100vh;
+    }
+    .stage {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+    .header { display: flex; align-items: baseline; gap: 16px; }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    .header .phi {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(62,44,27,0.08);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .stage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+    .controls {
+      padding: 24px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .controls h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--curve);
+    }
+    .controls p.lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .field .vrow { display: flex; justify-content: space-between; align-items: baseline; }
+    .field .label { font-weight: 600; color: var(--ink); }
+    .field .v { font-family: 'D2Coding', monospace; color: var(--accent); font-weight: 600; }
+    .field input[type=range] { width: 100%; accent-color: var(--primary); }
+    .row { display: flex; gap: 8px; }
+    .row button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    .row button.primary { background: var(--primary); color: white; border-color: var(--primary); }
+    .row button.accent { background: var(--accent); color: white; border-color: var(--accent); }
+    .row button:hover:not(:disabled) { filter: brightness(1.05); }
+    .row button:active:not(:disabled) { transform: translateY(1px); }
+    .row button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .toggles input[type=checkbox] { accent-color: var(--primary); }
+    .panel {
+      padding: 14px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.65;
+      border: 1px solid var(--border);
+    }
+    .panel h3 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      color: var(--curve);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .panel .phi-value {
+      font-family: 'D2Coding', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .ratio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+    }
+    .ratio-table th, .ratio-table td {
+      padding: 4px 6px;
+      text-align: right;
+      border-bottom: 1px dashed var(--border);
+    }
+    .ratio-table th {
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+    }
+    .ratio-table td.idx { text-align: left; color: var(--muted); }
+    .ratio-table tr.highlight td { color: var(--accent); font-weight: 700; }
+    .examples {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .examples li { padding-left: 14px; position: relative; }
+    .examples li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--highlight);
+    }
+    .quiz-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .quiz-btn:hover { filter: brightness(1.06); }
+    .quiz-result {
+      font-size: 12px;
+      color: var(--success);
+      font-family: 'D2Coding', monospace;
+      min-height: 16px;
+    }
+    .quiz-result.wrong { color: var(--accent); }
+    .hint { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="header">
+        <h1>황금비와 피보나치 나선</h1>
+        <div class="phi">φ = 1.6180339887...</div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+      <div class="stage-foot">
+        <span id="footStage">단계 0 / 8</span>
+        <span id="footRect">큰 직사각형 비율 = φ : 1</span>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <div>
+        <h2>황금 직사각형 분할</h2>
+        <p class="lead">큰 직사각형(가로:세로 = φ:1)에서 정사각형 한 개를 떼어내면 또 황금 직사각형이 남는다. 이를 반복하며 각 정사각형 안에 사분원호를 그리면 황금 나선이 만들어진다.</p>
+      </div>
+
+      <div class="field">
+        <div class="vrow">
+          <span class="label">분할 단계</span>
+          <span class="v" id="stepVal">0</span>
+        </div>
+        <input type="range" id="step" min="0" max="8" step="1" value="0" />
+      </div>
+
+      <div class="row">
+        <button id="auto" class="primary">자동 재생</button>
+        <button id="reset">처음부터</button>
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="showSpiral" checked /> 황금 나선 표시</label>
+        <label><input type="checkbox" id="showFib" checked /> 피보나치 수 표시</label>
+      </div>
+
+      <div class="panel">
+        <h3>φ (PHI) 정확한 값</h3>
+        <div class="phi-value">φ = (1 + √5) / 2</div>
+        <div class="phi-value">  = 1.6180339887498948...</div>
+        <div style="margin-top:8px; color: var(--muted); font-size:12px;" id="ratioNow">
+          현재 단계 직사각형 크기 비율: φ : 1
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>피보나치 수열의 인접 항 비율 → φ로 수렴</h3>
+        <table class="ratio-table" id="ratioTable">
+          <thead>
+            <tr><th style="text-align:left">n</th><th>F<sub>n+1</sub>/F<sub>n</sub></th><th>오차</th></tr>
+          </thead>
+          <tbody id="ratioBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>자연·예술 속 황금비</h3>
+        <ul class="examples">
+          <li>해바라기 씨앗의 나선 배열</li>
+          <li>앵무조개(Nautilus) 껍데기 곡선</li>
+          <li>은하의 나선 팔 구조</li>
+          <li>파르테논 신전 정면 비례</li>
+          <li>모나리자 얼굴 구도</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>미니 인터랙션</h3>
+        <p class="lead" style="font-size:12px; margin-bottom:8px;">
+          한 변이 1인 황금 직사각형의 다른 변 길이는?
+        </p>
+        <button class="quiz-btn" id="quiz">답 입력하기</button>
+        <div class="quiz-result" id="quizResult"></div>
+        <div class="hint">힌트: ←/→ 단계 ±1, 스페이스 자동 재생</div>
+      </div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>확률 시뮬레이터 — 큰 수의 법칙</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      height: 100vh;
+    }
+    .stage {
+      padding: 24px 24px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 16px;
+    }
+    .header h1 {
+      margin: 0; font-size: 22px; color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    .header .meta {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 14px; color: var(--muted);
+    }
+    .header .meta strong {
+      color: var(--accent); font-weight: 600;
+    }
+
+    .tabs {
+      display: flex; gap: 4px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 4px;
+      width: fit-content;
+    }
+    .tabs button {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tabs button:hover { color: var(--ink); }
+    .tabs button.active {
+      background: var(--surface);
+      color: var(--curve);
+      box-shadow: 0 1px 3px rgba(62,44,27,0.08);
+    }
+
+    .canvases {
+      flex: 1;
+      display: grid;
+      gap: 14px;
+      min-height: 0;
+    }
+    .canvases.two-row {
+      grid-template-rows: 1fr 1fr;
+    }
+    .canvases.single {
+      grid-template-rows: 1fr;
+    }
+    .panel {
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(62,44,27,0.06);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .panel .title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .panel canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+
+    .controls {
+      padding: 24px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .controls h2 {
+      margin: 0; font-size: 18px; color: var(--curve);
+    }
+    .controls p.lead {
+      margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: -4px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .btn-grid button {
+      padding: 10px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-grid button:hover {
+      background: var(--surface-2);
+      border-color: var(--soft);
+    }
+    .btn-grid button:active {
+      transform: translateY(1px);
+    }
+
+    .auto-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .auto-row button {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .auto-row button:hover { filter: brightness(1.05); }
+    .auto-row button.stopped {
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    .field {
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 13px;
+    }
+    .field .vrow {
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .field .label { color: var(--ink); }
+    .field .v {
+      font-family: 'D2Coding', monospace;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .field input[type=range] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .stats {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    .stats .row {
+      display: flex; justify-content: space-between;
+    }
+    .stats .row .k { color: var(--muted); }
+    .stats .row .v { color: var(--curve); font-weight: 600; }
+    .stats .row .v.acc { color: var(--accent); }
+    .stats .row .v.suc { color: var(--success); }
+    .stats hr {
+      border: none;
+      border-top: 1px dashed var(--border);
+      margin: 6px 0;
+    }
+
+    .reset-btn {
+      margin-top: auto;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--curve);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .reset-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--soft);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-family: 'D2Coding', monospace;
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--curve);
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="header">
+        <h1 id="title">동전 던지기 — 앞면이 정말 절반 나올까?</h1>
+        <div class="meta">총 시행 <strong id="totalN">0</strong>회</div>
+      </div>
+
+      <div class="tabs">
+        <button data-mode="coin" class="active">동전 던지기</button>
+        <button data-mode="dice">주사위 던지기</button>
+        <button data-mode="pi">π 추정 (몬테카를로)</button>
+      </div>
+
+      <div class="canvases two-row" id="canvases">
+        <div class="panel" id="mainPanel">
+          <div class="title" id="mainTitle">빈도 분포</div>
+          <canvas id="mainCanvas"></canvas>
+        </div>
+        <div class="panel" id="subPanel">
+          <div class="title" id="subTitle">누적 비율 추이</div>
+          <canvas id="subCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <div>
+        <h2 id="ctrlTitle">동전 던지기</h2>
+        <p class="lead" id="ctrlLead">시행을 늘릴수록 앞면 비율이 0.5에 가까워지는지 직접 확인해 보세요.</p>
+      </div>
+
+      <div>
+        <div class="section-title">시행 추가</div>
+        <div class="btn-grid">
+          <button data-add="1">+1</button>
+          <button data-add="10">+10</button>
+          <button data-add="100">+100</button>
+          <button data-add="1000">+1000</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">자동 시행</div>
+        <div class="auto-row">
+          <button id="autoBtn" class="stopped">자동 시작</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="vrow">
+          <span class="label">자동 시행 속도</span>
+          <span class="v" id="speedVal">초당 60회</span>
+        </div>
+        <input type="range" id="speed" min="1" max="500" step="1" value="60" />
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="row"><span class="k">총 시행</span><span class="v" id="sN">0</span></div>
+      </div>
+
+      <div class="hint">
+        <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 모드 전환 ·
+        <kbd>Space</kbd> 자동 토글 · <kbd>R</kbd> 초기화
+      </div>
+
+      <button class="reset-btn" id="reset">초기화</button>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

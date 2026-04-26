@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.golden-ratio",
+  "name": "황금비와 피보나치 나선",
+  "shortDescription": "황금 직사각형 재귀 분할로 황금 나선과 피보나치 수열을 시각화하는 동기유발 도구",
+  "description": "황금비 φ = (1+√5)/2 ≈ 1.6180339887... 의 비밀을 시각적으로 체험한다. 황금 직사각형을 정사각형 1개와 더 작은 황금 직사각형으로 무한히 분할하면서, 각 단계 정사각형을 잇는 사분원호로 황금 나선이 그려지는 과정을 보여준다. 동시에 단계별로 피보나치 수열(1, 1, 2, 3, 5, 8, 13, 21...)이 등장하고, 인접 항의 비율이 φ로 수렴하는 것을 표로 확인할 수 있다.\n\n적용 단원: 수학과 문화 (융합선택) / 중·고 동기유발 / 비례·수열.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["황금비", "피보나치", "수열", "비례", "동기유발", "융합", "기하"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle", "high"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

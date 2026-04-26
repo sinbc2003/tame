@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.pythagoras",
+  "name": "피타고라스 정리 시각 증명",
+  "shortDescription": "직각삼각형의 세 변 위 정사각형으로 a²+b²=c² 시각화",
+  "description": "직각삼각형의 두 직각변 a, b와 빗변 c 위에 정사각형 세 개를 그려 a²+b²=c²를 눈으로 증명한다. 슬라이더로 변의 길이를 바꿔 항등 관계가 깨지지 않음을 확인하고, 유클리드 증명 애니메이션으로 두 작은 정사각형이 회전·이동하며 큰 정사각형 안으로 정확히 겹쳐지는 과정을 단계별로 보여준다.\n\n적용 단원: 중2 피타고라스 정리. 단원 도입 동기유발용.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["피타고라스", "직각삼각형", "동기유발", "시연"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>피타고라스 정리 시각 증명</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    }
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      height: 100vh;
+    }
+    .stage {
+      position: relative;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+    .formula {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+      display: flex;
+      gap: 14px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .formula .eq { color: var(--accent); }
+    .formula .small {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    canvas {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 6px rgba(62, 44, 27, 0.06);
+      flex: 1;
+      min-height: 0;
+      display: block;
+      width: 100%;
+    }
+    .controls {
+      padding: 24px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    h2 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    p.lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slider-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .slider-group .label {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .slider-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--surface);
+    }
+    .area-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .area-card {
+      padding: 10px 8px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .area-card .tag {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .area-card .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .area-card.a { background: rgba(212, 163, 92, 0.22); }
+    .area-card.b { background: rgba(184, 154, 111, 0.28); }
+    .area-card.c { background: rgba(199, 93, 44, 0.18); }
+    .anim-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn.primary {
+      grid-column: span 2;
+      background: var(--primary);
+      color: var(--surface);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn.primary:hover { background: var(--curve); border-color: var(--curve); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .step-display {
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+    .step-display strong { color: var(--ink); }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="formula" id="formula">
+        <span><span id="aSq">9</span> + <span id="bSq">16</span> <span class="eq">=</span> <span id="cSq">25</span></span>
+        <span class="small">a² + b² = c²</span>
+      </div>
+      <canvas id="canvas"></canvas>
+    </div>
+    <aside class="controls">
+      <div>
+        <h2>피타고라스 정리</h2>
+        <p class="lead">직각삼각형의 두 변 a, b를 움직여보세요. 세 정사각형의 면적이 항상 a² + b² = c²를 이룹니다.</p>
+      </div>
+
+      <div class="slider-group">
+        <div class="row">
+          <span class="label">a · 직각변</span>
+          <span class="val" id="aVal">3</span>
+        </div>
+        <input type="range" id="a" min="1" max="10" step="0.1" value="3" />
+      </div>
+
+      <div class="slider-group">
+        <div class="row">
+          <span class="label">b · 직각변</span>
+          <span class="val" id="bVal">4</span>
+        </div>
+        <input type="range" id="b" min="1" max="10" step="0.1" value="4" />
+      </div>
+
+      <div class="area-grid">
+        <div class="area-card a">
+          <span class="tag">a²</span>
+          <span class="num" id="aSqCard">9</span>
+        </div>
+        <div class="area-card b">
+          <span class="tag">b²</span>
+          <span class="num" id="bSqCard">16</span>
+        </div>
+        <div class="area-card c">
+          <span class="tag">c²</span>
+          <span class="num" id="cSqCard">25</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <h2 style="font-size:15px; margin-bottom:6px;">유클리드 증명</h2>
+        <p class="lead">두 작은 정사각형이 회전·이동하며 큰 정사각형 안으로 정확히 겹쳐집니다.</p>
+      </div>
+
+      <div class="step-display" id="stepDisplay"><strong>대기</strong> · 재생을 눌러 시작</div>
+
+      <div class="anim-controls">
+        <button class="btn primary" id="play">재생</button>
+        <button class="btn" id="reset">처음으로</button>
+        <button class="btn" id="pause" disabled>일시정지</button>
+      </div>
+
+      <div class="hint">단축키: Space 재생/정지 · R 처음으로</div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.sierpinski",
+  "name": "프랙탈 — 시어핀스키 삼각형",
+  "shortDescription": "자기유사성·재귀를 시각으로 체감 — 결정론적 분할과 카오스 게임 두 모드",
+  "description": "정삼각형을 4개로 나눠 가운데를 비우는 결정론적 분할과, 점 하나가 세 꼭짓점을 향해 절반씩 점프하는 카오스 게임을 같은 프랙탈로 만나게 하는 동기유발 도구. n단계 면적 비율 (3/4)^n과 작은 삼각형 개수 3^n을 실시간으로 보여주며 '면적은 0으로, 둘레는 무한대로' 가는 극한 감각을 길러준다.\n\n적용 단원: 중·고 수학과 문화 / 자기유사성·재귀 / 동기유발.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["프랙탈", "자기유사성", "재귀", "카오스게임", "동기유발", "시연"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle", "high"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1000,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

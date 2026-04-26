@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>프랙탈 — 시어핀스키 삼각형</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      overflow: hidden;
+    }
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      height: 100vh;
+    }
+    .stage {
+      position: relative;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .canvas-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: min(100%, calc(100vh - 48px));
+      max-height: 100%;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(62, 44, 27, 0.08), inset 0 0 0 1px var(--border);
+    }
+    canvas { width: 100%; height: 100%; display: block; border-radius: 14px; }
+    .badge {
+      position: absolute;
+      top: 16px; left: 16px;
+      padding: 6px 12px;
+      background: rgba(255, 252, 245, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      backdrop-filter: blur(4px);
+    }
+    .badge strong { color: var(--curve); }
+    .controls {
+      padding: 24px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    h2 { margin: 0; font-size: 18px; color: var(--curve); letter-spacing: -0.01em; }
+    p.lead { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+    .mode-toggle button {
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--muted);
+      font-weight: 500;
+      transition: background 0.18s, color 0.18s;
+    }
+    .mode-toggle button.active {
+      background: var(--curve);
+      color: var(--surface);
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.18);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field .vrow { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+    .field .label { font-weight: 600; color: var(--ink); }
+    .field .v { font-family: 'D2Coding', 'Cascadia Code', monospace; color: var(--accent); }
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.25);
+      cursor: pointer;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+    .row { display: flex; gap: 8px; }
+    .row button {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--ink);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .row button:hover:not(:disabled) { background: var(--surface-2); border-color: var(--soft); }
+    .row button.primary {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--accent);
+    }
+    .row button.primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--accent); }
+    .row button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .stats {
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    .stats .row-stat { display: flex; justify-content: space-between; }
+    .stats .key { color: var(--muted); }
+    .stats .val-num { color: var(--curve); font-weight: 600; }
+    .stats .val-area { color: var(--accent); font-weight: 600; }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      padding: 10px 12px;
+      background: rgba(213, 163, 92, 0.08);
+      border-left: 3px solid var(--highlight);
+      border-radius: 4px;
+    }
+    .note strong { color: var(--curve); }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--ink);
+    }
+    .footer-hint { font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+        <div class="badge">기준 한 변 <strong id="sideLen">0</strong> px</div>
+      </div>
+    </div>
+
+    <aside class="controls">
+      <div>
+        <h2>시어핀스키 삼각형</h2>
+        <p class="lead">정삼각형을 4등분해 가운데를 비우길 반복하면 — 면적은 (3/4)<sup>n</sup>으로 줄고 작은 삼각형은 3<sup>n</sup>개로 늘어납니다. 두 가지 방법으로 같은 프랙탈을 그려보세요.</p>
+      </div>
+
+      <div class="mode-toggle" role="tablist">
+        <button id="modeDeterm" class="active" data-mode="determ">결정론적 분할</button>
+        <button id="modeChaos" data-mode="chaos">카오스 게임</button>
+      </div>
+
+      <div class="field" id="stepField">
+        <div class="vrow"><span class="label">단계 n</span><span class="v" id="stepVal">0</span></div>
+        <input type="range" id="step" min="0" max="8" step="1" value="0" />
+      </div>
+
+      <div class="field" id="chaosField" style="display: none;">
+        <div class="vrow"><span class="label">카오스 점 속도</span><span class="v" id="chaosSpeedVal">120/프레임</span></div>
+        <input type="range" id="chaosSpeed" min="10" max="500" step="10" value="120" />
+      </div>
+
+      <div class="row">
+        <button id="play" class="primary">재생</button>
+        <button id="reset">처음으로</button>
+        <button id="max">최대까지</button>
+      </div>
+
+      <div class="stats">
+        <div class="row-stat"><span class="key">현재 단계 n</span><span class="val-num" id="sN">0</span></div>
+        <div class="row-stat" id="sCountRow"><span class="key">작은 삼각형 3^n</span><span class="val-num" id="sCount">1</span></div>
+        <div class="row-stat" id="sAreaRow"><span class="key">면적 비율 (3/4)^n</span><span class="val-area" id="sArea">100.0000%</span></div>
+        <div class="row-stat" id="sChaosRow" style="display: none;"><span class="key">누적 점 개수</span><span class="val-num" id="sChaosPts">0</span></div>
+      </div>
+
+      <div class="note" id="modeNote">
+        <strong>결정론적 분할</strong> — 정삼각형을 같은 모양 3개로 나눠 가운데를 비우길 반복합니다. n→∞일 때 면적은 0에 수렴하지만 둘레는 무한대로 발산합니다.
+      </div>
+
+      <div class="footer-hint">
+        <span class="kbd">←</span> <span class="kbd">→</span> 단계 ±1 ·
+        <span class="kbd">Space</span> 재생/일시정지
+      </div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
