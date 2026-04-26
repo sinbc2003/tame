@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>수업 타이머</title>
+  <style>
+    :root {
+      --bg: #0F172A;
+      --fg: #F8FAFC;
+      --accent: #F97316;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      overflow: hidden;
+    }
+    .root {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      padding: 24px;
+    }
+    .display {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: clamp(120px, 20vw, 280px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      transition: color 0.2s ease;
+    }
+    .display.warn { color: var(--accent); }
+    .display.done { color: #EF4444; animation: blink 0.6s step-end infinite; }
+    @keyframes blink {
+      50% { opacity: 0.2; }
+    }
+    .label {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .controls {
+      margin-top: 32px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 0;
+      background: rgba(255,255,255,0.08);
+      color: var(--fg);
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: rgba(255,255,255,0.16); }
+    button.primary { background: var(--accent); color: white; }
+    button.primary:hover { filter: brightness(1.1); }
+    .presets {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .presets button { padding: 8px 16px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="display" id="display">05:00</div>
+    <div class="label" id="label">대기</div>
+    <div class="controls">
+      <button id="startStop" class="primary">시작</button>
+      <button id="reset">리셋</button>
+      <button id="setTime">시간 설정</button>
+    </div>
+    <div class="presets" id="presets"></div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile, readdir, rm } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { showPrompt } from "./prompt-window";
 
 /**
  * Tier 1 .eduapp이 호출하는 tame:* IPC 채널 핸들러.
@@ -87,23 +88,15 @@ export function dialogHandlers(ipc: IpcMain): void {
   });
 
   ipc.handle("tame:dialog.prompt", async (e, _ctx: AppCtx, opts) => {
-    // Electron has no built-in prompt; we open a small input window via separate impl in P2.
-    // For now, fall back to an input-less "message + OK/Cancel" with no actual text capture.
-    // P2: implement custom prompt window with form input.
     const win = senderWindow(e);
     const o = typeof opts === "string" ? { message: opts } : opts;
-    const args = {
-      type: "info" as const,
-      title: o.title ?? "입력",
-      message: o.message ?? o.placeholder ?? "값을 입력하세요",
-      detail: "(P2에서 입력 다이얼로그가 구현됩니다. 임시로 placeholder를 반환합니다.)",
-      buttons: ["확인", "취소"],
-      defaultId: 0,
-      cancelId: 1,
-    };
-    const r = win ? await dialog.showMessageBox(win, args) : await dialog.showMessageBox(args);
-    if (r.response === 1) return null;
-    return o.defaultValue ?? "";
+    return await showPrompt(win, {
+      title: o.title,
+      message: o.message,
+      placeholder: o.placeholder,
+      defaultValue: o.defaultValue,
+      multiline: o.multiline,
+    });
   });
 }
 

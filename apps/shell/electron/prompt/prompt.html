@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>입력</title>
+  <style>
+    :root {
+      --primary: #1F3A5F;
+      --accent: #C9302C;
+      --surface: #FFFFFF;
+      --surface-2: #F2F4F7;
+      --ink: #1A1A1A;
+      --muted: #5A5A5A;
+      --border: #E2E5EA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: var(--primary);
+    }
+    p.message {
+      margin: 0 0 12px 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .input, textarea.input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    textarea.input {
+      min-height: 120px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+    }
+    .input:focus, textarea.input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    button {
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    button.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    button.primary:hover { filter: brightness(1.1); }
+    button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  </style>
+</head>
+<body>
+  <h2 id="title">입력</h2>
+  <p class="message" id="message"></p>
+  <input id="single" class="input" type="text" />
+  <textarea id="multi" class="input" style="display:none"></textarea>
+  <div class="actions">
+    <button id="cancel">취소</button>
+    <button id="ok" class="primary">확인</button>
+  </div>
+  <script src="prompt.js"></script>
+</body>
+</html>
