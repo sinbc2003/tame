@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.quadratic-explorer",
+  "name": "이차함수 변환 슬라이더",
+  "shortDescription": "y = a(x−p)² + q의 a·p·q를 슬라이더로 조작하며 그래프 변형을 실시간 관찰",
+  "description": "교사가 칠판 대신 스크린에 띄워 a, p, q를 직접 움직이며 평행이동·대칭·폭 변화를 시연하기 위한 데모. 학생들이 '평행이동'을 손에 잡히는 감각으로 받아들이게 한다.\n\n적용 단원: 중3 이차함수와 그래프 / 공통수학1 방정식과 부등식 / 대수 (전반).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["이차함수", "그래프", "동기유발", "시연", "함수변환"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle", "high"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

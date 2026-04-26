@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>이차함수 변환 슬라이더</title>
+  <style>
+    :root {
+      --bg: #FAFBFD;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #C9302C;
+      --primary: #1F3A5F;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+    .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+    .stage { position: relative; padding: 24px; display: flex; flex-direction: column; }
+    canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+    .formula {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+    .formula .neg { color: var(--accent); }
+    .controls {
+      padding: 24px;
+      background: white;
+      border-left: 1px solid var(--grid);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+    h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+    p.lead { margin: 0 0 16px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .slider-group { display: flex; flex-direction: column; gap: 6px; }
+    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-group .label { font-weight: 600; font-size: 14px; }
+    .slider-group .val { font-family: 'D2Coding', monospace; font-size: 14px; color: var(--accent); }
+    .slider-group input[type=range] { width: 100%; }
+    .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .vertex {
+      margin-top: 8px;
+      padding: 12px 14px;
+      background: #F1F5F9;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .vertex strong { color: var(--ink); font-family: 'D2Coding', monospace; }
+    .reset-btn {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--grid);
+      background: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .reset-btn:hover { background: #F1F5F9; }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="formula" id="formula">y = x²</div>
+      <canvas id="canvas"></canvas>
+    </div>
+    <aside class="controls">
+      <div>
+        <h2>이차함수 변환 슬라이더</h2>
+        <p class="lead">슬라이더를 움직이며 a, p, q가 그래프를 어떻게 바꾸는지 관찰하세요. 회색 곡선은 기준 y = x², 진한 곡선이 현재 식입니다.</p>
+      </div>
+
+      <div class="slider-group">
+        <div class="row">
+          <span class="label">a · 폭과 방향</span>
+          <span class="val" id="aVal">1.00</span>
+        </div>
+        <input type="range" id="a" min="-3" max="3" step="0.05" value="1" />
+      </div>
+
+      <div class="slider-group">
+        <div class="row">
+          <span class="label">p · 좌우 평행이동</span>
+          <span class="val" id="pVal">0.0</span>
+        </div>
+        <input type="range" id="p" min="-6" max="6" step="0.1" value="0" />
+      </div>
+
+      <div class="slider-group">
+        <div class="row">
+          <span class="label">q · 상하 평행이동</span>
+          <span class="val" id="qVal">0.0</span>
+        </div>
+        <input type="range" id="q" min="-6" max="6" step="0.1" value="0" />
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="showBase" checked /> 기준 y = x² 함께 표시</label>
+        <label><input type="checkbox" id="showVertex" checked /> 꼭짓점 강조</label>
+        <label><input type="checkbox" id="showAxis" checked /> 대칭축 표시</label>
+        <label><input type="checkbox" id="expand" /> 일반형 y = ax² + bx + c로 보기</label>
+      </div>
+
+      <div class="vertex" id="vertexBox">꼭짓점: <strong>(0, 0)</strong></div>
+
+      <button class="reset-btn" id="reset">기본값으로 리셋</button>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

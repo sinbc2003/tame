@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>에라토스테네스의 체</title>
+  <style>
+    :root {
+      --bg: #FAFBFD;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --primary: #1F3A5F;
+      --accent: #C9302C;
+      --prime: #16A34A;
+      --composite: #CBD5E1;
+      --picked: #F97316;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      height: 100vh;
+    }
+    .stage {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+    .header { display: flex; align-items: baseline; gap: 16px; }
+    .header h1 { margin: 0; font-size: 22px; color: var(--primary); }
+    .header .step { font-size: 14px; color: var(--muted); font-family: 'D2Coding', monospace; }
+    .header .step .picked { color: var(--picked); font-weight: 600; }
+    .grid {
+      flex: 1;
+      display: grid;
+      gap: 4px;
+      align-content: start;
+    }
+    .cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-family: 'D2Coding', monospace;
+      font-size: 16px;
+      font-weight: 500;
+      background: white;
+      border: 1px solid #E2E8F0;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.18s ease;
+    }
+    .cell.crossed {
+      background: #F8FAFC;
+      color: #CBD5E1;
+      text-decoration: line-through;
+    }
+    .cell.prime {
+      background: var(--prime);
+      color: white;
+      border-color: var(--prime);
+    }
+    .cell.picking {
+      background: var(--picked);
+      color: white;
+      transform: scale(1.15);
+      border-color: var(--picked);
+      box-shadow: 0 4px 12px rgba(249,115,22,0.4);
+      z-index: 1;
+    }
+    .controls {
+      padding: 24px;
+      background: white;
+      border-left: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .controls h2 { margin: 0; font-size: 18px; color: var(--primary); }
+    .controls p.lead { margin: 0 0 4px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .controls .row { display: flex; gap: 8px; }
+    .controls button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .controls button.primary { background: var(--primary); color: white; border-color: var(--primary); }
+    .controls button:hover:not(:disabled) { filter: brightness(1.05); }
+    .controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .controls .field {
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 13px;
+    }
+    .controls .field input[type=range] { width: 100%; }
+    .controls .field .vrow { display: flex; justify-content: space-between; }
+    .controls .field .v { font-family: 'D2Coding', monospace; color: var(--accent); }
+    .summary {
+      margin-top: 8px;
+      padding: 14px;
+      background: #F1F5F9;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .summary strong { color: var(--prime); font-family: 'D2Coding', monospace; }
+    .legend { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .legend span.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="header">
+        <h1>에라토스테네스의 체</h1>
+        <div class="step" id="step">현재: <span class="picked">대기</span></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <aside class="controls">
+      <h2>설명용 컨트롤</h2>
+      <p class="lead">교사 시연 흐름:<br>① "2는 소수" → 2의 배수를 모두 지움<br>② 다음으로 남은 가장 작은 수(3) → 또 배수를 지움<br>③ 반복 → 마지막에 남은 수가 모두 소수.</p>
+
+      <div class="field">
+        <div class="vrow"><span>범위 (1 ~ N)</span><span class="v" id="nVal">100</span></div>
+        <input type="range" id="n" min="20" max="200" step="10" value="100" />
+      </div>
+
+      <div class="field">
+        <div class="vrow"><span>자동 진행 속도</span><span class="v" id="speedVal">450ms</span></div>
+        <input type="range" id="speed" min="80" max="1500" step="20" value="450" />
+      </div>
+
+      <div class="row">
+        <button id="step1" class="primary">한 단계</button>
+        <button id="auto">자동</button>
+      </div>
+      <div class="row">
+        <button id="reset">처음부터</button>
+        <button id="finish">끝까지</button>
+      </div>
+
+      <div class="summary" id="summary">
+        시작 버튼을 눌러 첫 소수 <strong>2</strong>부터 걸러보세요.
+      </div>
+
+      <div class="legend">
+        <div><span class="swatch" style="background: var(--picked)"></span>지금 선택된 소수</div>
+        <div><span class="swatch" style="background: var(--prime)"></span>이미 확정된 소수</div>
+        <div><span class="swatch" style="background: #F8FAFC; border: 1px solid #E2E8F0"></span>지워진 합성수</div>
+        <div><span class="swatch" style="background: white; border: 1px solid #E2E8F0"></span>아직 검사 안 함</div>
+      </div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
