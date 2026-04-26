@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+out/
+.DS_Store
+*.log
+*.tsbuildinfo
+.env
+.env.local
+.cache/
+coverage/
+.turbo/
+.eslintcache
+electron-builder-output/
+release/
+*.eduapp
+!examples/**/*.eduapp

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.seat-shuffle",
+  "name": "자리배치 셔플러",
+  "shortDescription": "조건부 자리 배치 자동화",
+  "description": "학생 명단을 입력하면 무작위 자리 배치도를 생성합니다. 같은 짝꿍 회피, 성별 분리 등 옵션 지원.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "classroom",
+  "tags": ["자리배치", "랜덤", "학급운영"],
+  "subjects": ["공통"],
+  "gradeLevels": ["elementary", "middle", "high"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 880,
+    "minHeight": 640,
+    "preferredWindow": "embedded"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}
