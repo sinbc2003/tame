@@ -1,0 +1,82 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.grade-stats",
+  "name": "성적 통계 — 무코드 샘플",
+  "shortDescription": "CSV 점수 → 평균·중앙값·표준편차·등급 분포 (ui.mode=auto 데모)",
+  "description": "교사가 ui.html을 직접 작성하지 않고도 manifest의 inputs/outputs 선언만으로 폼이 자동 생성되는 .eduapp 샘플. logic.js에 window.tameRun(values)만 정의하면 끝.\n\n적용: 학급 성적 처리 / .eduapp 작성 학습 자료.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "data",
+  "tags": ["성적", "통계", "무코드", "auto-form", "샘플"],
+  "subjects": ["공통"],
+  "gradeLevels": ["middle", "high"],
+  "entry": {
+    "type": "html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "auto",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "embedded"
+  },
+  "inputs": [
+    {
+      "id": "csv",
+      "label": "학생 점수 CSV",
+      "type": "csv",
+      "required": true,
+      "description": "첫 줄은 헤더 (예: 이름,점수). 점수 열은 둘째 컬럼."
+    },
+    {
+      "id": "fullScore",
+      "label": "만점",
+      "type": "number",
+      "default": 100,
+      "min": 1,
+      "max": 1000,
+      "step": 1
+    },
+    {
+      "id": "showRanks",
+      "label": "등급 분포 포함",
+      "type": "boolean",
+      "default": true,
+      "description": "A(90+) / B(80~89) / C(70~79) / D(60~69) / F(<60) 분포"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "summary",
+      "label": "요약 통계",
+      "type": "json",
+      "description": "n / mean / median / stdev / min / max"
+    },
+    {
+      "id": "ranks",
+      "label": "등급 분포",
+      "type": "json"
+    },
+    {
+      "id": "report",
+      "label": "텍스트 보고서",
+      "type": "txt"
+    }
+  ],
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

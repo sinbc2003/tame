@@ -1,4 +1,5 @@
 import { BrowserWindow, session } from "electron";
+import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { Registry, RegistryEntry } from "../packages/registry";
 
@@ -70,8 +71,7 @@ export class Tier1Runner {
       },
     });
 
-    const main = entry.manifest.entry.main ?? "ui.html";
-    const filePath = path.join(entry.installDir, main);
+    const isAuto = entry.manifest.ui?.mode === "auto";
     const params = new URLSearchParams({
       __tameAppId: entry.manifest.id,
       __tameVersion: entry.manifest.version,
@@ -80,7 +80,24 @@ export class Tier1Runner {
       __tameLocale: entry.manifest.i18n?.default ?? "ko",
     });
 
-    await win.loadFile(filePath, { search: params.toString() });
+    if (isAuto) {
+      // ui.mode === "auto" → auto-form 템플릿을 .eduapp 디렉토리에 stage
+      // (same-origin 보장, CSP script-src 'self'가 logic 스크립트를 허용)
+      const stageDir = path.join(entry.installDir, ".tame-auto");
+      await mkdir(stageDir, { recursive: true });
+      const tmplSrc = path.join(__dirname, "../auto-form");
+      await copyFile(path.join(tmplSrc, "auto-form.html"), path.join(stageDir, "auto-form.html"));
+      await copyFile(path.join(tmplSrc, "auto-form.js"), path.join(stageDir, "auto-form.js"));
+
+      const logicRel = entry.manifest.entry.logic ?? "main.js";
+      params.set("__tameLogicSrc", `../${logicRel.replace(/\\/g, "/")}`);
+
+      await win.loadFile(path.join(stageDir, "auto-form.html"), { search: params.toString() });
+    } else {
+      const main = entry.manifest.entry.main ?? "ui.html";
+      const filePath = path.join(entry.installDir, main);
+      await win.loadFile(filePath, { search: params.toString() });
+    }
 
     this.windows.set(entry.manifest.id, win);
     win.on("closed", () => {

@@ -4,6 +4,7 @@ import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { showPrompt } from "./prompt-window";
+import type { Registry } from "../packages/registry";
 
 /**
  * Tier 1 .eduapp이 호출하는 tame:* IPC 채널 핸들러.
@@ -159,6 +160,26 @@ export function storageHandlers(ipc: IpcMain, userDataDir: string): void {
   });
   ipc.handle("tame:app.close", (e) => {
     BrowserWindow.fromWebContents(e.sender)?.close();
+  });
+}
+
+export function manifestHandler(ipc: IpcMain, registry: Registry): void {
+  ipc.handle("tame:app.manifest", (_e, ctx: AppCtx) => {
+    const entry = registry.get(ctx.appId);
+    if (!entry) throw new Error("NOT_FOUND: manifest not registered");
+    const m = entry.manifest;
+    return {
+      id: m.id,
+      name: m.name,
+      version: m.version,
+      shortDescription: m.shortDescription,
+      description: m.description,
+      tier: m.tier,
+      category: m.category,
+      inputs: m.inputs,
+      outputs: m.outputs,
+      ui: m.ui,
+    };
   });
 }
 

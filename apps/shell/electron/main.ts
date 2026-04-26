@@ -4,7 +4,7 @@ import { Registry } from "./packages/registry";
 import { Installer } from "./packages/installer";
 import { LibraryHandlers } from "./services/library-ipc";
 import { Tier1Runner } from "./runtime/tier1";
-import { fsHandlers, dialogHandlers, storageHandlers } from "./services/sdk-ipc";
+import { fsHandlers, dialogHandlers, storageHandlers, manifestHandler } from "./services/sdk-ipc";
 
 const isDev = process.env.TAME_DEV === "1";
 const RENDERER_URL = "http://localhost:5173";
@@ -52,6 +52,7 @@ app.whenReady().then(async () => {
   fsHandlers(ipcMain);
   dialogHandlers(ipcMain);
   storageHandlers(ipcMain, userDataDir);
+  manifestHandler(ipcMain, registry);
 
   shellWindow = await createShellWindow();
 

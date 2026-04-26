@@ -7,6 +7,8 @@ const root = path.resolve(__dirname, "..");
 const pairs = [
   ["electron/prompt/prompt.html", "dist/electron/prompt/prompt.html"],
   ["electron/prompt/prompt.js", "dist/electron/prompt/prompt.js"],
+  ["electron/auto-form/auto-form.html", "dist/electron/auto-form/auto-form.html"],
+  ["electron/auto-form/auto-form.js", "dist/electron/auto-form/auto-form.js"],
 ];
 
 for (const [src, dst] of pairs) {

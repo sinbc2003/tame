@@ -35,6 +35,42 @@ export interface AppAPI {
   setConfig(key: string, value: unknown): Promise<void>;
   reload(): Promise<void>;
   close(): Promise<void>;
+  /** 자기 자신의 manifest 요약. ui.mode="auto" 자동 폼 생성 등에 사용. */
+  manifest(): Promise<ManifestSummary>;
+}
+
+export interface ManifestInputDecl {
+  id: string;
+  label: string;
+  type: string;
+  required?: boolean;
+  description?: string;
+  default?: unknown;
+  options?: { value: string; label: string }[];
+  min?: number;
+  max?: number;
+  step?: number;
+  accept?: string;
+}
+
+export interface ManifestOutputDecl {
+  id: string;
+  label: string;
+  type: string;
+  description?: string;
+}
+
+export interface ManifestSummary {
+  id: string;
+  name: string;
+  version: string;
+  shortDescription?: string;
+  description?: string;
+  tier: 1 | 2;
+  category: string;
+  inputs?: ManifestInputDecl[];
+  outputs?: ManifestOutputDecl[];
+  ui?: { mode?: "auto" | "custom" };
 }
 
 export interface StorageAPI {

@@ -33,6 +33,7 @@ const api: TameAPI = {
     setConfig: (key, value) => call("tame:app.setConfig", key, value),
     reload: () => call("tame:app.reload"),
     close: () => call("tame:app.close"),
+    manifest: () => call("tame:app.manifest"),
   },
   storage: {
     get: (key) => call("tame:storage.get", key),

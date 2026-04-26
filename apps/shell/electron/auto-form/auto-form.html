@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>TAME 자동 폼</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --error: #C5221F;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+    .root {
+      display: grid;
+      grid-template-columns: minmax(420px, 480px) 1fr;
+      height: 100vh;
+    }
+    .panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 28px 28px 32px;
+    }
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: var(--curve);
+    }
+    .header p.lead {
+      margin: 0 0 24px 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .field label.lbl {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .field .req {
+      color: var(--accent);
+      margin-left: 4px;
+    }
+    .field .desc {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .field textarea {
+      min-height: 110px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: -1px;
+    }
+    .field .file-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .field .file-row .file-name {
+      flex: 1;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+    .checkbox-row input { width: 16px; height: 16px; }
+    .actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      padding: 11px 22px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    button.primary {
+      background: var(--curve);
+      color: white;
+      border-color: var(--curve);
+    }
+    button.primary:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stage {
+      padding: 28px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+    .stage .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .stage .empty strong {
+      color: var(--curve);
+      display: block;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+    .out-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .out-card .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .out-card .head .name {
+      font-weight: 600;
+      color: var(--curve);
+      font-size: 15px;
+    }
+    .out-card .head .type {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .out-card pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--surface-2);
+      border-radius: 6px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-height: 320px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .out-card .btns {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+    .out-card .btns button {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .out-card img {
+      max-width: 100%;
+      border-radius: 6px;
+      background: var(--surface-2);
+    }
+    .toast {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      padding: 12px 18px;
+      background: var(--ink);
+      color: white;
+      border-radius: 8px;
+      font-size: 13px;
+      max-width: 420px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    }
+    .toast.error { background: var(--error); }
+    .running {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1s ease-in-out infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <aside class="panel">
+      <div class="header">
+        <h1 id="appName">불러오는 중…</h1>
+        <p class="lead" id="appDesc"></p>
+      </div>
+      <form id="inputs"></form>
+      <div class="actions">
+        <button id="run" class="primary" type="button">실행</button>
+        <button id="reset" type="button">초기화</button>
+      </div>
+    </aside>
+    <main class="stage" id="outputs">
+      <div class="empty">
+        <strong>실행 결과</strong>
+        좌측 폼을 채우고 <b>실행</b>을 누르면 여기에 결과가 표시됩니다.
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" style="display:none"></div>
+  <script src="auto-form.js"></script>
+</body>
+</html>
