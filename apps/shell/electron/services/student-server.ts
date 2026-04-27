@@ -4,7 +4,9 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { networkInterfaces } from "node:os";
 import { randomBytes } from "node:crypto";
+import { WebSocketServer, WebSocket } from "ws";
 import type { ManifestV1 } from "@tame/manifest";
+import type { SharedManager, SharedState } from "./shared-state";
 
 /**
  * P9 단계 1 — 학생 접속용 로컬 HTTP 서버.
@@ -50,12 +52,16 @@ const DEFAULT_TTL_MS = 50 * 60 * 1000; // 50 분
 
 export class StudentServer {
   private server: Server | null = null;
+  private wss: WebSocketServer | null = null;
   private port = 0;
   private session: SessionInfo | null = null;
+  private shared: SharedState | null = null;
   private shimPath: string;
+  private sharedManager: SharedManager;
 
-  constructor(opts: { shimPath: string }) {
+  constructor(opts: { shimPath: string; sharedManager: SharedManager }) {
     this.shimPath = opts.shimPath;
+    this.sharedManager = opts.sharedManager;
   }
 
   isRunning(): boolean {
@@ -94,6 +100,8 @@ export class StudentServer {
       expiresAt: Date.now() + ttl,
     };
 
+    this.shared = this.sharedManager.for(opts.manifest.id);
+
     return await new Promise((resolve, reject) => {
       const srv = createServer((req, res) => {
         this.handleRequest(req, res).catch((e) => {
@@ -101,11 +109,35 @@ export class StudentServer {
           res.end(`internal error: ${(e as Error).message}`);
         });
       });
+
+      // WebSocket: /__tame/ws?t=<token>
+      const wss = new WebSocketServer({ noServer: true });
+      srv.on("upgrade", (req, sock, head) => {
+        try {
+          const url = new URL(req.url ?? "/", `http://localhost:${this.port}`);
+          if (url.pathname !== "/__tame/ws") {
+            sock.destroy();
+            return;
+          }
+          if (url.searchParams.get("t") !== this.session?.token) {
+            sock.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+            sock.destroy();
+            return;
+          }
+          wss.handleUpgrade(req, sock, head, (ws) => {
+            this.attachWs(ws);
+          });
+        } catch {
+          sock.destroy();
+        }
+      });
+
       srv.on("error", reject);
       srv.listen(0, "0.0.0.0", () => {
         const addr = srv.address();
         if (typeof addr === "object" && addr) {
           this.server = srv;
+          this.wss = wss;
           this.port = addr.port;
           const lanUrl = `http://${pickLanIp()}:${this.port}/?t=${token}`;
           const url = `http://localhost:${this.port}/?t=${token}`;
@@ -115,13 +147,53 @@ export class StudentServer {
     });
   }
 
+  private attachWs(ws: WebSocket): void {
+    const studentId = randomBytes(4).toString("base64url");
+    ws.on("message", (data) => {
+      if (!this.shared) return;
+      let msg: { type?: string; key?: string; value?: unknown; payload?: unknown };
+      try {
+        msg = JSON.parse(data.toString());
+      } catch {
+        return;
+      }
+      if (msg.type === "subscribe" && typeof msg.key === "string") {
+        this.shared.subscribe(ws, msg.key);
+      } else if (msg.type === "set" && typeof msg.key === "string") {
+        // 학생도 set 가능 (audience: shared 협업 캔버스 등)
+        this.shared.set(msg.key, msg.value);
+      } else if (msg.type === "submitAnswer") {
+        const entry = this.shared.submitAnswer(studentId, msg.payload);
+        try {
+          ws.send(JSON.stringify({ type: "ack", at: entry.at }));
+        } catch { /* ignore */ }
+      } else if (msg.type === "ping") {
+        try { ws.send(JSON.stringify({ type: "pong" })); } catch { /* ignore */ }
+      }
+    });
+    ws.on("close", () => {
+      this.shared?.unsubscribeAll(ws);
+    });
+    try {
+      ws.send(JSON.stringify({ type: "hello", studentId }));
+    } catch { /* ignore */ }
+  }
+
   async stop(): Promise<void> {
     if (!this.server) return;
+    if (this.wss) {
+      for (const ws of this.wss.clients) {
+        try { ws.close(); } catch { /* ignore */ }
+      }
+      this.wss.close();
+      this.wss = null;
+    }
     await new Promise<void>((resolve) => {
       this.server!.close(() => resolve());
     });
     this.server = null;
     this.session = null;
+    this.shared = null;
     this.port = 0;
   }
 
@@ -243,6 +315,7 @@ function injectShim(html: string, manifest: ManifestV1, token: string): string {
     locale: manifest.i18n?.default ?? "ko",
     audience: manifest.audience,
     token,
+    wsPath: `/__tame/ws?t=${token}`,
   });
   const tag = `<script>window.__tameCfg=${cfg};</script><script src="/__tame/shim.js"></script>`;
   if (html.includes("</head>")) {

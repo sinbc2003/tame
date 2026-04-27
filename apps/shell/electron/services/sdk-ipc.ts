@@ -5,6 +5,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { showPrompt } from "./prompt-window";
 import type { Registry } from "../packages/registry";
+import type { SharedManager } from "./shared-state";
 
 /**
  * Tier 1 .eduapp이 호출하는 tame:* IPC 채널 핸들러.
@@ -160,6 +161,53 @@ export function storageHandlers(ipc: IpcMain, userDataDir: string): void {
   });
   ipc.handle("tame:app.close", (e) => {
     BrowserWindow.fromWebContents(e.sender)?.close();
+  });
+}
+
+/**
+ * tame.shared.* — 교사 측 .eduapp이 공유 상태를 읽고/쓰고/구독.
+ * SharedManager는 메인 프로세스 단일 인스턴스. WebSocket으로 학생 측과 동기화.
+ */
+export function sharedHandlers(ipc: IpcMain, manager: SharedManager): void {
+  ipc.handle("tame:shared.set", (_e, ctx: AppCtx, key: string, value: unknown) => {
+    manager.for(ctx.appId).set(key, value);
+  });
+  ipc.handle("tame:shared.get", (_e, ctx: AppCtx, key: string) => {
+    return manager.for(ctx.appId).get(key);
+  });
+  ipc.handle("tame:shared.list", (_e, ctx: AppCtx, prefix?: string) => {
+    return manager.for(ctx.appId).list(prefix);
+  });
+  ipc.handle("tame:shared.submitAnswer", (_e, ctx: AppCtx, payload: unknown) => {
+    manager.for(ctx.appId).submitAnswer("(teacher)", payload);
+  });
+  ipc.handle("tame:shared.listAnswers", (_e, ctx: AppCtx) => {
+    return manager.for(ctx.appId).listAnswers();
+  });
+  ipc.handle("tame:shared.clearAnswers", (_e, ctx: AppCtx) => {
+    manager.for(ctx.appId).clearAnswers();
+  });
+
+  // 구독 — 채널 'tame:shared.event:{appId}'로 push
+  ipc.on("tame:shared.subscribe", (e, ctx: AppCtx, key: string) => {
+    const state = manager.for(ctx.appId);
+    const channel = `tame:shared.event:${ctx.appId}`;
+    const setListener = (k: string, v: unknown): void => {
+      if (k === key && !e.sender.isDestroyed()) {
+        e.sender.send(channel, { type: "update", key: k, value: v });
+      }
+    };
+    state.on("set", setListener);
+    e.sender.once("destroyed", () => state.off("set", setListener));
+  });
+  ipc.on("tame:shared.subscribeAnswers", (e, ctx: AppCtx) => {
+    const state = manager.for(ctx.appId);
+    const channel = `tame:shared.event:${ctx.appId}`;
+    const ansListener = (entry: { studentId: string; payload: unknown; at: string }): void => {
+      if (!e.sender.isDestroyed()) e.sender.send(channel, { type: "answer", entry });
+    };
+    state.on("answer", ansListener);
+    e.sender.once("destroyed", () => state.off("answer", ansListener));
   });
 }
 

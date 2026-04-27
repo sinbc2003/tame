@@ -1,0 +1,41 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.quick-poll",
+  "name": "퀵 폴 — 즉석 응답 수집",
+  "shortDescription": "교사 질문에 학생이 답하는 실시간 응답 수집기",
+  "description": "교사가 질문을 입력하면 학생들이 자기 기기에서 답을 입력해 제출. 교사 화면에 실시간으로 응답이 누적된다. P9 단계 3 — tame.shared SDK + WebSocket 사용 PoC.\n\n사용법: 셸 라이브러리에서 이 앱 선택 → '학생 접속 터널 시작' 버튼 → QR 코드를 학생에게 공유 → 학생들이 접속해 답 제출.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "instruction",
+  "tags": ["응답수집", "퀵폴", "quick-poll", "수업참여"],
+  "subjects": ["공통"],
+  "gradeLevels": ["middle", "high"],
+  "audience": "shared",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { TameAPI } from "@tame/sdk";
+import type { TameAPI, SharedAnswerEntry } from "@tame/sdk";
 
 /**
  * Tier 1 .eduapp BrowserWindow preload.
@@ -91,6 +91,36 @@ const api: TameAPI = {
       ipcRenderer.on(channel, listener);
       return () => ipcRenderer.removeListener(channel, listener);
     },
+  },
+  shared: {
+    set: (key, value) => call("tame:shared.set", key, value),
+    get: <T = unknown>(key: string) => call<T | null>("tame:shared.get", key),
+    list: (prefix) => call("tame:shared.list", prefix),
+    subscribe: (key, cb) => {
+      const channel = `tame:shared.event:${appId}`;
+      const listener = (_e: unknown, msg: { type: string; key?: string; value?: unknown }): void => {
+        if (msg.type === "update" && msg.key === key) (cb as (x: unknown) => void)(msg.value);
+      };
+      ipcRenderer.on(channel, listener);
+      ipcRenderer.send("tame:shared.subscribe", { appId, version: appVersion, tier: appTier }, key);
+      // 즉시 현재 값 푸시
+      void call<unknown>("tame:shared.get", key).then((v) => {
+        if (v !== null) (cb as (x: unknown) => void)(v);
+      });
+      return () => ipcRenderer.removeListener(channel, listener);
+    },
+    submitAnswer: (payload) => call("tame:shared.submitAnswer", payload),
+    listAnswers: () => call<SharedAnswerEntry[]>("tame:shared.listAnswers"),
+    onAnswer: (cb) => {
+      const channel = `tame:shared.event:${appId}`;
+      const listener = (_e: unknown, msg: { type: string; entry?: SharedAnswerEntry }): void => {
+        if (msg.type === "answer" && msg.entry) cb(msg.entry);
+      };
+      ipcRenderer.on(channel, listener);
+      ipcRenderer.send("tame:shared.subscribeAnswers", { appId, version: appVersion, tier: appTier });
+      return () => ipcRenderer.removeListener(channel, listener);
+    },
+    clearAnswers: () => call("tame:shared.clearAnswers"),
   },
 };
 

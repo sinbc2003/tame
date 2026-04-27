@@ -16,7 +16,72 @@
     locale: "ko",
     audience: "students",
     token: "",
+    wsPath: "",
   };
+
+  // ---------- WebSocket — tame.shared 백엔드 ----------
+  var ws = null;
+  var wsReady = false;
+  var wsQueue = [];
+  var subscriptions = {};      // key -> [callbacks]
+  var answerListeners = [];    // [callbacks]
+  var pendingGets = {};        // key -> [resolvers]
+  var lastValues = {};         // key -> value (cache)
+  var studentId = "anon-" + Math.random().toString(36).slice(2, 8);
+
+  function wsConnect() {
+    if (!cfg.wsPath) return;
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    var url = proto + "//" + location.host + cfg.wsPath;
+    try {
+      ws = new WebSocket(url);
+    } catch (_e) {
+      return;
+    }
+    ws.onopen = function () {
+      wsReady = true;
+      while (wsQueue.length) ws.send(wsQueue.shift());
+      Object.keys(subscriptions).forEach(function (k) {
+        wsSend({ type: "subscribe", key: k });
+      });
+    };
+    ws.onmessage = function (ev) {
+      try {
+        var msg = JSON.parse(ev.data);
+        if (msg.type === "hello" && msg.studentId) {
+          studentId = msg.studentId;
+        } else if (msg.type === "update") {
+          lastValues[msg.key] = msg.value;
+          (subscriptions[msg.key] || []).forEach(function (cb) {
+            try { cb(msg.value); } catch (_e) { /* ignore */ }
+          });
+          (pendingGets[msg.key] || []).forEach(function (r) { r(msg.value); });
+          pendingGets[msg.key] = [];
+        } else if (msg.type === "answer" && msg.entry) {
+          answerListeners.forEach(function (cb) {
+            try { cb(msg.entry); } catch (_e) { /* ignore */ }
+          });
+        }
+      } catch (_e) { /* ignore */ }
+    };
+    ws.onclose = function () {
+      wsReady = false;
+      ws = null;
+      // 재연결 (5s, 학생이 잠깐 끊겼다 돌아올 수 있음)
+      setTimeout(wsConnect, 5000);
+    };
+    ws.onerror = function () { /* close 콜백에서 재시도 */ };
+  }
+
+  function wsSend(obj) {
+    var s = JSON.stringify(obj);
+    if (wsReady && ws) {
+      try { ws.send(s); } catch (_e) { wsQueue.push(s); }
+    } else {
+      wsQueue.push(s);
+    }
+  }
+  if (cfg.wsPath) wsConnect();
 
   function reject(code, msg) {
     var err = new Error(code + ": " + msg);
@@ -193,6 +258,66 @@
           var i = arr.indexOf(cb);
           if (i >= 0) arr.splice(i, 1);
         };
+      },
+    },
+    shared: {
+      set: function (key, value) {
+        wsSend({ type: "set", key: key, value: value });
+        lastValues[key] = value;
+        return Promise.resolve();
+      },
+      get: function (key) {
+        if (key in lastValues) return Promise.resolve(lastValues[key]);
+        // 구독으로 다음 update를 기다림 (서버는 subscribe 시 현재 값 즉시 전송)
+        return new Promise(function (resolve) {
+          if (!pendingGets[key]) pendingGets[key] = [];
+          pendingGets[key].push(resolve);
+          if (!subscriptions[key]) {
+            subscriptions[key] = [];
+            wsSend({ type: "subscribe", key: key });
+          }
+          // 1.5s 안에 못 오면 null
+          setTimeout(function () {
+            var arr = pendingGets[key] || [];
+            var i = arr.indexOf(resolve);
+            if (i >= 0) { arr.splice(i, 1); resolve(null); }
+          }, 1500);
+        });
+      },
+      list: function () {
+        return Promise.resolve(Object.keys(lastValues));
+      },
+      subscribe: function (key, cb) {
+        if (!subscriptions[key]) {
+          subscriptions[key] = [];
+          wsSend({ type: "subscribe", key: key });
+        }
+        subscriptions[key].push(cb);
+        if (key in lastValues) {
+          try { cb(lastValues[key]); } catch (_e) { /* ignore */ }
+        }
+        return function () {
+          var arr = subscriptions[key] || [];
+          var i = arr.indexOf(cb);
+          if (i >= 0) arr.splice(i, 1);
+        };
+      },
+      submitAnswer: function (payload) {
+        wsSend({ type: "submitAnswer", payload: payload });
+        return Promise.resolve();
+      },
+      listAnswers: function () {
+        // 학생 측은 응답 목록 조회 권한 없음 (교사 전용)
+        return reject("PERMISSION_DENIED", "answers list is teacher-only");
+      },
+      onAnswer: function (cb) {
+        // 학생 측은 응답 푸시 못 받음 (교사 전용)
+        // (교사도 학생 모드로 접속할 수 있어 무해하지만, listAnswers와 일관성 위해 빈 unsubscribe)
+        void cb;
+        return function () { /* noop */ };
+      },
+      clearAnswers: function () {
+        return reject("PERMISSION_DENIED", "clearAnswers is teacher-only");
       },
     },
   };

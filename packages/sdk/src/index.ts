@@ -22,6 +22,8 @@ export interface TameAPI {
   log: LogAPI;
   i18n: I18nAPI;
   events: EventsAPI;
+  /** P9 — audience: "students"/"shared" 공유 상태. */
+  shared: SharedAPI;
 }
 
 export interface AppAPI {
@@ -191,6 +193,42 @@ export type LifecycleEvent = "beforeClose" | "localeChange" | "configChange" | "
 export interface EventsAPI {
   on(event: LifecycleEvent, cb: () => void): () => void;
 }
+
+/**
+ * tame.shared — audience: "students" / "shared" .eduapp이 사용.
+ *  - 교사 측: IPC로 SharedManager 접근
+ *  - 학생 측: WebSocket으로 동기화
+ *
+ * audience: "teacher"인 .eduapp에서 호출 시 의미 없음 (값은 로컬에만 존재).
+ */
+export interface SharedAnswerEntry {
+  studentId: string;
+  payload: unknown;
+  at: string;
+}
+
+export interface SharedAPI {
+  /** 키-값 공유 상태 쓰기. 모든 구독자에게 즉시 푸시. */
+  set(key: string, value: unknown): Promise<void>;
+  /** 현재 값 한 번 조회. */
+  get<T = unknown>(key: string): Promise<T | null>;
+  /** 키 목록 (옵션 prefix 필터). */
+  list(prefix?: string): Promise<string[]>;
+  /**
+   * 키 변경 구독. 구독 즉시 현재 값(있다면) 한 번 푸시 후 변경 시마다 콜백.
+   * 반환된 unsubscribe 함수를 호출해 구독 해제.
+   */
+  subscribe<T = unknown>(key: string, cb: (value: T) => void): () => void;
+  /** 학생 측이 응답을 제출. 교사 측이 listAnswers로 수집. */
+  submitAnswer(payload: unknown): Promise<void>;
+  /** 교사 측에서 누적 응답 조회. */
+  listAnswers(): Promise<SharedAnswerEntry[]>;
+  /** 응답 푸시 구독 (교사 측). */
+  onAnswer(cb: (entry: SharedAnswerEntry) => void): () => void;
+  /** 누적 응답 초기화 (교사 측). */
+  clearAnswers(): Promise<void>;
+}
+
 
 /**
  * 표준화된 에러 코드. Promise 거부 시 TameError로 통일.
