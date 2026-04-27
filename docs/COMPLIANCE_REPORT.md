@@ -4,13 +4,14 @@ PLAYBOOK 도입 시점(커밋 65247b4 이후) 이전·이후 .eduapp들의 레�
 
 > 셸 본체는 현재 `.ea-*` 클래스에 직접 의존하지 않는다. 이 보고서는 향후 자동 캡처·접근성 도구·터널 모드 호환성을 위한 사전 점검이다.
 
-## 결과 요약 (51개 .eduapp)
+## 결과 요약 (59개 .eduapp · 12회차 갱신)
 
 | 상태 | 개수 | 비율 |
 |---|---|---|
-| 5/5 (완전 준수) | 32 | 63% |
-| 4/5 (부분 누락) | 1 | 2% |
-| 0/5 (PLAYBOOK 이전 작성) | 18 | 35% |
+| 5/5 (완전 준수) | 58 | 98% |
+| 면제 (ui.mode=auto, ui.html 없음) | 1 | 2% (grade-stats) |
+
+12회차에 18개 PLAYBOOK-이전 앱을 모두 5/5 보강했다. `scripts/layout-v1-fixup-v2.py`가 ea-header/title/stage/status를 자동 부착하며, seat-shuffle·timer는 수동 보정.
 
 ## 5/5 완전 준수 (32개)
 
@@ -24,13 +25,14 @@ PLAYBOOK 도입 이후 dispatch한 모든 앱:
 
 ¹ riemann-integral은 4/5 — `.ea-controls` 누락. 슬라이더 그룹이 별도 div로 빠져 있음. 다음 정리 시 수정.
 
-## 0/5 (PLAYBOOK 이전 — 18개)
+## (해결됨) PLAYBOOK 이전 18개
 
-- **시드 앱**: seat-shuffle, timer, quadratic-explorer, sieve-of-eratosthenes, grade-stats
-- **1차 배치 (6개)**: pythagoras, cartesian-fly, unit-circle, sierpinski, monte-carlo, golden-ratio
-- **2차 초기 (8개)**: factor-expand, factorize-puzzle, complex-plane, trig-ratio, abs-numberline, linear-balance, recurring-decimal, histogram-builder
+12회차에 모두 5/5 달성:
+- **시드**: seat-shuffle, timer, quadratic-explorer, sieve-of-eratosthenes (grade-stats는 ui.mode=auto 면제)
+- **1차 배치**: pythagoras, cartesian-fly, unit-circle, sierpinski, monte-carlo, golden-ratio
+- **2차 초기**: factor-expand, factorize-puzzle, complex-plane, trig-ratio, abs-numberline, linear-balance, recurring-decimal, histogram-builder
 
-이 앱들은 자체 CSS로 영역을 분할했으나 표준 클래스명(.ea-root 등)을 사용하지 않는다. **기능상 문제 없음** — 셸이 통일 클래스에 의존하기 시작하면 그때 일괄 보강.
+`scripts/layout-v1-fixup-v2.py` (자동) + seat-shuffle·timer 수동 보정. 각 앱 validate·재빌드 통과 확인.
 
 ## 메타 메타데이터 준수 (51개)
 
