@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.text-embedding-2d",
+  "name": "단어가 좌표가 될 때 — 텍스트 임베딩 2D 시각화",
+  "shortDescription": "AI가 단어를 어떻게 '이해'할까. 40개 한국어 단어를 2D 좌표평면 위 점으로 배치해 거리=의미 유사도 직관을 형성하는 동기유발 시연",
+  "description": "인공지능수학 — 데이터의 표현 — 텍스트와 벡터 표현 단원의 동기유발 도구. AI가 단어를 어떻게 '이해'하는가는 학생에게 매우 추상적이다. 본 앱은 5개 카테고리(동물·과일·가구·감정·도구) × 8단어 = 40 한국어 단어를 2D 좌표평면 위 점으로 배치하여, 같은 군집은 가깝고 다른 군집은 멀리 떨어져 있다는 시각적 직관을 한 눈에 보여준다.\n\n네 가지 모드:\n(1) 탐색 — 40개 단어 점이 카테고리별 색상으로 분포한다. 격자·라벨 가독.\n(2) 거리 — 두 단어를 차례로 클릭하면 두 점을 잇는 선이 그어지고, 유클리드 거리 d=√((x₁-x₂)²+(y₁-y₂)²)와 코사인 유사도 cos(θ)=(a·b)/(|a||b|)가 KaTeX로 동적 표시된다. 같은 군집 두 단어 vs 다른 군집 두 단어의 거리 차이가 극명하게 보임.\n(3) 연산 — 두 단어 선택 후 + 또는 − 연산 시 결과 벡터의 위치가 점선 화살표로 떠오른다. 단어 벡터 산술의 데모.\n(4) 노이즈 — 슬라이더로 임베딩에 노이즈를 추가해 군집이 흐트러지는 시각. 실제 LLM 임베딩의 한계 직관.\n\n공통: 결정적 좌표 + 시드된 LCG 노이즈로 재현 가능, 카테고리별 가시성 토글 5개, 영속화. KaTeX 5+ (유클리드 거리, 코사인 유사도, 벡터 합, 임베딩 일반식 v∈ℝⁿ, 평균 단어 벡터). Archetype A (소프트 카드).\n\n적용 단원: 고등 인공지능수학 / 데이터의 표현 / 텍스트와 벡터 표현. audience: teacher.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "임베딩",
+    "텍스트벡터",
+    "단어벡터",
+    "코사인유사도",
+    "유클리드거리",
+    "인공지능수학",
+    "데이터의표현",
+    "고등",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "인공지능수학",
+    "majorUnit": "데이터의 표현",
+    "minorUnit": "텍스트와 벡터 표현"
+  }
+}

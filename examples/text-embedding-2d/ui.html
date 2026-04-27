@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>단어가 좌표가 될 때 — 텍스트 임베딩 2D 시각화</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+
+      /* category palette */
+      --cat-animal: #C97064;   /* 동물 — 따뜻한 코랄 */
+      --cat-fruit:  #D4A35C;   /* 과일 — 머스타드 */
+      --cat-furni:  #6B7E4E;   /* 가구 — 세이지 */
+      --cat-emotion:#7B6098;   /* 감정 — 라벤더 */
+      --cat-tool:   #4A6B8A;   /* 도구 — 슬레이트 블루 */
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.04em; }
+    .katex-display { margin: 6px 0; }
+
+    /* === LAYOUT (split) === */
+    .ea-root.ea-layout-split {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr 360px;
+      grid-template-areas:
+        "header  header"
+        "stage   controls"
+        "status  status";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 0 rgba(62,44,27,0.04);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--surface);
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .ea-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .ea-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.02em;
+    }
+    .mode-pill {
+      display: inline-block;
+      background: var(--highlight);
+      color: var(--ink);
+      padding: 4px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .hint-inline {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .hint-inline kbd {
+      display: inline-block;
+      padding: 0 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--ink);
+      margin: 0 1px;
+    }
+
+    /* === STAGE === */
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 0 rgba(62,44,27,0.04);
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* === CONTROLS === */
+    .ea-controls {
+      grid-area: controls;
+      display: grid;
+      grid-template-rows: auto auto auto auto auto 1fr;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .ea-controls::-webkit-scrollbar { width: 7px; }
+    .ea-controls::-webkit-scrollbar-thumb {
+      background: var(--soft);
+      border-radius: 4px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 0 rgba(62,44,27,0.04);
+      padding: 11px 12px;
+    }
+    .panel h2 {
+      margin: 0 0 7px 0;
+      font-size: 11px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* mode radio */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .mode-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      color: var(--ink);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mode-btn .num {
+      font-size: 9px;
+      opacity: 0.55;
+      letter-spacing: 0.1em;
+    }
+    .mode-btn:hover { background: var(--surface-2); }
+    .mode-btn.active {
+      background: var(--primary);
+      color: var(--surface);
+      border-color: var(--primary);
+    }
+    .mode-btn.active .num { opacity: 0.7; }
+
+    /* category toggles */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cat-grid .full { grid-column: 1 / -1; }
+    .cat-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-btn .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(62,44,27,0.25);
+      flex-shrink: 0;
+    }
+    .cat-btn .swatch.animal { background: var(--cat-animal); }
+    .cat-btn .swatch.fruit { background: var(--cat-fruit); }
+    .cat-btn .swatch.furni { background: var(--cat-furni); }
+    .cat-btn .swatch.emotion { background: var(--cat-emotion); }
+    .cat-btn .swatch.tool { background: var(--cat-tool); }
+    .cat-btn .name { flex: 1; }
+    .cat-btn .key {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .cat-btn:not(.on) {
+      opacity: 0.42;
+      background: var(--surface-2);
+    }
+    .cat-btn.on { background: var(--surface); }
+    .cat-btn:hover { background: var(--surface-2); }
+
+    /* noise slider */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .slider-row .label {
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      min-width: 56px;
+    }
+    .slider-row .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 42px;
+      text-align: right;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      outline: none;
+      margin: 0;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(62,44,27,0.25);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px; height: 18px;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    /* op row */
+    .op-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .op-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .op-btn:hover { background: var(--surface-2); }
+    .op-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .op-btn.add { color: var(--success); }
+    .op-btn.sub { color: var(--accent); }
+
+    .reset-btn {
+      background: var(--ink);
+      color: var(--surface);
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .reset-btn:hover { filter: brightness(1.15); }
+    .reset-btn:active { transform: translate(1px, 1px); }
+
+    /* formula panel */
+    .formula-block {
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .formula-block .row-eq {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin: 4px 0;
+    }
+    .formula-block .eq-tag {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+    }
+    .formula-block .row-eq .katex { color: var(--ink); }
+
+    /* status footer */
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 0 rgba(62,44,27,0.04);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 7px 10px;
+      min-width: 0;
+    }
+    .stat .lhs {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat.sel-a {
+      background: rgba(165,127,76,0.12);
+      border-color: var(--primary);
+    }
+    .stat.sel-b {
+      background: rgba(199,93,44,0.12);
+      border-color: var(--accent);
+    }
+    .stat.dist .num { color: var(--accent); }
+    .stat.cos .num { color: var(--success); }
+    .stat.formula-display {
+      grid-column: span 1;
+    }
+    .stat.formula-display .num {
+      font-size: 12px;
+    }
+
+    /* selection markers visualization */
+    .sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .sel-chip .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .sel-chip.empty { color: var(--muted); font-weight: 400; }
+
+    .small-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-family: 'D2Coding', monospace;
+    }
+
+    .formula-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <header class="ea-header">
+      <span class="badge">EDUSHIN · TIER1</span>
+      <div>
+        <h1 class="ea-title">단어가 좌표가 될 때</h1>
+        <p class="ea-subtitle">AI는 단어를 어떻게 '이해'할까 — 텍스트 임베딩 2D 시각화</p>
+      </div>
+      <span class="mode-pill" id="modePill">탐색</span>
+      <span class="hint-inline">
+        <kbd>1</kbd>~<kbd>4</kbd>=모드 ·
+        <kbd>Shift+1</kbd>~<kbd>5</kbd>=카테고리 ·
+        <kbd>Space</kbd>=노이즈 ·
+        <kbd>R</kbd>=리셋
+      </span>
+    </header>
+
+    <main class="ea-stage">
+      <canvas id="canvas"></canvas>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="panel">
+        <h2>모드</h2>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>탐색</span></button>
+          <button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>거리</span></button>
+          <button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>연산</span></button>
+          <button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>노이즈</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>카테고리 가시성</h2>
+        <div class="cat-grid" id="catGrid">
+          <button class="cat-btn on" data-cat="0"><span class="swatch animal"></span><span class="name">동물</span><span class="key">⇧1</span></button>
+          <button class="cat-btn on" data-cat="1"><span class="swatch fruit"></span><span class="name">과일</span><span class="key">⇧2</span></button>
+          <button class="cat-btn on" data-cat="2"><span class="swatch furni"></span><span class="name">가구</span><span class="key">⇧3</span></button>
+          <button class="cat-btn on" data-cat="3"><span class="swatch emotion"></span><span class="name">감정</span><span class="key">⇧4</span></button>
+          <button class="cat-btn on full" data-cat="4"><span class="swatch tool"></span><span class="name">도구</span><span class="key">⇧5</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>노이즈 (임베딩 흔들기)</h2>
+        <div class="slider-row">
+          <span class="label">σ</span>
+          <input type="range" id="noiseSlider" min="0" max="3" step="0.05" value="0" />
+          <span class="val" id="noiseVal">0.00</span>
+        </div>
+        <div class="small-note" style="margin-top:6px">슬라이더가 0보다 크면 군집이 점점 흐트러진다. 실제 LLM 임베딩의 한계 직관.</div>
+      </div>
+
+      <div class="panel">
+        <h2>벡터 산술 (연산 모드)</h2>
+        <div class="op-row">
+          <button class="op-btn add" id="opAdd">＋ 합</button>
+          <button class="op-btn sub" id="opSub">− 차</button>
+        </div>
+        <div class="formula-row" id="opFormula">
+          <span class="small-note">두 단어를 먼저 클릭하세요.</span>
+        </div>
+        <div style="margin-top:8px; display:flex; gap:6px; align-items:center; justify-content:space-between">
+          <span class="small-note">선택 초기화·전체 리셋</span>
+          <button class="reset-btn" id="resetBtn">RESET (R)</button>
+        </div>
+      </div>
+
+      <div class="panel" style="overflow-y:auto; min-height:0">
+        <h2>핵심 공식</h2>
+        <div class="formula-block" id="formulaBlock"></div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat sel-a">
+        <div class="lhs">선택 ① (vec a)</div>
+        <div class="num" id="statSelA">—</div>
+      </div>
+      <div class="stat sel-b">
+        <div class="lhs">선택 ② (vec b)</div>
+        <div class="num" id="statSelB">—</div>
+      </div>
+      <div class="stat dist">
+        <div class="lhs">유클리드 거리 d</div>
+        <div class="num" id="statDist">—</div>
+      </div>
+      <div class="stat cos">
+        <div class="lhs">코사인 유사도 cos θ</div>
+        <div class="num" id="statCos">—</div>
+      </div>
+      <div class="stat formula-display">
+        <div class="lhs">현재 모드 — 표시 단어 수</div>
+        <div class="num" id="statCount">40 / 40</div>
+      </div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

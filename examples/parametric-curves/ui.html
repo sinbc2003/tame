@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>매개변수 곡선 — (x(t), y(t))의 궤적</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* === Archetype C — 화이트보드 === */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --board-2: #FBF8F0;
+      --line: #2A2520;
+      --line-soft: rgba(42, 37, 32, 0.55);
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: rgba(184, 154, 111, 0.35);
+      --accent: #C75D2C;
+      --accent-soft: rgba(199, 93, 44, 0.18);
+      --curve: #1F4E79;
+      --curve-2: #B85A2C;
+      --trace: rgba(31, 78, 121, 0.35);
+      --vec-x: #C75D2C;
+      --vec-y: #6B7E4E;
+      --muted: #7A6A52;
+      --grid: rgba(42, 37, 32, 0.06);
+      --grid-strong: rgba(42, 37, 32, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .ea-root.ea-layout-split {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header   header"
+        "stage    controls"
+        "status   status";
+      gap: 10px;
+      height: 100vh;
+      padding: 12px;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      grid-area: header;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 12px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--line);
+      letter-spacing: -0.01em;
+    }
+    .ea-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .header-formula {
+      padding: 8px 14px;
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      background: var(--board-2);
+      font-size: 13px;
+      color: var(--line);
+    }
+
+    /* === STAGE === */
+    .ea-stage {
+      grid-area: stage;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 10px;
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "head    head-mini"
+        "main    mini";
+      gap: 8px;
+    }
+    .stage-head {
+      grid-area: head;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed var(--hint-soft);
+      padding-bottom: 6px;
+    }
+    .stage-head-mini {
+      grid-area: head-mini;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed var(--hint-soft);
+      padding-bottom: 6px;
+    }
+    .stage-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--line);
+    }
+    .stage-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    canvas#canvas {
+      grid-area: main;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: block;
+    }
+    canvas#mini {
+      grid-area: mini;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: block;
+      border-left: 1px dashed var(--hint-soft);
+    }
+
+    /* === CONTROLS === */
+    .ea-controls {
+      grid-area: controls;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px dashed var(--hint-soft);
+      padding-bottom: 3px;
+    }
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .curve-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .curve-radio {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.12s;
+      background: transparent;
+      font-size: 12px;
+      color: var(--chalk);
+      text-align: left;
+      font-family: inherit;
+    }
+    .curve-radio:hover { background: var(--board-2); }
+    .curve-radio.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--line);
+    }
+    .curve-radio .num {
+      display: inline-flex;
+      width: 18px;
+      height: 18px;
+      align-items: center;
+      justify-content: center;
+      background: var(--line);
+      color: var(--board);
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .curve-radio.on .num { background: var(--accent); }
+    .curve-radio .name { font-weight: 700; }
+    .curve-radio .formula {
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: auto;
+      font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    }
+    .curve-radio.on .formula { color: var(--line); }
+
+    .ea-slider {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ea-slider .vrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+    }
+    .ea-slider .lbl {
+      color: var(--chalk);
+      font-weight: 700;
+    }
+    .ea-slider .v {
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .ea-slider.disabled { opacity: 0.35; pointer-events: none; }
+
+    .row-flex {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--board);
+      color: var(--line);
+      border-radius: 3px;
+      transition: all 0.12s;
+    }
+    .ea-btn:hover { background: var(--board-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: var(--board);
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+    .ea-btn.primary.active { background: var(--line); border-color: var(--line); }
+
+    .ea-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--chalk);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ea-toggle input { accent-color: var(--accent); }
+
+    /* === STATUS === */
+    .ea-status {
+      grid-area: status;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1.4fr 1.4fr 1.4fr;
+      gap: 16px;
+      font-size: 11px;
+      align-items: center;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .stat .stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stat .stat-eq {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--line);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stat .stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    }
+    .stat-hint {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .stat-hint kbd {
+      display: inline-block;
+      padding: 0 4px;
+      background: var(--board-2);
+      border: 1px solid var(--hint);
+      border-radius: 2px;
+      font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--line);
+    }
+
+    /* KaTeX */
+    .katex { font-size: 1em; }
+    .katex-display { margin: 4px 0; }
+
+    /* 수식 카드 */
+    .formulas {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .formula-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--hint-soft);
+    }
+    .formula-row:last-child { border-bottom: 0; }
+    .formula-row .fname {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      width: 56px;
+      flex-shrink: 0;
+    }
+    .formula-row .fbody { flex: 1; min-width: 0; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+
+    <!-- HEADER -->
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">매개변수 곡선</h1>
+        <p class="ea-subtitle">t는 시간이다 — (x(t), y(t))의 무한한 궤적. 5가지 곡선을 자동 재생·궤적 누적·접선 벡터로 시연한다.</p>
+      </div>
+      <div class="header-formula" id="fHeader"></div>
+    </header>
+
+    <!-- STAGE -->
+    <main class="ea-stage">
+      <div class="stage-head">
+        <span class="stage-title" id="stageTitle">메인 좌표평면</span>
+        <span class="stage-meta" id="stageMeta">곡선 = 원</span>
+      </div>
+      <div class="stage-head-mini">
+        <span class="stage-title">dx/dt · dy/dt</span>
+        <span class="stage-meta" id="miniMeta">속도 성분</span>
+      </div>
+      <canvas id="canvas"></canvas>
+      <canvas id="mini"></canvas>
+    </main>
+
+    <!-- CONTROLS -->
+    <aside class="ea-controls">
+      <div class="ea-control-group">
+        <div class="group-label">곡선 종류 (1~5)</div>
+        <div class="curve-list" id="curveList">
+          <button class="curve-radio on" data-curve="circle">
+            <span class="num">1</span>
+            <span class="name">원</span>
+            <span class="formula">cos t, sin t</span>
+          </button>
+          <button class="curve-radio" data-curve="ellipse">
+            <span class="num">2</span>
+            <span class="name">타원</span>
+            <span class="formula">a cos t, b sin t</span>
+          </button>
+          <button class="curve-radio" data-curve="lissajous">
+            <span class="num">3</span>
+            <span class="name">리사주</span>
+            <span class="formula">a:b, φ</span>
+          </button>
+          <button class="curve-radio" data-curve="cycloid">
+            <span class="num">4</span>
+            <span class="name">사이클로이드</span>
+            <span class="formula">바퀴 점</span>
+          </button>
+          <button class="curve-radio" data-curve="spiral">
+            <span class="num">5</span>
+            <span class="name">아르키메데스 나선</span>
+            <span class="formula">t cos t, t sin t</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <div class="group-label">곡선 매개변수</div>
+        <div class="ea-slider" id="slotPa">
+          <div class="vrow">
+            <span class="lbl" id="lblPa">a</span>
+            <span class="v" id="vPa">2.00</span>
+          </div>
+          <input type="range" id="pa" min="0.5" max="3" step="0.05" value="2" />
+        </div>
+        <div class="ea-slider" id="slotPb">
+          <div class="vrow">
+            <span class="lbl" id="lblPb">b</span>
+            <span class="v" id="vPb">1.00</span>
+          </div>
+          <input type="range" id="pb" min="0.5" max="3" step="0.05" value="1" />
+        </div>
+        <div class="ea-slider" id="slotPc">
+          <div class="vrow">
+            <span class="lbl" id="lblPc">φ</span>
+            <span class="v" id="vPc">0.00</span>
+          </div>
+          <input type="range" id="pc" min="-3.1416" max="3.1416" step="0.05" value="0" />
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <div class="group-label">시간 t</div>
+        <div class="ea-slider">
+          <div class="vrow">
+            <span class="lbl">t</span>
+            <span class="v" id="vT">0.00</span>
+          </div>
+          <input type="range" id="t" min="0" max="12.5664" step="0.01" value="0" />
+        </div>
+        <div class="row-flex">
+          <button class="ea-btn primary" id="playBtn">▶ 재생 (Space)</button>
+          <button class="ea-btn" id="resetBtn">리셋 (R)</button>
+        </div>
+        <div class="ea-slider">
+          <div class="vrow">
+            <span class="lbl">속도</span>
+            <span class="v" id="vSpeed">1.00×</span>
+          </div>
+          <input type="range" id="speed" min="0.1" max="3" step="0.05" value="1" />
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <div class="group-label">표시 옵션</div>
+        <label class="ea-toggle"><input type="checkbox" id="optTrace" checked /> 궤적 흔적 (T)</label>
+        <label class="ea-toggle"><input type="checkbox" id="optVec" checked /> 속도 벡터 (접선)</label>
+        <label class="ea-toggle"><input type="checkbox" id="optGrid" checked /> 격자</label>
+        <label class="ea-toggle"><input type="checkbox" id="optLabels" checked /> 좌표 라벨</label>
+      </div>
+
+      <div class="ea-control-group">
+        <div class="group-label">관련 수식</div>
+        <div class="formulas">
+          <div class="formula-row">
+            <span class="fname">현재</span>
+            <span class="fbody" id="fNow"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">접선</span>
+            <span class="fbody" id="fSlope"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">호 길이</span>
+            <span class="fbody" id="fArc"></span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- STATUS -->
+    <footer class="ea-status">
+      <div class="stat">
+        <span class="stat-label">현재 t</span>
+        <span class="stat-eq" id="sTeq"></span>
+        <span class="stat-val" id="sT">0.0000</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">위치 (x, y)</span>
+        <span class="stat-eq" id="sPosEq"></span>
+        <span class="stat-val" id="sPos">(1.00, 0.00)</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">속도 (dx/dt, dy/dt)</span>
+        <span class="stat-eq" id="sVelEq"></span>
+        <span class="stat-val" id="sVel">(0.00, 1.00)</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">접선 기울기 dy/dx</span>
+        <span class="stat-eq" id="sSlopeEq"></span>
+        <span class="stat-val" id="sSlope">—</span>
+      </div>
+      <div class="stat-hint">
+        <kbd>1</kbd>~<kbd>5</kbd> 곡선 ·
+        <kbd>Space</kbd> 재생/정지 ·
+        <kbd>←</kbd>/<kbd>→</kbd> t ·
+        <kbd>T</kbd> 흔적 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </footer>
+
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

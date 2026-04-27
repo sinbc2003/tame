@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.rotation-cross-section",
+  "name": "회전체의 단면 — 평면으로 자르면",
+  "shortDescription": "원기둥·원뿔·구·도넛(원환체)을 임의 각도의 평면으로 자르면 어떤 단면이 나오는가를 3D + 2D로 동시 시연",
+  "description": "중1 입체도형 단원의 '회전체의 단면' 학습을 위한 시연 도구. 좌측 3D 영역에는 회전체와 절단 평면이 보이고, 우측 2D 영역에는 그 평면 위 단면 윤곽이 그려진다. 평면 각도(0°→90°)와 평면 위치 슬라이더를 움직이면 단면 모양이 실시간으로 변한다.\n\n핵심 시연:\n- 원기둥 수직 단면 = 원, 빗 단면 = 타원\n- 원뿔 단면 4종 = 원·타원·포물선·쌍곡선 (이차곡선 도입 동기)\n- 구 단면 = 항상 원 (반지름은 거리에 따라 변함)\n- 원환체(도넛) 빗 단면 = 카시니의 난형선·렘니스케이트\n\n학생이 흔히 어려워하는 '3D 입체를 머릿속으로 잘라보지 못하는' 직관을 정면으로 다룬다. Archetype B 브루탈리즘 톤으로 굵은 검정 외곽선과 노랑/주홍 솔리드 단면을 강조한다.\n\n적용 단원: 중1 / 도형과 측정 / 입체도형 / 회전체의 단면 (2022 개정 9수03-XX).\n시연·동기유발용 (audience: teacher).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "회전체",
+    "단면",
+    "원기둥",
+    "원뿔",
+    "구",
+    "원환체",
+    "이차곡선",
+    "3D",
+    "수학"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex", "three"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "입체도형",
+    "minorUnit": "회전체의 단면",
+    "grade": 1
+  }
+}

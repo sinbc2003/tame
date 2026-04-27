@@ -1,0 +1,65 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.tessellation-explorer",
+  "name": "테셀레이션 — 평면을 채우는 도형",
+  "shortDescription": "정삼각·정사각·정육각만 평면을 채울 수 있는 이유를 한 꼭짓점 360° 합으로 풀어주는 동기유발 도구",
+  "description": "왜 정삼각형·정사각형·정육각형만 평면을 빈틈 없이 덮을 수 있을까? 한 꼭짓점에 모인 도형들의 내각 합이 정확히 360°일 때만 평면이 채워진다는 핵심 조건을, 5가지 패턴(3.3.3.3.3.3 / 4.4.4.4 / 6.6.6 / 3.6.3.6 / 4.8.8)과 정n각형 단일 시도(n=3~12)로 시각 비교한다. 빈틈·겹침은 노란 X로 표시되어 학생이 360° 조건을 직관으로 흡수하게 돕는다. 좌측 큰 캔버스(평면 패턴) + 우측 작은 캔버스(한 꼭짓점 클로즈업) 동시 표시.\n\n적용 단원: 수학과 문화 — 수학과 예술 — 평면을 채우는 도형(테셀레이션). 중·고 동기유발.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "테셀레이션",
+    "평면채우기",
+    "정다각형",
+    "준정다각형",
+    "에셔",
+    "동기유발",
+    "수학과예술"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle",
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "수학",
+    "majorUnit": "수학과 문화",
+    "minorUnit": "수학과 예술 — 테셀레이션"
+  }
+}

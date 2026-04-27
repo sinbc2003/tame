@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>테셀레이션 — 평면을 채우는 도형</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  /* Archetype B — Neo-Brutalist */
+  :root {
+    --bg: #F5EFE0;
+    --paper: #FFFCF5;
+    --paper-2: #EFE7D2;
+    --ink: #1A1A1A;
+    --hot: #C75D2C;
+    --mustard: #D4A35C;
+    --sage: #6B7E4E;
+    --soft: #B89A6F;
+    --line: #1A1A1A;
+    --warn: #E6B62C;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+  }
+  .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+  .katex { font-size: 1.02em; }
+  .katex-display { margin: 6px 0; }
+
+  .ea-root.ea-layout-split {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    height: 100vh;
+    gap: 16px;
+    padding: 16px;
+  }
+  .left-col {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .ea-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border: 3px solid var(--ink);
+  }
+  .ea-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .ea-subtitle {
+    margin: 0;
+    font-family: 'D2Coding', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.75;
+    letter-spacing: 0.02em;
+  }
+
+  .ea-stage {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .canvas-wrap {
+    position: relative;
+    background: var(--paper);
+    border: 4px solid var(--line);
+    box-shadow: 8px 8px 0 var(--line);
+    min-width: 0;
+    min-height: 0;
+  }
+  canvas {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .canvas-label {
+    position: absolute;
+    top: 8px; left: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'D2Coding', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 2px solid var(--ink);
+  }
+  .canvas-label.right { background: var(--mustard); color: var(--ink); }
+
+  .ea-status {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: var(--paper);
+    border: 4px solid var(--line);
+    box-shadow: 6px 6px 0 var(--line);
+    padding: 10px 14px;
+    min-height: 48px;
+  }
+  .ea-status .pill {
+    background: var(--sage);
+    color: var(--paper);
+    padding: 4px 10px;
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 2px solid var(--line);
+  }
+  .ea-status .pill.warn { background: var(--warn); color: var(--ink); }
+  .ea-status .pill.fail { background: var(--hot); color: var(--paper); }
+  .ea-status .name {
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .ea-status .sumbox {
+    margin-left: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ea-status .sum-label {
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .ea-status .sum-eq {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .ea-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .panel {
+    background: var(--paper);
+    border: 4px solid var(--line);
+    box-shadow: 8px 8px 0 var(--line);
+    padding: 14px;
+  }
+  .panel h2 {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    font-family: 'D2Coding', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .pattern-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ea-tab {
+    background: var(--paper);
+    border: 3px solid var(--line);
+    box-shadow: 4px 4px 0 var(--line);
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 80ms ease, box-shadow 80ms ease;
+    font-family: inherit;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ea-tab:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+  .ea-tab:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+  .ea-tab.active {
+    background: var(--mustard);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--line);
+  }
+  .ea-tab .num {
+    font-family: 'D2Coding', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    opacity: 0.75;
+  }
+  .ea-tab .frm { font-weight: 700; font-size: 14px; }
+  .ea-tab .desc {
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    color: var(--ink);
+    opacity: 0.7;
+  }
+
+  .ea-control-group { display: flex; flex-direction: column; gap: 8px; }
+  .ea-slider .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .ea-slider .label {
+    font-family: 'D2Coding', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .ea-slider .val {
+    font-family: 'D2Coding', monospace;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--hot);
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    background: var(--paper-2);
+    border: 3px solid var(--line);
+    outline: none;
+    margin: 6px 0 4px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    background: var(--hot);
+    border: 3px solid var(--line);
+    cursor: pointer;
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--line);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    background: var(--hot);
+    border: 3px solid var(--line);
+    cursor: pointer;
+    border-radius: 0;
+  }
+  input[type=range]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .ea-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'D2Coding', monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .ea-toggle input[type=checkbox] {
+    width: 18px; height: 18px;
+    accent-color: var(--hot);
+    cursor: pointer;
+  }
+
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ea-btn {
+    background: var(--paper);
+    color: var(--ink);
+    border: 3px solid var(--line);
+    box-shadow: 4px 4px 0 var(--line);
+    border-radius: 0;
+    padding: 10px 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    transition: transform 60ms ease, box-shadow 60ms ease;
+  }
+  .ea-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+  .ea-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+  .ea-btn.primary { background: var(--hot); color: var(--paper); }
+
+  .formula-box {
+    background: var(--paper-2);
+    border: 3px solid var(--line);
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .formula-box .ea-formula-block { padding: 4px 0; }
+  .formula-box .lbl {
+    font-family: 'D2Coding', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+
+  .hint {
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    opacity: 0.7;
+    line-height: 1.6;
+  }
+  .kbd {
+    display: inline-block;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    box-shadow: 2px 2px 0 var(--line);
+    padding: 1px 6px;
+    font-family: 'D2Coding', monospace;
+    font-size: 10px;
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="ea-root ea-layout-split">
+  <div class="left-col">
+    <header class="ea-header">
+      <span class="badge">EDUSHIN · TIER1</span>
+      <h1 class="ea-title">평면 채우기 — 테셀레이션</h1>
+      <p class="ea-subtitle">왜 정삼각·정사각·정육각만 되는가</p>
+    </header>
+
+    <main class="ea-stage">
+      <div class="canvas-wrap">
+        <span class="canvas-label">전체 패턴</span>
+        <canvas id="patternCanvas"></canvas>
+      </div>
+      <div class="canvas-wrap">
+        <span class="canvas-label right">한 꼭짓점 / 360°</span>
+        <canvas id="vertexCanvas"></canvas>
+      </div>
+    </main>
+
+    <footer class="ea-status">
+      <span class="pill" id="statusPill">정삼각형</span>
+      <span class="name" id="patternName">{3.3.3.3.3.3}</span>
+      <div class="sumbox">
+        <span class="sum-label">한 꼭짓점 합</span>
+        <span class="sum-eq" id="sumEq"></span>
+        <span class="pill" id="verdictPill">평면 채움</span>
+      </div>
+    </footer>
+  </div>
+
+  <aside class="ea-controls">
+    <div class="panel">
+      <h2>패턴 선택</h2>
+      <div class="pattern-list" id="patternList">
+        <button class="ea-tab active" data-mode="0">
+          <span class="num">PATTERN 01 · 정다각형</span>
+          <span class="frm">정삼각형 {3.3.3.3.3.3}</span>
+          <span class="desc">한 꼭짓점에 6개 · 60°×6 = 360°</span>
+        </button>
+        <button class="ea-tab" data-mode="1">
+          <span class="num">PATTERN 02 · 정다각형</span>
+          <span class="frm">정사각형 {4.4.4.4}</span>
+          <span class="desc">한 꼭짓점에 4개 · 90°×4 = 360°</span>
+        </button>
+        <button class="ea-tab" data-mode="2">
+          <span class="num">PATTERN 03 · 정다각형</span>
+          <span class="frm">정육각형 {6.6.6}</span>
+          <span class="desc">한 꼭짓점에 3개 · 120°×3 = 360°</span>
+        </button>
+        <button class="ea-tab" data-mode="3">
+          <span class="num">PATTERN 04 · 준정다각형</span>
+          <span class="frm">{3.6.3.6}</span>
+          <span class="desc">정삼각+정육각 (트라이헥스)</span>
+        </button>
+        <button class="ea-tab" data-mode="4">
+          <span class="num">PATTERN 05 · 준정다각형</span>
+          <span class="frm">{4.8.8}</span>
+          <span class="desc">정사각+정팔각 (트럭 타일)</span>
+        </button>
+        <button class="ea-tab" data-mode="5">
+          <span class="num">PATTERN 06 · 시도</span>
+          <span class="frm">정n각형 단일 시도</span>
+          <span class="desc">n = 3 ~ 12 슬라이더로 확인</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel" id="tryPanel" style="display:none;">
+      <h2>시도 모드 — 단일 정n각형</h2>
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">n (변의 수)</span>
+          <span class="val" id="nVal">5</span>
+        </div>
+        <input type="range" id="nSlider" min="3" max="12" step="1" value="5" />
+      </div>
+      <div class="formula-box" style="margin-top:8px;">
+        <div class="lbl">한 내각 · 360° 충족 여부</div>
+        <div class="ea-formula-block" id="tryFormula"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>핵심 공식</h2>
+      <div class="formula-box">
+        <div class="lbl">정n각형 한 내각</div>
+        <div class="ea-formula-block" id="formulaInterior"></div>
+      </div>
+      <div class="formula-box" style="margin-top:8px;">
+        <div class="lbl">테셀레이션 조건 (단일)</div>
+        <div class="ea-formula-block" id="formulaSingle"></div>
+      </div>
+      <div class="formula-box" style="margin-top:8px;">
+        <div class="lbl">준정다각형 (혼합)</div>
+        <div class="ea-formula-block" id="formulaMixed"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>표시 옵션</h2>
+      <label class="ea-toggle"><input type="checkbox" id="toggleFill" checked /> 컬러 채우기</label>
+      <label class="ea-toggle" style="margin-top:6px;"><input type="checkbox" id="toggleGrid" /> 격자 표시</label>
+      <label class="ea-toggle" style="margin-top:6px;"><input type="checkbox" id="toggleEscher" /> 에셔 변형 (정사각형)</label>
+    </div>
+
+    <div class="btn-row">
+      <button class="ea-btn primary" id="btnReset">처음으로</button>
+      <button class="ea-btn" id="btnHelp">키 안내</button>
+    </div>
+
+    <div class="hint" id="hintBox">
+      <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span><span class="kbd">5</span> 패턴 ·
+      <span class="kbd">←</span><span class="kbd">→</span> n 변경 ·
+      <span class="kbd">G</span> 격자 ·
+      <span class="kbd">C</span> 색 ·
+      <span class="kbd">R</span> 리셋
+    </div>
+  </aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

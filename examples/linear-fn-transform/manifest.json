@@ -1,0 +1,68 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.linear-fn-transform",
+  "name": "일차함수의 변신",
+  "shortDescription": "기준선과 비교선을 슬라이더로 조작하며 평행이동·기울기 변화·교점을 동시에 관찰",
+  "description": "일차함수 y = ax + b 에서 기울기 a 와 y절편 b 가 그래프에 미치는 영향을 시각으로 풀어주는 동기유발 시연 앱. 한 좌표평면 위에 기준선(파랑)과 비교선(주황)을 동시에 그리고, 슬라이더로 a₁, b₁, a₂, b₂ 를 움직이며 평행이동·회전·교점을 실시간 관찰한다. 평행이동 모드에서는 a 가 잠겨 두 직선이 항상 평행하게, 회전 모드에서는 b 가 잠겨 한 점을 중심으로 회전한다. 두 직선의 교점·평행 여부·수직 여부를 자동 판정하여 표시한다.\n\n적용 단원: 중2 일차함수 — 일차함수의 그래프와 평행이동.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "일차함수",
+    "그래프",
+    "평행이동",
+    "기울기",
+    "y절편",
+    "교점",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": [
+    "katex"
+  ],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "일차함수",
+    "minorUnit": "일차함수의 그래프와 평행이동",
+    "grade": 2
+  }
+}

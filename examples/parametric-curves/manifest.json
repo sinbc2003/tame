@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.parametric-curves",
+  "name": "매개변수 곡선 — (x(t), y(t))의 궤적",
+  "shortDescription": "원·타원·리사주·사이클로이드·나선의 매개변수 곡선을 t의 흐름으로 시연",
+  "description": "고등학교 미적분II / 매개변수로 나타낸 함수 / 매개변수 곡선 단원 시연. t를 시간처럼 흐르게 하면서 (x(t), y(t))가 그리는 궤적을 차근차근 그려 보여준다. 5가지 곡선 카드:\n\n1. 원: x = cos t, y = sin t\n2. 타원: x = a cos t, y = b sin t\n3. 리사주(Lissajous): x = cos(at + φ), y = sin(bt) — 비율 a:b와 위상차 φ에 따라 닫힌·열린 도형\n4. 사이클로이드: x = r(t − sin t), y = r(1 − cos t) — 굴러가는 바퀴의 한 점 궤적\n5. 아르키메데스 나선: x = t cos t, y = t sin t\n\n학생들이 어려워하는 ① y = f(x) 함수 표현에서 매개변수 표현으로의 인식 전환, ② 곡선이 닫힐 수 있고 자기 자신과 겹칠 수 있다는 점, ③ 접선 기울기 dy/dx = (dy/dt)/(dx/dt) 합성 — 이 세 가지를 한 화면에서 시각으로 풀어준다.\n\n좌측 메인 좌표평면에 누적 궤적(점선 흔적), 현재 위치(빨간 점), 속도 벡터(접선 방향) 화살표를 동시 표시. 우측 미니그래프에 dx/dt와 dy/dt를 t 축 함수로 동시 그래프. 슬라이더로 t 직접 조작하거나 자동 재생 토글 + 속도 조절. 곡선 종류별로 달라지는 매개변수(타원 a/b, 리사주 a:b 비율과 위상차 φ, 사이클로이드 r) 슬라이더 자동 표시.\n\nKaTeX 6개 이상: 매개변수 일반식, 5곡선 표준식, dy/dx 합성식, 호의 길이 정적분, 현재 t에서의 동적 좌표·속도. Archetype C(화이트보드) + 통일 레이아웃 v1. audience: teacher (수업 시연·동기유발).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "매개변수",
+    "매개변수 곡선",
+    "리사주",
+    "사이클로이드",
+    "나선",
+    "타원",
+    "접선벡터",
+    "미적분II",
+    "시연",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분II",
+    "majorUnit": "매개변수로 나타낸 함수",
+    "minorUnit": "매개변수 곡선"
+  }
+}
