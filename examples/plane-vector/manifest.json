@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.plane-vector",
+  "name": "평면벡터 — 합·내적·정사영",
+  "shortDescription": "좌표평면 위 두 벡터를 드래그하여 합·차·실수배·내적·정사영·수직 조건을 한눈에 시각화",
+  "description": "교사 시연용 평면벡터 4모드 데모. 고2-3 진로선택 기하 — 평면벡터 / 합·내적·정사영 단원을 한 앱으로 다룬다.\n\n네 가지 모드:\n(1) 합·차·실수배 — a + b 평행사변형 법칙, a − b 삼각형 법칙, ka 실수배(슬라이더)를 같은 좌표평면에서 동시에 시각화. 화살표(시점→종점)와 평행사변형 옅은 채움.\n(2) 내적 — 두 벡터 사이 각 θ를 호로 표시하고 |a||b|cos θ와 좌표 형식 a₁b₁ + a₂b₂를 동시에 계산해 두 값이 항상 일치함을 확인. '내적은 스칼라'를 강조(KaTeX·수치).\n(3) 정사영 — b 방향 단위벡터 b̂ 위에 a의 그림자(정사영 벡터)를 빨간 화살표로 그리고, 수직 점선으로 떨어뜨린다. 정사영 길이 = (a·b)/|b|.\n(4) 수직 조건 — a·b = 0이 되는 순간 두 벡터가 직각으로 만나는 것을 드래그하며 즉시 확인.\n\n공통: 좌표평면 + 그리드, 두 벡터의 끝점을 마우스 드래그·방향키 이동(Tab으로 활성 벡터 토글), 좌표 직접 입력, 수치/각도 표시 토글, 좌표·크기·각·내적·정사영 길이를 D2Coding 상태바에 표시. KaTeX 수식 8개 이상(벡터 정의·합·차·실수배·내적 두 형식·정사영·수직 조건·현재 좌표).\n\n적용 단원: 고2-3 진로선택 기하 / 평면벡터 / 합·내적·정사영. audience: teacher (시연·동기유발·개념 시각화). Archetype B (Neo-Brutalist).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "평면벡터",
+    "벡터",
+    "내적",
+    "정사영",
+    "수직",
+    "기하",
+    "고등",
+    "진로선택",
+    "시연",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기하",
+    "majorUnit": "평면벡터",
+    "minorUnit": "합·내적·정사영"
+  }
+}

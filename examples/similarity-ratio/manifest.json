@@ -1,0 +1,66 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.similarity-ratio",
+  "name": "도형의 닮음 — 닮음비, 넓이비, 부피비",
+  "shortDescription": "닮음비 k를 슬라이더로 조작하며 둘레비 k, 넓이비 k², 부피비 k³의 차이를 격자·큐브·막대로 동시에 시각화",
+  "description": "중2 도형의 닮음 단원에서 학생들이 가장 자주 빠지는 오개념 — '닮음비가 1.5배면 넓이도 1.5배일 것이다' — 를 시각으로 분쇄하는 시연 도구. 사각형·삼각형·직육면체 세 가지 도형을 토글하며 닮음비 k(0.3~4)를 움직이면 두 도형이 동시에 변형되고, 단위 격자로 셀 수를 세어 넓이비가 k²임을, 단위 큐브로 부피비가 k³임을 직접 보여 준다. 막대그래프 비교(둘레 k : 넓이 k² : 부피 k³)로 세 비율의 차이를 한눈에. 삼각형 닮음 조건(SSS·SAS·AA)도 KaTeX로 동시 제시.\n\n적용 단원: 중2 / 도형의 닮음 / 닮음비·넓이비·부피비 (2022 개정 9수03-XX). 시연·동기유발용 (audience: teacher).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "닮음",
+    "닮음비",
+    "넓이비",
+    "부피비",
+    "도형의 닮음",
+    "삼각형 닮음 조건",
+    "시연",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "도형의 닮음",
+    "minorUnit": "닮음비·넓이비·부피비",
+    "grade": 2
+  }
+}

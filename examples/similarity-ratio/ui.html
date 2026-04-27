@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>도형의 닮음 — 닮음비, 넓이비, 부피비</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+
+      --c-orig: #6B7E4E;     /* 원본 — 세이지 */
+      --c-similar: #C75D2C;  /* 닮음꼴 — 테라코타 */
+      --c-perim: #6B4F2E;    /* 둘레 — curve */
+      --c-area: #D4A35C;     /* 넓이 — 머스타드 */
+      --c-vol: #A57F4C;      /* 부피 — primary */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.0em; color: var(--ink); }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.05);
+      flex-wrap: wrap;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--curve);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-formula-block {
+      margin-left: auto;
+      padding: 6px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .legend {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      background: rgba(255, 252, 245, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .legend .row { display: flex; align-items: center; gap: 6px; }
+    .legend .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid var(--ink);
+    }
+    .legend .swatch.orig { background: rgba(107, 126, 78, 0.35); border-color: var(--c-orig); }
+    .legend .swatch.similar { background: rgba(199, 93, 44, 0.30); border-color: var(--c-similar); }
+
+    .ea-controls {
+      grid-area: controls;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--curve);
+    }
+    .ea-control-group .label .desc {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-left: 4px;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .seg button {
+      flex: 1;
+      padding: 6px 10px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .seg button.on {
+      background: var(--primary);
+      color: white;
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .ea-toggle input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+    .radio-group label:hover { background: var(--surface-2); }
+    .radio-group label.on {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .radio-group input[type=radio] { accent-color: var(--accent); }
+    .radio-group .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--ink);
+      flex: 0 0 12px;
+    }
+    .radio-group .swatch.perim { background: var(--c-perim); }
+    .radio-group .swatch.area { background: var(--c-area); }
+    .radio-group .swatch.vol { background: var(--c-vol); }
+
+    .ea-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+    .ea-btn.full { width: 100%; }
+
+    .formulas {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .formulas-title {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .formula-row {
+      padding: 3px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .formula-row:last-child { border-bottom: 0; }
+    .formula-row .fname {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.4fr;
+      gap: 14px;
+      align-items: center;
+      font-size: 12.5px;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.04);
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      padding: 4px 8px;
+      border-left: 3px solid var(--border);
+    }
+    .stat.perim { border-left-color: var(--c-perim); }
+    .stat.area { border-left-color: var(--c-area); }
+    .stat.vol { border-left-color: var(--c-vol); }
+    .stat .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stat .stat-eq {
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 14px;
+    }
+    .stat .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .keys {
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .keys kbd {
+      display: inline-block;
+      padding: 0 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--curve);
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">도형의 닮음</h1>
+        <p class="ea-subtitle">닮음비 k에 대해 둘레비는 k, 넓이비는 k², 부피비는 k³임을 격자·큐브로 직접 확인</p>
+      </div>
+      <div class="ea-formula-block" id="formula-main"></div>
+    </header>
+
+    <main class="ea-stage">
+      <canvas id="canvas"></canvas>
+      <div class="legend">
+        <div class="row"><span class="swatch orig"></span> 원본 도형</div>
+        <div class="row"><span class="swatch similar"></span> 닮음꼴 (k배 확대)</div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <h2>도형 선택 <span class="keys" style="margin-left:auto;font-size:10px;display:inline-block">1·2·3</span></h2>
+      <div class="seg" id="shapeSeg">
+        <button data-shape="rect" class="on">사각형</button>
+        <button data-shape="triangle">삼각형</button>
+        <button data-shape="cuboid">직육면체</button>
+      </div>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">k <span class="desc">닮음비</span></span>
+          <span class="val" id="kVal">1.5</span>
+        </div>
+        <input type="range" id="k" min="0.3" max="4" step="0.05" value="1.5" />
+      </div>
+
+      <h2>비교 모드 <span class="keys" style="margin-left:auto;font-size:10px;display:inline-block">P 순환</span></h2>
+      <div class="radio-group" id="modeGroup">
+        <label data-mode="perimeter" class="on">
+          <input type="radio" name="mode" value="perimeter" checked />
+          <span class="swatch perim"></span>
+          둘레 비교 (k)
+        </label>
+        <label data-mode="area">
+          <input type="radio" name="mode" value="area" />
+          <span class="swatch area"></span>
+          넓이 비교 (k²)
+        </label>
+        <label data-mode="volume" id="modeVolumeLabel">
+          <input type="radio" name="mode" value="volume" />
+          <span class="swatch vol"></span>
+          부피 비교 (k³ · 직육면체만)
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>표시 옵션</h2>
+      <label class="ea-toggle">
+        <input type="checkbox" id="tOverlay" />
+        원본 위에 겹쳐 보기
+      </label>
+      <label class="ea-toggle">
+        <input type="checkbox" id="tGrid" checked />
+        단위 격자 / 큐브 표시
+      </label>
+      <label class="ea-toggle">
+        <input type="checkbox" id="tBars" checked />
+        막대그래프 비교 (k : k² : k³)
+      </label>
+
+      <div class="divider"></div>
+
+      <button class="ea-btn full" id="resetBtn">기본값으로 리셋 (R)</button>
+
+      <div class="formulas">
+        <div class="formulas-title">공식 · 정의 (KaTeX)</div>
+        <div class="formula-row"><span class="fname">닮음비 정의</span><span id="f-def"></span></div>
+        <div class="formula-row"><span class="fname">둘레비</span><span id="f-perim"></span></div>
+        <div class="formula-row"><span class="fname">넓이비</span><span id="f-area"></span></div>
+        <div class="formula-row"><span class="fname">부피비</span><span id="f-vol"></span></div>
+        <div class="formula-row"><span class="fname">삼각형 닮음 조건</span><span id="f-cond"></span></div>
+        <div class="formula-row"><span class="fname">현재 값</span><span id="f-now"></span></div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat perim">
+        <span class="stat-label">둘레비 = k</span>
+        <span class="stat-eq" id="eqPerim">P' / P</span>
+        <span class="stat-val" id="vPerim">1.50</span>
+      </div>
+      <div class="stat area">
+        <span class="stat-label">넓이비 = k²</span>
+        <span class="stat-eq" id="eqArea">S' / S</span>
+        <span class="stat-val" id="vArea">2.25</span>
+      </div>
+      <div class="stat vol">
+        <span class="stat-label">부피비 = k³</span>
+        <span class="stat-eq" id="eqVol">V' / V</span>
+        <span class="stat-val" id="vVol">3.38</span>
+      </div>
+      <div class="keys">
+        <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 도형 ·
+        <kbd>←</kbd>/<kbd>→</kbd> k ·
+        <kbd>Shift+←/→</kbd> 큰 단위 ·
+        <kbd>P</kbd> 비교 모드 순환 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

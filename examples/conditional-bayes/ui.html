@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>조건부 확률과 베이즈 — 직관을 깨는 검사</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype B — Neo-Brutalist */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FFFCF5;
+      --paper-2: #EFE7D2;
+      --ink: #1A1A1A;
+      --hot: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --soft: #B89A6F;
+      --line: #1A1A1A;
+      --sick: #C75D2C;       /* 환자/스팸/당첨 */
+      --healthy: #B89A6F;    /* 정상/햄/꽝 */
+      --pos: #6B7E4E;        /* 양성 강조 테두리 */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.0em; }
+    .katex-display { margin: 5px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      gap: 12px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    /* HEADER */
+    .ea-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 3px solid var(--ink);
+    }
+    .ea-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .ea-subtitle {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      opacity: 0.7;
+      margin: 0;
+    }
+    .ea-tabs {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .ea-tab {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 0;
+      padding: 8px 12px;
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 60ms ease, box-shadow 60ms ease;
+    }
+    .ea-tab:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+    .ea-tab.active {
+      background: var(--hot);
+      color: var(--paper);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    .hint-inline {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      opacity: 0.7;
+    }
+
+    /* MAIN */
+    .ea-main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 14px;
+      min-height: 0;
+      min-width: 0;
+    }
+    .ea-stage {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* CONTROLS */
+    .ea-controls {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .panel {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ea-control-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .ea-control-group:last-child { margin-bottom: 0; }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .ea-control-group .label.active { color: var(--hot); }
+    .ea-control-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+    .ea-control-group .desc {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      color: var(--ink);
+      opacity: 0.6;
+      margin-top: 2px;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      outline: none;
+      margin: 6px 0 4px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px; height: 22px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 22px; height: 22px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 0;
+      padding: 8px 12px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform 60ms ease, box-shadow 60ms ease;
+      flex: 1;
+      min-width: 0;
+    }
+    .ea-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+    .ea-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+    .ea-btn.primary { background: var(--hot); color: var(--paper); }
+    .ea-btn.mustard { background: var(--mustard); }
+    .ea-btn.sage { background: var(--sage); color: var(--paper); }
+    .ea-btn.active {
+      background: var(--mustard);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+
+    /* SCENARIO PANEL VISIBILITY */
+    .scenario-panel { display: none; }
+    .scenario-panel.show { display: flex; flex-direction: column; gap: 10px; }
+
+    /* STATUS */
+    .ea-status {
+      display: grid;
+      grid-template-columns: 1.1fr 1.5fr 0.9fr;
+      gap: 14px;
+      align-items: stretch;
+      min-width: 0;
+      min-height: 0;
+    }
+    .ea-status .panel {
+      padding: 12px 14px;
+      box-shadow: 6px 6px 0 var(--line);
+    }
+    .big-result {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .big-result .lbl {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.7;
+    }
+    .big-result .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--hot);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+    .big-result .sub {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--ink);
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pillbox {
+      border: 3px solid var(--line);
+      padding: 6px 8px;
+      text-align: center;
+      background: var(--paper-2);
+      font-family: 'D2Coding', monospace;
+    }
+    .pillbox.before { background: rgba(184, 154, 111, 0.32); }
+    .pillbox.after { background: rgba(199, 93, 44, 0.22); }
+    .pillbox .t { font-size: 10px; opacity: 0.85; font-weight: 700; }
+    .pillbox .v { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .pillbox.after .v { color: var(--hot); }
+
+    .formula-block {
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .formula-block .step {
+      padding: 3px 0;
+    }
+    .formula-block .lbl {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .legend {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+    }
+    .legend .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid var(--line);
+      padding: 3px 8px;
+      background: var(--paper-2);
+    }
+    .legend .swatch {
+      width: 12px; height: 10px;
+      border: 2px solid var(--line);
+      flex-shrink: 0;
+    }
+    .legend .swatch.outline {
+      background: transparent !important;
+      border: 3px solid var(--pos);
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--sage);
+      color: var(--paper);
+      padding: 4px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 2px solid var(--line);
+    }
+    .pill.shock { background: var(--hot); }
+
+    .core-formulas {
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+    .core-formulas .h {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      opacity: 0.7;
+    }
+    .core-formulas .h:first-child { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <span class="badge">EDUSHIN · TIER1</span>
+      <div>
+        <h1 class="ea-title">조건부 확률과 베이즈</h1>
+        <p class="ea-subtitle">P(A|B) ≠ P(B|A) — 직관과 계산이 갈라지는 순간</p>
+      </div>
+      <div class="ea-tabs">
+        <button class="ea-tab active" data-mode="0">1. 희귀병 검사</button>
+        <button class="ea-tab" data-mode="1">2. 몬티 홀</button>
+        <button class="ea-tab" data-mode="2">3. 스팸 필터</button>
+      </div>
+    </header>
+
+    <div class="ea-main">
+      <main class="ea-stage">
+        <canvas id="canvas"></canvas>
+      </main>
+
+      <aside class="ea-controls">
+        <div class="panel-stack">
+
+          <!-- 시나리오 1 -->
+          <div class="panel scenario-panel show" id="panel-0">
+            <h2>희귀병 검사 — 슬라이더</h2>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" data-active="prev">유병률 P(병)</span>
+                <span class="val" id="prevVal">1.0%</span>
+              </div>
+              <input type="range" id="prevSlider" min="1" max="300" step="1" value="10" />
+              <div class="desc">0.1% ~ 30% (로그 스케일)</div>
+            </div>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" data-active="sens">민감도 P(+|병)</span>
+                <span class="val" id="sensVal">99%</span>
+              </div>
+              <input type="range" id="sensSlider" min="50" max="100" step="1" value="99" />
+              <div class="desc">실제 환자가 양성으로 나올 확률</div>
+            </div>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" data-active="spec">특이도 P(−|정상)</span>
+                <span class="val" id="specVal">99%</span>
+              </div>
+              <input type="range" id="specSlider" min="50" max="100" step="1" value="99" />
+              <div class="desc">정상이 음성으로 나올 확률</div>
+            </div>
+            <div class="btn-row" style="margin-top:4px">
+              <button class="ea-btn" data-preset-disease="rare">희귀병 (0.1%)</button>
+              <button class="ea-btn" data-preset-disease="common">일반 (10%)</button>
+            </div>
+          </div>
+
+          <!-- 시나리오 2 -->
+          <div class="panel scenario-panel" id="panel-1">
+            <h2>몬티 홀 — 시뮬레이션</h2>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label">문 개수 N</span>
+                <span class="val" id="doorVal">3</span>
+              </div>
+              <input type="range" id="doorSlider" min="3" max="10" step="1" value="3" />
+              <div class="desc">3 ~ 10 (N개 중 1개 자동차)</div>
+            </div>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label">시뮬 횟수</span>
+                <span class="val" id="trialVal">1000</span>
+              </div>
+              <input type="range" id="trialSlider" min="100" max="3000" step="100" value="1000" />
+            </div>
+            <div class="btn-row" style="margin-top:4px">
+              <button class="ea-btn primary" id="autoMonty">▶ 자동 시뮬 (A)</button>
+              <button class="ea-btn" id="resetMonty">초기화</button>
+            </div>
+          </div>
+
+          <!-- 시나리오 3 -->
+          <div class="panel scenario-panel" id="panel-2">
+            <h2>스팸 필터 — 슬라이더</h2>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" data-active="prior">사전 P(스팸)</span>
+                <span class="val" id="priorVal">30%</span>
+              </div>
+              <input type="range" id="priorSlider" min="1" max="99" step="1" value="30" />
+            </div>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" data-active="pws">P(단어|스팸)</span>
+                <span class="val" id="pwsVal">80%</span>
+              </div>
+              <input type="range" id="pwsSlider" min="1" max="99" step="1" value="80" />
+              <div class="desc">스팸 메일에 단어 등장 확률</div>
+            </div>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" data-active="pwh">P(단어|햄)</span>
+                <span class="val" id="pwhVal">5%</span>
+              </div>
+              <input type="range" id="pwhSlider" min="1" max="99" step="1" value="5" />
+              <div class="desc">정상 메일에 단어 등장 확률</div>
+            </div>
+            <div class="btn-row" style="margin-top:4px">
+              <button class="ea-btn" data-preset-spam="strong">강한 단어</button>
+              <button class="ea-btn" data-preset-spam="weak">약한 단어</button>
+            </div>
+          </div>
+
+          <!-- 공통: 핵심 공식 -->
+          <div class="panel">
+            <h2>핵심 공식</h2>
+            <div class="core-formulas" id="coreFormulas"></div>
+          </div>
+
+          <!-- 공통: 리셋 -->
+          <div class="panel" style="padding:10px 14px">
+            <div class="btn-row">
+              <button class="ea-btn" id="resetAll">리셋 (R)</button>
+            </div>
+            <div class="hint-inline" style="margin-top:8px; line-height:1.5">
+              1·2·3 시나리오 전환 · ←/→ 활성 슬라이더 · A 자동 · R 리셋
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+
+    <footer class="ea-status">
+      <div class="panel">
+        <div class="big-result">
+          <span class="lbl" id="resultLabel">P(병 | +)</span>
+          <span class="val" id="resultVal">—</span>
+          <span class="sub" id="resultSub">—</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="formula-block" id="liveFormula">
+          <span class="lbl">단계별 베이즈 계산</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="big-result">
+          <span class="lbl">사전 vs 사후</span>
+          <div class="compare-row">
+            <div class="pillbox before">
+              <div class="t">사전</div>
+              <div class="v" id="priorBox">—</div>
+            </div>
+            <div class="pillbox after">
+              <div class="t">사후</div>
+              <div class="v" id="posteriorBox">—</div>
+            </div>
+          </div>
+          <span class="pill" id="shockPill" style="margin-top:8px">—</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

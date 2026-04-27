@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>행렬 변환 — 평면을 움직이는 2×2</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype D — Mono Grid */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FCF8EB;
+      --paper-2: #F3EBD2;
+      --ink: #2D2317;
+      --ink-soft: #4A3A28;
+      --muted: #7A6A52;
+      --grid: rgba(45, 35, 23, 0.08);
+      --grid-strong: rgba(45, 35, 23, 0.16);
+      --accent: #B85A2C;
+      --accent-soft: #D4A35C;
+      --sage: #6B7E4E;
+      --orig: #7A6A52;
+      --xform: #B85A2C;
+      --xformA: #1F4870;
+      --xformB: #8C2C5C;
+      --hot: #C75D2C;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      color: var(--ink);
+      font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(var(--grid-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+      overflow: hidden;
+    }
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      grid-area: header;
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;
+      min-width: 0;
+    }
+    .mode-tabs {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--ink);
+    }
+    .mode-tab {
+      padding: 6px 10px;
+      background: var(--paper);
+      border: none;
+      border-right: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.12s;
+      white-space: nowrap;
+    }
+    .mode-tab:last-child { border-right: none; }
+    .mode-tab:hover { background: var(--paper-2); }
+    .mode-tab.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* === STAGE === */
+    .ea-stage {
+      grid-area: stage;
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 0;
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-legend {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(252, 248, 235, 0.96);
+      border: 1px solid var(--ink);
+      padding: 6px 10px;
+      font-size: 10.5px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: none;
+      letter-spacing: 0.01em;
+    }
+    .stage-legend .row { display: flex; align-items: center; gap: 6px; }
+    .stage-legend .swatch {
+      display: inline-block;
+      width: 18px;
+      height: 3px;
+    }
+    .stage-legend .swatch.dashed {
+      border-top: 2px dashed var(--orig);
+      height: 0;
+    }
+
+    .det-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 6px 10px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .det-badge.flipped { color: var(--accent); border-color: var(--accent); }
+    .det-badge.singular { color: var(--hot); border-color: var(--hot); background: var(--paper-2); }
+
+    /* === CONTROLS === */
+    .ea-controls {
+      grid-area: controls;
+      background: rgba(252, 248, 235, 0.94);
+      border: 1px solid var(--ink);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 4px;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panel.hidden { display: none; }
+
+    .matrix-input {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .matrix-input .matrix-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      width: 18px;
+      text-align: center;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      border: 1px solid var(--ink);
+      padding: 4px;
+      background: var(--paper);
+    }
+    .matrix-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .matrix-cell .cell-label {
+      font-size: 9.5px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .matrix-cell input[type="number"] {
+      background: var(--paper);
+      border: 1px solid var(--grid-strong);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 3px 5px;
+      width: 100%;
+      min-width: 0;
+    }
+    .matrix-cell input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+    .ea-control-group .label .desc {
+      color: var(--muted);
+      font-size: 10.5px;
+      margin-left: 4px;
+    }
+    .ea-control-group .val {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .preset-row .btn {
+      padding: 6px 4px;
+      font-size: 10.5px;
+      line-height: 1.2;
+    }
+    .preset-row .btn .key {
+      display: block;
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .preset-row .btn.active .key { color: var(--paper); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input[type=checkbox] {
+      accent-color: var(--accent);
+      width: 13px;
+      height: 13px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      transition: all 0.12s;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--paper-2); }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--paper);
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { filter: brightness(1.05); }
+    .btn:active { transform: translate(1px, 1px); }
+    .btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .info-box {
+      background: var(--paper-2);
+      border: 1px solid var(--grid-strong);
+      padding: 8px 10px;
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+    .info-box .accent { color: var(--accent); font-weight: 700; }
+
+    .divider {
+      height: 1px;
+      background: var(--grid-strong);
+      margin: 2px 0;
+    }
+
+    /* === STATUS === */
+    .ea-status {
+      grid-area: status;
+      background: rgba(252, 248, 235, 0.94);
+      border: 1px solid var(--ink);
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-soft);
+      min-width: 0;
+    }
+    .ea-status .formula-cell {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .ea-status .formula-cell .label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-right: 8px;
+    }
+    .ea-status .keys {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .ea-status .keys kbd {
+      display: inline-block;
+      padding: 0 4px;
+      background: var(--paper-2);
+      border: 1px solid var(--ink);
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <header class="ea-header">
+      <h1 class="ea-title">행렬 변환 — 평면을 움직이는 2×2</h1>
+      <p class="ea-subtitle">2×2 행렬을 평면 일차변환으로 시연 — 단위 정사각형이 어떻게 변형되는지, 행렬식이 왜 넓이인지, AB ≠ BA 까지</p>
+      <div class="mode-tabs" id="modeTabs">
+        <button class="mode-tab active" data-mode="single">1 · 단일 행렬</button>
+        <button class="mode-tab" data-mode="compose">2 · 합성 (AB vs BA)</button>
+      </div>
+    </header>
+
+    <main class="ea-stage">
+      <canvas id="canvas"></canvas>
+      <div class="stage-legend" id="legend">
+        <div class="row" id="lg-orig"><span class="swatch dashed"></span> 원본 단위정사각형</div>
+        <div class="row" id="lg-xform"><span class="swatch" style="background: var(--xform)"></span> A 변환</div>
+        <div class="row" id="lg-ab" style="display:none"><span class="swatch" style="background: var(--xformA)"></span> BA (B∘A)</div>
+        <div class="row" id="lg-ba" style="display:none"><span class="swatch" style="background: var(--xformB)"></span> AB (A∘B)</div>
+      </div>
+      <div class="det-badge" id="detBadge">det = 1</div>
+    </main>
+
+    <aside class="ea-controls">
+      <!-- 모드 1: 단일 행렬 -->
+      <div class="panel" id="panel-single">
+        <h2>모드 1 · 행렬 A</h2>
+
+        <div class="matrix-input">
+          <span class="matrix-label">A =</span>
+          <div class="matrix-grid">
+            <div class="matrix-cell">
+              <span class="cell-label">a (←/→)</span>
+              <input type="number" id="a" step="0.05" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">b</span>
+              <input type="number" id="b" step="0.05" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">c</span>
+              <input type="number" id="c" step="0.05" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">d (↑/↓)</span>
+              <input type="number" id="d" step="0.05" />
+            </div>
+          </div>
+        </div>
+
+        <div class="ea-control-group ea-slider">
+          <div class="row">
+            <span class="label">a <span class="desc">[1,1]</span></span>
+            <span class="val" id="aVal">1.00</span>
+          </div>
+          <input type="range" id="aSlider" min="-3" max="3" step="0.05" value="1" />
+        </div>
+        <div class="ea-control-group ea-slider">
+          <div class="row">
+            <span class="label">b <span class="desc">[1,2]</span></span>
+            <span class="val" id="bVal">0.00</span>
+          </div>
+          <input type="range" id="bSlider" min="-3" max="3" step="0.05" value="0" />
+        </div>
+        <div class="ea-control-group ea-slider">
+          <div class="row">
+            <span class="label">c <span class="desc">[2,1]</span></span>
+            <span class="val" id="cVal">0.00</span>
+          </div>
+          <input type="range" id="cSlider" min="-3" max="3" step="0.05" value="0" />
+        </div>
+        <div class="ea-control-group ea-slider">
+          <div class="row">
+            <span class="label">d <span class="desc">[2,2]</span></span>
+            <span class="val" id="dVal">1.00</span>
+          </div>
+          <input type="range" id="dSlider" min="-3" max="3" step="0.05" value="1" />
+        </div>
+
+        <div class="divider"></div>
+
+        <h2>프리셋</h2>
+        <div class="preset-row">
+          <button class="btn" data-preset="identity">항등 I<span class="key">[1]</span></button>
+          <button class="btn" data-preset="rotate">회전 θ<span class="key">[2]</span></button>
+          <button class="btn" data-preset="scale">확대 k<span class="key">[3]</span></button>
+          <button class="btn" data-preset="reflectX">x축 반사<span class="key">[4]</span></button>
+          <button class="btn" data-preset="shear">전단 s<span class="key">[5]</span></button>
+          <button class="btn" data-preset="singular">특이행렬<span class="key">[6]</span></button>
+        </div>
+
+        <!-- 프리셋 보조 슬라이더 -->
+        <div class="ea-control-group ea-slider" id="presetParamRow" style="display:none">
+          <div class="row">
+            <span class="label" id="paramLabel">θ <span class="desc">회전각도</span></span>
+            <span class="val" id="paramVal">0°</span>
+          </div>
+          <input type="range" id="paramSlider" min="0" max="360" step="1" value="0" />
+        </div>
+      </div>
+
+      <!-- 모드 2: 합성 -->
+      <div class="panel hidden" id="panel-compose">
+        <h2>모드 2 · 합성 (비가환성)</h2>
+
+        <div class="matrix-input">
+          <span class="matrix-label">A =</span>
+          <div class="matrix-grid">
+            <div class="matrix-cell">
+              <span class="cell-label">a₁₁</span>
+              <input type="number" id="A11" step="0.1" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">a₁₂</span>
+              <input type="number" id="A12" step="0.1" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">a₂₁</span>
+              <input type="number" id="A21" step="0.1" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">a₂₂</span>
+              <input type="number" id="A22" step="0.1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="matrix-input">
+          <span class="matrix-label">B =</span>
+          <div class="matrix-grid">
+            <div class="matrix-cell">
+              <span class="cell-label">b₁₁</span>
+              <input type="number" id="B11" step="0.1" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">b₁₂</span>
+              <input type="number" id="B12" step="0.1" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">b₂₁</span>
+              <input type="number" id="B21" step="0.1" />
+            </div>
+            <div class="matrix-cell">
+              <span class="cell-label">b₂₂</span>
+              <input type="number" id="B22" step="0.1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>BA</strong> (파랑): A 먼저, B 나중. <strong>AB</strong> (자홍): B 먼저, A 나중.<br>
+          두 결과가 다르면 <span class="accent">AB ≠ BA</span> — 행렬 곱은 비가환.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" id="composeReset">A=회전90°, B=x반사</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>표시 옵션</h2>
+      <div class="toggle-row">
+        <input type="checkbox" id="showOrig" checked />
+        <span>원본 단위정사각형 표시</span>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="showBasis" checked />
+        <span>기저벡터 e₁, e₂ → A·e₁, A·e₂</span>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="showWarpGrid" checked />
+        <span>변환된 격자선 표시</span>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="showHouse" />
+        <span>표적 도형(집) 추가</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="resetBtn">리셋 (R)</button>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="formula-cell">
+        <span class="label">현재 행렬</span>
+        <span id="status-eq"></span>
+      </div>
+      <div class="formula-cell">
+        <span class="label" id="status-extra-label">행렬식</span>
+        <span id="status-extra"></span>
+      </div>
+      <div class="keys">
+        <kbd>1</kbd>~<kbd>6</kbd> 프리셋 ·
+        <kbd>←→</kbd> a · <kbd>↑↓</kbd> d ·
+        <kbd>Shift</kbd> 큰폭 ·
+        <kbd>C</kbd> 합성 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

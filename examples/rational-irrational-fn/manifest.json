@@ -1,0 +1,65 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.rational-irrational-fn",
+  "name": "유리함수와 무리함수 그래프",
+  "shortDescription": "y = k/(x−p) + q 와 y = a√(x−p) + q 를 슬라이더로 시연 — 점근선·정의역·평행이동",
+  "description": "교사가 수업 중 띄워놓고 유리함수와 무리함수의 그래프를 슬라이더로 변형하며 점근선·정의역·평행이동·대칭의 직관을 단번에 보여주기 위한 도구다. 모드를 토글해 두 함수를 따로 또는 함께 비교할 수 있고, 점근선(유리함수)과 정의역 영역(무리함수)을 색·패턴으로 강조한다.\n\n학생들이 자주 헷갈리는 부분(① 점근선의 의미 — 가까이 가지만 닿지 않음, ② 무리함수의 정의역 제약 x≥p, ③ 평행이동의 부호 — x−p가 오른쪽 이동)을 그래프 위에서 즉시 가시화한다.\n\n적용 단원: 고1 공통수학2 / 함수와 그래프 / 유리함수·무리함수.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "유리함수",
+    "무리함수",
+    "그래프",
+    "점근선",
+    "평행이동",
+    "정의역",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학2",
+    "majorUnit": "함수와 그래프",
+    "minorUnit": "유리함수·무리함수"
+  }
+}

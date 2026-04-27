@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>유리함수와 무리함수 그래프</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+      --warn: #B85A2C;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.05em; color: var(--ink); }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.05);
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--curve);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-formula-block {
+      margin-left: auto;
+      padding: 6px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-width: 220px;
+      text-align: center;
+    }
+
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .legend {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      background: rgba(255, 252, 245, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+      max-width: 240px;
+    }
+    .legend .row { display: flex; align-items: center; gap: 6px; }
+    .legend .swatch {
+      display: inline-block;
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .legend .swatch.dashed {
+      border-top: 2px dashed var(--accent);
+      height: 0;
+    }
+    .legend .swatch.dotfill {
+      width: 16px;
+      height: 12px;
+      background: rgba(107, 126, 78, 0.18);
+      border: 1px solid rgba(107, 126, 78, 0.5);
+      border-radius: 2px;
+    }
+    .legend .swatch.startpt {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid white;
+    }
+
+    .ea-controls {
+      grid-area: controls;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .mode-tabs label {
+      flex: 1;
+      text-align: center;
+      padding: 7px 4px;
+      cursor: pointer;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background 0.12s, color 0.12s;
+    }
+    .mode-tabs input[type=radio] { display: none; }
+    .mode-tabs input[type=radio]:checked + span {
+      display: block;
+    }
+    .mode-tabs label.active {
+      background: var(--accent);
+      color: white;
+    }
+    .mode-tabs .key {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      opacity: 0.7;
+      margin-left: 4px;
+    }
+
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--curve);
+    }
+    .ea-control-group .label .desc {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-left: 4px;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-control-group.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .zero-warn {
+      font-size: 11.5px;
+      color: var(--warn);
+      font-family: 'D2Coding', monospace;
+      min-height: 14px;
+    }
+    .zero-warn.hidden { visibility: hidden; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s;
+      flex: 1;
+      min-width: 0;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+
+    .ea-toggle {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .ea-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--curve);
+    }
+    .ea-toggle input[type=checkbox] { accent-color: var(--accent); }
+
+    .info-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .info-card .info-title {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .info-card .info-row {
+      padding: 1px 0;
+      font-size: 12.5px;
+    }
+
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.04);
+    }
+    .ea-status .now {
+      flex: 1;
+      color: var(--ink);
+    }
+    .ea-status .keys {
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">유리함수·무리함수 그래프</h1>
+        <p class="ea-subtitle" id="subtitleEq"></p>
+      </div>
+      <div class="ea-formula-block" id="formula-main"></div>
+    </header>
+
+    <main class="ea-stage">
+      <canvas id="canvas"></canvas>
+      <div class="legend" id="legend">
+        <div class="row"><span class="swatch" id="legend-rat" style="background: var(--curve)"></span> 유리함수</div>
+        <div class="row"><span class="swatch" id="legend-irr" style="background: var(--success)"></span> 무리함수</div>
+        <div class="row"><span class="swatch dashed"></span> 점근선</div>
+        <div class="row"><span class="swatch startpt"></span> 시작점 (무리)</div>
+        <div class="row"><span class="swatch dotfill"></span> 정의역 영역 (무리)</div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <h2>함수 모드</h2>
+
+      <div class="mode-tabs" id="modeTabs">
+        <label data-mode="rat" class="active">
+          <input type="radio" name="mode" value="rat" checked />
+          <span>유리 <span class="key">[1]</span></span>
+        </label>
+        <label data-mode="irr">
+          <input type="radio" name="mode" value="irr" />
+          <span>무리 <span class="key">[2]</span></span>
+        </label>
+        <label data-mode="both">
+          <input type="radio" name="mode" value="both" />
+          <span>둘 다 <span class="key">[3]</span></span>
+        </label>
+      </div>
+
+      <h2>슬라이더</h2>
+
+      <div class="ea-control-group ea-slider" id="grp-k">
+        <div class="row">
+          <span class="label">k <span class="desc">유리 — 분자 계수</span></span>
+          <span class="val" id="kVal">2.0</span>
+        </div>
+        <input type="range" id="k" min="-5" max="5" step="0.1" value="2" />
+        <div class="zero-warn hidden" id="kWarn">k = 0: 함수 정의 불가 (분자 0)</div>
+      </div>
+
+      <div class="ea-control-group ea-slider" id="grp-a">
+        <div class="row">
+          <span class="label">a <span class="desc">무리 — 계수·반사</span></span>
+          <span class="val" id="aVal">1.0</span>
+        </div>
+        <input type="range" id="a" min="-3" max="3" step="0.1" value="1" />
+        <div class="zero-warn hidden" id="aWarn">a = 0: 상수함수 (y = q)</div>
+      </div>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">p <span class="desc">좌우 평행이동</span></span>
+          <span class="val" id="pVal">0.0</span>
+        </div>
+        <input type="range" id="p" min="-5" max="5" step="0.1" value="0" />
+      </div>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">q <span class="desc">상하 평행이동</span></span>
+          <span class="val" id="qVal">0.0</span>
+        </div>
+        <input type="range" id="q" min="-5" max="5" step="0.1" value="0" />
+      </div>
+
+      <div class="btn-row">
+        <button class="ea-btn" id="resetBtn" title="모든 값 초기화">리셋 [R]</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="ea-toggle">
+        <label><input type="checkbox" id="showBase" checked /> 기본 그래프 동시 표시 <span class="mono">(p=q=0)</span></label>
+        <label><input type="checkbox" id="showDomain" checked /> 정의역·치역 강조</label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="info-card">
+        <div class="info-title">정의 (참고)</div>
+        <div class="info-row" id="def-rat"></div>
+        <div class="info-row" id="def-irr"></div>
+        <div class="info-row" id="def-shift"></div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="now" id="now"></div>
+      <div class="keys">1/2/3 모드 · ←/→ p · ↑/↓ q · k/a 키 · R 리셋</div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

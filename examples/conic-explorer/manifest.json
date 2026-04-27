@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.conic-explorer",
+  "name": "이차곡선 — 포물선·타원·쌍곡선",
+  "shortDescription": "포물선·타원·쌍곡선의 거리 정의(초점·준선)를 점 드래그로 시각화하는 진로선택 기하 시연 도구",
+  "description": "고등학교 진로선택 기하 / 이차곡선 단원의 시연 도구. 세 곡선을 한 화면에서 토글:\n\n· 포물선 — 초점 F까지 거리 = 준선까지 거리. y² = 4px.\n· 타원 — 두 초점에서 거리 합 = 2a (일정). x²/a² + y²/b² = 1.\n· 쌍곡선 — 두 초점에서 거리 차 = 2a (일정). x²/a² − y²/b² = 1, 점근선 y = ±(b/a)x.\n\n학생들이 ① 표준형만 외우고 거리 정의를 직관하지 못하는 문제, ② 매개변수 a, b, c, p의 기하적 의미 혼동, ③ 초점·준선·점근선의 시각적 위치 부족 — 이 세 가지 어려움을 해결한다. 곡선 위 점 P를 드래그하면 두 거리(또는 거리·준선거리)를 동시 표시하여 정의의 합/차/같음이 일정함을 확인할 수 있다.\n\nKaTeX로 정의식·표준형·초점좌표·점근선·이심률을 실시간 갱신. Archetype D(모노 그리드) + 통일 레이아웃 v1.\n\n적용 단원: 고2-3 / 진로선택 기하 / 이차곡선 / 포물선·타원·쌍곡선 (2022 개정 12기하-01-XX). audience: teacher (시연·동기유발).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "이차곡선",
+    "포물선",
+    "타원",
+    "쌍곡선",
+    "초점",
+    "준선",
+    "점근선",
+    "진로선택 기하",
+    "시연",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기하",
+    "majorUnit": "이차곡선",
+    "minorUnit": "포물선·타원·쌍곡선"
+  }
+}

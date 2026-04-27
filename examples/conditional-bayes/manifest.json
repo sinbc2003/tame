@@ -1,0 +1,60 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.conditional-bayes",
+  "name": "조건부 확률과 베이즈 — 직관을 깨는 검사",
+  "shortDescription": "희귀병 검사·몬티 홀·스팸 필터 — 직관과 계산이 갈라지는 순간을 시각으로 보여준다",
+  "description": "확률과 통계 / 조건부확률 / 베이즈 정리 단원 핵심 오개념 시연. 세 가지 시나리오를 탭으로 전환하여 P(A|B)와 P(B|A)의 차이가 결과를 어떻게 뒤집는지 보여준다.\n\n시나리오 1 — 희귀병 검사: 유병률(0.1~30%), 민감도, 특이도 슬라이더. 1000명 인구를 점으로 그려 양성 결과 점들을 강조하고, 그 중 실제 환자(true positive)와 정상(false positive) 비율을 시각화. 99% 정확한 검사도 유병률이 1%면 양성일 때 실제 환자일 확률이 50% 정도임을 충격적으로 드러낸다.\n\n시나리오 2 — 몬티 홀: 3문 시각 + 자동 시뮬레이션 1000회. '바꾸기' vs '그대로' 누적 승률 막대로 직관 50/50과 실제 67/33이 차이남을 입증.\n\n시나리오 3 — 스팸 필터: 단어 등장 시 사전확률 P(스팸)에서 베이즈로 사후확률 갱신. 스팸·햄에서의 단어 출현 확률 슬라이더로 갱신 폭 조절.\n\nKaTeX로 조건부확률 정의·곱셈정리·베이즈 정리·전확률 정리·독립 정의·현재 수치 대입식 등 8개 이상 수식을 단계별 표시. Archetype B(브루탈리즘).\n\n적용 단원: 고등 확률과 통계 / 조건부확률 / 베이즈 정리. 단원 도입 동기유발 + 직관 충격용 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "조건부확률",
+    "베이즈정리",
+    "희귀병검사",
+    "몬티홀",
+    "스팸필터",
+    "오개념",
+    "확률과통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 740,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "조건부확률",
+    "minorUnit": "베이즈 정리"
+  }
+}

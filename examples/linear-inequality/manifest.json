@@ -1,0 +1,66 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.linear-inequality",
+  "name": "일차부등식 — 해는 영역으로",
+  "shortDescription": "수직선 위 머스타드 띠로 부등식의 해를 시각화하고, 음수 곱셈 시 부등호 방향 변경을 빨간 화살표로 강조",
+  "description": "일차부등식의 해를 점이 아닌 영역으로 시각화한다. 단일 부등식 모드에서는 a, b, c 슬라이더로 ax + b ≤ c를 변형하며 해 영역(머스타드 띠)이 즉시 갱신되고, 음수 곱셈 시 부등호 방향이 빨간 화살표 애니메이션으로 뒤집힌다. 연립부등식 모드는 두 부등식의 해 띠와 교집합을 동시에 표시. 활용 모드는 문장제 5문제를 부등식으로 변환해 해를 구한다.\n\n적용 단원: 중2 일차부등식 / 공통수학1·2 부등식과 부등식의 영역 도입.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "일차부등식",
+    "부등식의 성질",
+    "수직선",
+    "해 영역",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": [
+    "katex"
+  ],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "일차부등식",
+    "minorUnit": "부등식의 풀이",
+    "grade": 2
+  }
+}
