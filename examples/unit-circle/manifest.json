@@ -14,9 +14,21 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["삼각함수", "단위원", "sin", "cos", "tan", "동기유발", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["high"],
+  "tags": [
+    "삼각함수",
+    "단위원",
+    "sin",
+    "cos",
+    "tan",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +46,17 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "majorUnit": "삼각함수",
+    "minorUnit": "단위원·sin·cos·tan"
+  }
 }

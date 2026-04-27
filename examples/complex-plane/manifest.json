@@ -14,9 +14,21 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["복소수", "복소평면", "i", "켤레", "오일러", "동기유발", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["high"],
+  "tags": [
+    "복소수",
+    "복소평면",
+    "i",
+    "켤레",
+    "오일러",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +46,17 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학1",
+    "majorUnit": "방정식과 부등식",
+    "minorUnit": "복소수"
+  }
 }

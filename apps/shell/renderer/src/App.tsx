@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Library } from "./pages/Library";
+import { Library } from "./pages/library/Library";
 import { Store } from "./pages/Store";
 import { Settings } from "./pages/Settings";
 

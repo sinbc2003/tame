@@ -14,9 +14,20 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["통계", "도수분포", "히스토그램", "도수분포다각형", "대푯값", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle"],
+  "tags": [
+    "통계",
+    "도수분포",
+    "히스토그램",
+    "도수분포다각형",
+    "대푯값",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +45,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "자료의 정리와 해석",
+    "minorUnit": "도수분포·히스토그램",
+    "grade": 1
+  }
 }

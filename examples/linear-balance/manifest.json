@@ -14,9 +14,19 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["일차방정식", "등식의 성질", "동기유발", "시연", "균형 저울"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle"],
+  "tags": [
+    "일차방정식",
+    "등식의 성질",
+    "동기유발",
+    "시연",
+    "균형 저울"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +44,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "문자와 식",
+    "minorUnit": "일차방정식의 풀이",
+    "grade": 1
+  }
 }

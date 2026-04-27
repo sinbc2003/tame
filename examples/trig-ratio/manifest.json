@@ -14,9 +14,22 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["삼각비", "직각삼각형", "sin", "cos", "tan", "중3", "동기유발", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle"],
+  "tags": [
+    "삼각비",
+    "직각삼각형",
+    "sin",
+    "cos",
+    "tan",
+    "중3",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +47,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "삼각비",
+    "minorUnit": "sin·cos·tan",
+    "grade": 3
+  }
 }

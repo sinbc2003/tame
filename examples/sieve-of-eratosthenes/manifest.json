@@ -14,9 +14,20 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["소수", "소인수분해", "동기유발", "시연", "애니메이션"],
-  "subjects": ["수학"],
-  "gradeLevels": ["elementary", "middle"],
+  "tags": [
+    "소수",
+    "소인수분해",
+    "동기유발",
+    "시연",
+    "애니메이션"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "elementary",
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +45,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "소인수분해",
+    "minorUnit": "소수와 합성수",
+    "grade": 1
+  }
 }

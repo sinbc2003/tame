@@ -14,9 +14,22 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["황금비", "피보나치", "수열", "비례", "동기유발", "융합", "기하"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle", "high"],
+  "tags": [
+    "황금비",
+    "피보나치",
+    "수열",
+    "비례",
+    "동기유발",
+    "융합",
+    "기하"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle",
+    "high"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +47,17 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "수학",
+    "majorUnit": "수학과 문화",
+    "minorUnit": "황금비·피보나치"
+  }
 }

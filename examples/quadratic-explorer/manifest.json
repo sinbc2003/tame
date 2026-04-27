@@ -14,9 +14,20 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["이차함수", "그래프", "동기유발", "시연", "함수변환"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle", "high"],
+  "tags": [
+    "이차함수",
+    "그래프",
+    "동기유발",
+    "시연",
+    "함수변환"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle",
+    "high"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +45,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "이차함수와 그래프",
+    "minorUnit": "평행이동·표준형",
+    "grade": 3
+  }
 }

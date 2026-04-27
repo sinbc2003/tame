@@ -97,6 +97,18 @@ export const eduappManifestJsonSchema = {
         ],
       },
     },
+    curriculum: {
+      type: "object",
+      properties: {
+        country: { type: "string" },
+        version: { type: "string" },
+        level: { enum: ["elementary", "middle", "high"] },
+        grade: { type: "integer", minimum: 1, maximum: 3 },
+        subject: { type: "string" },
+        majorUnit: { type: "string" },
+        minorUnit: { type: "string" },
+      },
+    },
     engines: {
       type: "object",
       required: ["tame"],

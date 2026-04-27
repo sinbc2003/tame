@@ -14,9 +14,20 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["곱셈공식", "다항식", "면적증명", "동기유발", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle", "high"],
+  "tags": [
+    "곱셈공식",
+    "다항식",
+    "면적증명",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle",
+    "high"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +45,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "다항식의 곱셈과 인수분해",
+    "minorUnit": "곱셈공식",
+    "grade": 3
+  }
 }

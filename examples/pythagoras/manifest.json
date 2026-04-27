@@ -14,9 +14,18 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["피타고라스", "직각삼각형", "동기유발", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle"],
+  "tags": [
+    "피타고라스",
+    "직각삼각형",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +43,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "피타고라스 정리",
+    "minorUnit": "시각 증명",
+    "grade": 2
+  }
 }

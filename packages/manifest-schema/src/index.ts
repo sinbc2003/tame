@@ -118,6 +118,29 @@ const SignatureSchema = z.object({
   publicKeyId: z.string(),
 });
 
+/**
+ * 교육과정 메타데이터 (선택). 셸이 단원별 트리·필터를 그릴 때 사용.
+ * 비어있으면 "기타"로 분류. 한 앱이 여러 단원에 걸쳐있으면 가장 핵심적인
+ * 단원 1개를 majorUnit으로, 세부 주제를 minorUnit으로.
+ */
+export const CurriculumSchema = z.object({
+  /** ISO 국가 코드. 기본 "KR". */
+  country: z.string().default("KR"),
+  /** 교육과정 개정 연도. 기본 "2022". */
+  version: z.string().default("2022"),
+  /** 학교급. */
+  level: z.enum(["elementary", "middle", "high"]).optional(),
+  /** 학년 (1, 2, 3). */
+  grade: z.number().int().min(1).max(3).optional(),
+  /** 과목 (예: "수학", "공통수학", "대수", "미적분I"). */
+  subject: z.string().optional(),
+  /** 대단원 또는 핵심 영역. */
+  majorUnit: z.string().optional(),
+  /** 중·소단원. */
+  minorUnit: z.string().optional(),
+});
+export type Curriculum = z.infer<typeof CurriculumSchema>;
+
 export const ManifestV1Schema = z
   .object({
     $schema: z.string().url().optional(),
@@ -165,6 +188,8 @@ export const ManifestV1Schema = z
     license: z.string().optional(),
     homepage: z.string().url().optional(),
     repository: z.string().optional(),
+
+    curriculum: CurriculumSchema.optional(),
 
     signature: SignatureSchema.optional(),
 

@@ -14,9 +14,20 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["절댓값", "수직선", "거리", "부등식", "동기유발", "시연"],
-  "subjects": ["수학"],
-  "gradeLevels": ["middle"],
+  "tags": [
+    "절댓값",
+    "수직선",
+    "거리",
+    "부등식",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +45,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "정수와 유리수",
+    "minorUnit": "절댓값",
+    "grade": 1
+  }
 }

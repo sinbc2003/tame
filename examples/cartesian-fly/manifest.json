@@ -14,9 +14,20 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "subject",
-  "tags": ["좌표평면", "데카르트", "동기유발", "사분면", "중1"],
-  "subjects": ["수학"],
-  "gradeLevels": ["elementary", "middle"],
+  "tags": [
+    "좌표평면",
+    "데카르트",
+    "동기유발",
+    "사분면",
+    "중1"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "elementary",
+    "middle"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +45,18 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "좌표평면과 그래프",
+    "minorUnit": "좌표평면",
+    "grade": 1
+  }
 }
