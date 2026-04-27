@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>0.999... = 1 — 세 가지 증명</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --accent: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --muted: #8B7355;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .katex { font-size: 1.08em; color: var(--line); }
+    .katex-display { margin: 14px 0; }
+
+    .root {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      height: 100vh;
+    }
+
+    /* ---------- Sidebar (proof tabs) ---------- */
+    aside.tabs {
+      background: var(--board);
+      border-right: 1px solid var(--hint-soft);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    aside.tabs .brand {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--line);
+      margin: 0 4px 8px 4px;
+      letter-spacing: -0.3px;
+    }
+    aside.tabs .brand .eq {
+      color: var(--accent);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+    }
+    aside.tabs .lead {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 4px 12px 4px;
+      line-height: 1.5;
+    }
+    aside.tabs .tab {
+      text-align: left;
+      padding: 12px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--chalk);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    aside.tabs .tab:hover { background: #FBF6E8; }
+    aside.tabs .tab .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--hint);
+      letter-spacing: 0.5px;
+    }
+    aside.tabs .tab .ttl {
+      font-weight: 700;
+      color: var(--line);
+    }
+    aside.tabs .tab.active {
+      background: #FFFCF1;
+      border-color: var(--hint);
+    }
+    aside.tabs .tab.active .num { color: var(--accent); }
+    aside.tabs .spacer { flex: 1; }
+    aside.tabs .hint {
+      font-size: 11px;
+      color: var(--hint);
+      margin: 0 4px;
+      font-family: 'D2Coding', monospace;
+      line-height: 1.6;
+    }
+
+    /* ---------- Main ---------- */
+    main.stage {
+      padding: 28px 36px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--hint);
+    }
+    .head h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.5px;
+    }
+    .head .meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+
+    /* Step cards */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wb-card {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .wb-card .step-no {
+      position: absolute;
+      top: -10px;
+      left: 18px;
+      background: var(--bg);
+      padding: 0 8px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--hint);
+      letter-spacing: 0.6px;
+    }
+    .wb-card.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .wb-card.current .step-no { color: var(--accent); }
+    .wb-card.dim { opacity: 0.45; }
+    .wb-card .label {
+      font-weight: 700;
+      color: var(--line);
+      font-size: 14.5px;
+    }
+    .wb-card .narration {
+      font-size: 13.5px;
+      color: var(--chalk);
+    }
+    .wb-card .eq-block {
+      padding: 6px 4px;
+    }
+    .wb-card .eq-block.center { text-align: center; }
+    .wb-card .conclusion {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--hint-soft);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Visual area for animations */
+    .visual {
+      background: var(--board);
+      border: 1px solid var(--hint-soft);
+      border-radius: 4px;
+      padding: 18px 22px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .visual h3 {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .visual canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+    .visual .vis-row {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .visual .vis-row > div { flex: 1; }
+    .visual .vis-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Algebraic subtraction visual */
+    .algebra-vis {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 16px;
+      line-height: 1.7;
+      padding: 8px 16px;
+      color: var(--line);
+    }
+    .algebra-vis .row {
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .algebra-vis .op { color: var(--accent); font-weight: 700; }
+    .algebra-vis hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 4px 0;
+    }
+    .algebra-vis .sub { color: var(--accent); }
+
+    /* Buttons */
+    .wb-btn {
+      padding: 8px 14px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      transition: background 0.12s ease;
+    }
+    .wb-btn:hover:not(:disabled) { background: #FBF6E8; }
+    .wb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .wb-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .wb-btn.primary:hover:not(:disabled) { background: #B04F22; }
+
+    /* Footer controls */
+    .footer {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--hint);
+    }
+    .footer .step-info {
+      font-family: 'D2Coding', monospace;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .footer .step-info b { color: var(--accent); }
+
+    /* Intuition panel (tab 4) */
+    .intuition {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .intuition h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--line);
+      font-weight: 800;
+    }
+    .intuition .quote {
+      font-size: 16px;
+      color: var(--line);
+      line-height: 1.7;
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      background: #FFFCF1;
+      border-radius: 2px;
+    }
+    .intuition .question {
+      font-size: 14px;
+      color: var(--chalk);
+      padding: 12px 16px;
+      background: #FBF6E8;
+      border-radius: 4px;
+      border: 1px dashed var(--hint);
+    }
+    .intuition .question b { color: var(--sage); }
+    .intuition .number-line {
+      padding: 14px 8px 4px 8px;
+    }
+
+    /* Hidden helper class */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <aside class="tabs">
+      <div class="brand">0.999... <span class="eq">=</span> 1</div>
+      <p class="lead">학생들의 직관적 거부감을 세 가지 방식으로 풀어줍니다.</p>
+
+      <button class="tab" data-tab="0">
+        <span class="num">증명 1</span>
+        <span class="ttl">분수 일치법</span>
+      </button>
+      <button class="tab" data-tab="1">
+        <span class="num">증명 2</span>
+        <span class="ttl">대수적 증명</span>
+      </button>
+      <button class="tab" data-tab="2">
+        <span class="num">증명 3</span>
+        <span class="ttl">등비급수 합</span>
+      </button>
+      <button class="tab" data-tab="3">
+        <span class="num">직관</span>
+        <span class="ttl">사이의 수가 없다면</span>
+      </button>
+
+      <div class="spacer"></div>
+      <div class="hint">
+        키보드:<br>
+        1·2·3·4 — 탭<br>
+        ← / → — 단계<br>
+        Space — 재생
+      </div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <div class="head">
+        <h1 id="proof-title">분수 일치법</h1>
+        <div class="meta" id="proof-meta">증명 1 / 4단계</div>
+      </div>
+
+      <div class="steps" id="steps"></div>
+
+      <div class="visual" id="visual">
+        <h3 id="visual-title">시각</h3>
+        <div id="visual-body"></div>
+      </div>
+
+      <div class="footer">
+        <button class="wb-btn" id="prev-step">← 이전 단계</button>
+        <button class="wb-btn primary" id="next-step">다음 단계 →</button>
+        <button class="wb-btn" id="reset-step">처음부터</button>
+        <span class="step-info">단계 <b id="step-cur">1</b> / <span id="step-total">4</span></span>
+      </div>
+    </main>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

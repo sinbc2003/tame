@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.histogram-builder",
+  "name": "도수분포·히스토그램 빌더",
+  "shortDescription": "원시 데이터에서 도수분포표·히스토그램·도수분포다각형을 단계별로 만들어 보여주는 시연 도구",
+  "description": "원시 자료(점수·기록·키 등)를 입력하면 계급 폭에 따라 도수분포표가 실시간으로 갱신되고, 히스토그램과 도수분포다각형이 함께 그려진다. '단계별 만들기'를 누르면 점→분류→막대→다각형 순으로 구성 과정을 애니메이션으로 보여준다. 평균·중앙값·최빈값·표준편차 등 대푯값과 산포도를 KaTeX 수식과 함께 정리해 시연한다.\n\n적용 단원: 중1 자료의 정리(도수분포·히스토그램) / 중3 통계(대푯값·산포도).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["통계", "도수분포", "히스토그램", "도수분포다각형", "대푯값", "시연"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1200,
+    "minHeight": 780,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

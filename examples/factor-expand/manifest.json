@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.factor-expand",
+  "name": "곱셈공식 — 면적으로 보는 증명",
+  "shortDescription": "정사각형·직사각형의 면적 분할로 곱셈공식 5종을 시각 증명",
+  "description": "변 (a+b)인 정사각형이 a², ab, ba, b²의 네 조각으로 분할되는 모습부터, (a-b)², (a+b)(a-b), (x+a)(x+b), (a+b+c)²까지 다섯 가지 곱셈공식을 면적 분할 애니메이션으로 증명한다. 슬라이더로 a, b를 변화시키며 항등식이 항상 성립함을 눈으로 확인하고, 키보드로 패턴을 넘기거나 스페이스로 분할 애니메이션을 재생할 수 있다.\n\n적용 단원: 중3 다항식의 곱셈공식, 공통수학1 다항식. 단원 도입 동기유발용.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["곱셈공식", "다항식", "면적증명", "동기유발", "시연"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle", "high"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

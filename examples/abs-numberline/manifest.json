@@ -1,0 +1,40 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.abs-numberline",
+  "name": "절댓값과 수직선 — 거리로 만나는 |x|",
+  "shortDescription": "수직선 위 두 점을 움직여 절댓값을 '0과의 거리', '두 점 사이의 거리'로 직관 시각화",
+  "description": "절댓값을 단순한 부호 제거 규칙이 아니라 '수직선 위에서의 거리'로 정의하는 시각 도구. 두 점 a, b를 드래그하여 |a|, |b|, |a−b|를 굵은 색띠로 즉시 표시하고, 길이 라벨로 거리값을 동시에 보여준다. 하단 부등식 모드에서는 |x|≤k, |x|≥k, |x−a|≤k, |x−a|≥k 네 가지를 토글해 해 영역을 수직선 위에 강조하며, KaTeX 수식 블록이 부등식과 그 해를 동시에 출력한다.\n\n적용 단원: 중1 정수와 유리수 (절댓값). 단원 도입 동기유발용.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["절댓값", "수직선", "거리", "부등식", "동기유발", "시연"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT"
+}

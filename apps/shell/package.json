@@ -21,16 +21,17 @@
     "@tame/manifest": "workspace:*",
     "@tame/sdk": "workspace:*",
     "@tame/ui": "workspace:*",
+    "katex": "^0.16.45",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "yauzl": "^3.2.0",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/yauzl": "^2.10.3",
-    "@types/node": "^22.10.0",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.0",
     "cross-env": "^7.0.3",
@@ -44,9 +45,19 @@
   "build": {
     "appId": "com.edushin.tame",
     "productName": "TAME",
-    "directories": { "output": "release" },
-    "files": ["dist/**/*", "package.json"],
-    "win": { "target": "nsis" },
-    "mac": { "target": "dmg", "category": "public.app-category.education" }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    }
   }
 }

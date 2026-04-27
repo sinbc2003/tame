@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>복소수 평면 — z = a+bi</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — 화이트보드 */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --accent: #C75D2C;
+      --muted: #8B7355;
+      --soft-line: #E6DEC9;
+      --grid: #EFE7D2;
+      --z1: #C75D2C;     /* terracotta */
+      --z2: #6B7E4E;     /* sage */
+      --result: #2A2520; /* ink */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 14px;
+      padding: 14px;
+      height: 100vh;
+    }
+    /* 좌측 캔버스 카드 */
+    .stage {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .stage-head {
+      padding: 12px 18px 10px 18px;
+      border-bottom: 1px dashed var(--soft-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .stage-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--line);
+    }
+    .stage-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+    }
+    canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    canvas.grabbing { cursor: grabbing; }
+
+    /* 우측 패널 — 학습지 카드 스택 */
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .wb-card {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 16px 18px;
+    }
+    .wb-card.tight { padding: 12px 14px; }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 10px 0;
+    }
+    .card-title.with-line {
+      border-bottom: 1px solid var(--soft-line);
+      padding-bottom: 6px;
+    }
+
+    /* 연산 토글 */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .op-btn {
+      padding: 10px 4px;
+      background: transparent;
+      border: 1px solid var(--soft-line);
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--chalk);
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .op-btn:hover { background: #FAF6EC; }
+    .op-btn.on {
+      background: var(--line);
+      color: #FFF;
+      border-color: var(--line);
+    }
+    .op-btn .key {
+      display: block;
+      font-size: 9px;
+      color: var(--hint);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .op-btn.on .key { color: rgba(255,255,255,0.6); }
+
+    /* 값 표시 */
+    .vals {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+    }
+    .val-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .val-tag {
+      display: inline-block;
+      width: 26px;
+      height: 18px;
+      line-height: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 2px;
+    }
+    .val-tag.z1 { background: var(--z1); color: white; }
+    .val-tag.z2 { background: var(--z2); color: white; }
+    .val-tag.r  { background: var(--line); color: white; }
+    .val-expr {
+      flex: 1;
+      color: var(--line);
+    }
+
+    /* 정의 카드 */
+    .def-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .def-item {
+      padding: 8px 10px;
+      border-left: 2px solid var(--hint);
+      background: #FBF8F0;
+    }
+    .def-name {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .def-eq {
+      color: var(--line);
+    }
+
+    /* 특수 점 */
+    .special-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .spec-btn {
+      padding: 8px 4px;
+      background: transparent;
+      border: 1px dashed var(--hint);
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--chalk);
+      transition: background 0.12s;
+    }
+    .spec-btn:hover { background: #FAF6EC; }
+    .spec-btn small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 액션 */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      background: var(--board);
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--line);
+      transition: background 0.12s;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .btn.primary:hover { filter: brightness(1.05); }
+
+    .hint-line {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      margin-top: 6px;
+    }
+
+    /* 인풋 */
+    .coord-row {
+      display: grid;
+      grid-template-columns: 26px 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .coord-row input {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid var(--soft-line);
+      border-radius: 2px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--line);
+      background: #FDFBF5;
+    }
+    .coord-row input:focus {
+      outline: none;
+      border-color: var(--line);
+    }
+    .coord-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .katex { font-size: 1em; }
+    .katex-display { margin: 0; }
+
+    /* 스크롤바 */
+    .side::-webkit-scrollbar { width: 6px; }
+    .side::-webkit-scrollbar-thumb { background: var(--soft-line); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <section class="stage">
+      <div class="stage-head">
+        <div class="stage-title">복소평면 · z = a + bi</div>
+        <div class="stage-sub" id="stageSub">드래그로 z₁, z₂ 이동</div>
+      </div>
+      <canvas id="plane"></canvas>
+    </section>
+
+    <aside class="side">
+      <!-- 연산 토글 -->
+      <div class="wb-card tight">
+        <div class="card-title">연산</div>
+        <div class="op-grid" id="opGrid">
+          <button class="op-btn on" data-op="add">+<span class="key">[1]</span></button>
+          <button class="op-btn" data-op="sub">−<span class="key">[2]</span></button>
+          <button class="op-btn" data-op="mul">×<span class="key">[3]</span></button>
+          <button class="op-btn" data-op="div">÷<span class="key">[4]</span></button>
+          <button class="op-btn" data-op="conj">z̄<span class="key">[5]</span></button>
+        </div>
+      </div>
+
+      <!-- 좌표 / 값 -->
+      <div class="wb-card">
+        <div class="card-title with-line">현재 값</div>
+        <div class="vals">
+          <div class="val-row">
+            <span class="val-tag z1">z₁</span>
+            <span class="val-expr" id="vZ1"></span>
+          </div>
+          <div class="coord-row">
+            <span class="coord-label">a, b</span>
+            <input type="number" id="z1a" step="0.1" />
+            <input type="number" id="z1b" step="0.1" />
+          </div>
+          <div class="val-row">
+            <span class="val-tag z2">z₂</span>
+            <span class="val-expr" id="vZ2"></span>
+          </div>
+          <div class="coord-row">
+            <span class="coord-label">a, b</span>
+            <input type="number" id="z2a" step="0.1" />
+            <input type="number" id="z2b" step="0.1" />
+          </div>
+          <div class="val-row" style="border-top: 1px dashed var(--soft-line); padding-top: 8px; margin-top: 2px;">
+            <span class="val-tag r">=</span>
+            <span class="val-expr" id="vRes"></span>
+          </div>
+          <div class="val-row">
+            <span class="val-tag" style="background: transparent; color: var(--muted); width: 26px;">|·|</span>
+            <span class="val-expr" id="vAbs" style="color: var(--muted); font-size: 12px;"></span>
+          </div>
+          <div class="val-row">
+            <span class="val-tag" style="background: transparent; color: var(--muted); width: 26px;">arg</span>
+            <span class="val-expr" id="vArg" style="color: var(--muted); font-size: 12px;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 정의 -->
+      <div class="wb-card">
+        <div class="card-title with-line">정의 · 핵심 식</div>
+        <div class="def-list">
+          <div class="def-item">
+            <div class="def-name">허수단위</div>
+            <div class="def-eq" id="defI"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">복소수</div>
+            <div class="def-eq" id="defZ"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">절댓값</div>
+            <div class="def-eq" id="defAbs"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">편각</div>
+            <div class="def-eq" id="defArg"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">켤레</div>
+            <div class="def-eq" id="defConj"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">곱(극형식)</div>
+            <div class="def-eq" id="defMul"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">오일러 항등식</div>
+            <div class="def-eq" id="defEuler"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 특수점 -->
+      <div class="wb-card tight">
+        <div class="card-title">특수 점 · z₁로 점프</div>
+        <div class="special-grid">
+          <button class="spec-btn" data-special="i">i<small>0+1i</small></button>
+          <button class="spec-btn" data-special="1">1<small>1+0i</small></button>
+          <button class="spec-btn" data-special="-1">−1<small>e^(iπ)</small></button>
+          <button class="spec-btn" data-special="1+i">1+i<small>√2 ∠ 45°</small></button>
+          <button class="spec-btn" data-special="1-i">1−i<small>√2 ∠ −45°</small></button>
+          <button class="spec-btn" data-special="-i">−i<small>0−1i</small></button>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="playBtn">곱셈 회전 재생</button>
+          <button class="btn" id="resetBtn">초기화 (R)</button>
+        </div>
+        <div class="hint-line">
+          드래그 · [1]+ [2]− [3]× [4]÷ [5]z̄ · Space 재생 · R 리셋
+        </div>
+      </div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

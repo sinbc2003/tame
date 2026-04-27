@@ -1,7 +1,39 @@
 import { BrowserWindow, session } from "electron";
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Registry, RegistryEntry } from "../packages/registry";
+
+async function copyDir(src: string, dst: string): Promise<void> {
+  if (!existsSync(src)) return;
+  await mkdir(dst, { recursive: true });
+  const entries = await readdir(src, { withFileTypes: true });
+  for (const e of entries) {
+    const s = path.join(src, e.name);
+    const d = path.join(dst, e.name);
+    if (e.isDirectory()) await copyDir(s, d);
+    else await copyFile(s, d);
+  }
+}
+
+function resolveKatexDist(): string | null {
+  try {
+    const pkg = require.resolve("katex/package.json");
+    return path.join(path.dirname(pkg), "dist");
+  } catch {
+    return null;
+  }
+}
+
+let katexStaged = false;
+async function stageKatex(installDir: string): Promise<void> {
+  const src = resolveKatexDist();
+  if (!src) return;
+  const dst = path.join(installDir, ".tame-vendor", "katex");
+  if (existsSync(dst)) return;
+  await copyDir(src, dst);
+  katexStaged = true;
+}
 
 /**
  * Tier 1 샌드박스 BrowserWindow 생성기.
@@ -70,6 +102,12 @@ export class Tier1Runner {
         partition,
       },
     });
+
+    // 모든 Tier 1 .eduapp이 KaTeX를 자유롭게 쓸 수 있도록, 설치 디렉토리에
+    // KaTeX 자산을 stage한다 (.tame-vendor/katex/). HTML에서:
+    //   <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+    //   <script defer src=".tame-vendor/katex/katex.min.js"></script>
+    await stageKatex(entry.installDir);
 
     const isAuto = entry.manifest.ui?.mode === "auto";
     const params = new URLSearchParams({

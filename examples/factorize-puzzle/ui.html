@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>인수분해 시각화</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 10px 0; }
+
+    .root {
+      display: grid;
+      grid-template-columns: 220px 1fr 320px;
+      height: 100vh;
+    }
+
+    /* Left — pattern tabs */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .sidebar h1 {
+      margin: 0 0 6px 0;
+      font-size: 17px;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    .sidebar p.lead {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 14px 0;
+      line-height: 1.55;
+    }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 12px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.05);
+      transition: all 0.18s ease;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .tab:hover {
+      background: var(--surface-2);
+    }
+    .tab.active {
+      background: var(--surface-2);
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(165, 127, 76, 0.18);
+    }
+    .tab .num {
+      display: inline-block;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      line-height: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    .tab.active .num { background: var(--accent); }
+    .tab .title {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab .sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 30px;
+    }
+
+    /* Stage */
+    .stage {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      gap: 16px;
+    }
+    .stage-head h2 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: var(--curve);
+    }
+    .stage-head .general {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.05);
+    }
+    .stage-head .general .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .formula-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .formula-strip .row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .formula-strip .lbl {
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+      width: 80px;
+    }
+    .formula-strip .check {
+      font-size: 12px;
+      color: var(--success);
+    }
+
+    /* Right — controls */
+    .controls {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .controls h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--curve);
+      letter-spacing: -0.01em;
+    }
+    .slider-group { display: flex; flex-direction: column; gap: 6px; }
+    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-group .label { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .slider-group .val {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px; color: var(--accent);
+    }
+    .slider-group input[type=range] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    .toggle-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(199, 93, 44, 0.18);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .toggle-btn:hover { box-shadow: 0 3px 8px rgba(199, 93, 44, 0.24); }
+    .toggle-btn:active { transform: translateY(1px); }
+    .toggle-btn.expanding { background: var(--soft); box-shadow: 0 2px 4px rgba(184, 154, 111, 0.2); }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .reset-btn:hover { background: var(--surface-2); }
+
+    .hint {
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--ink);
+      margin: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <aside class="sidebar">
+      <h1>인수분해 시각화</h1>
+      <p class="lead">전개의 역과정으로서 인수분해를 항 카드와 면적 카드로 보입니다.</p>
+
+      <button class="tab active" data-pattern="0">
+        <span><span class="num">1</span><span class="title">공통인수</span></span>
+        <span class="sub">ax + bx = x(a+b)</span>
+      </button>
+      <button class="tab" data-pattern="1">
+        <span><span class="num">2</span><span class="title">완전제곱식</span></span>
+        <span class="sub">x² + 2bx + b² = (x+b)²</span>
+      </button>
+      <button class="tab" data-pattern="2">
+        <span><span class="num">3</span><span class="title">합차공식</span></span>
+        <span class="sub">x² − a² = (x+a)(x−a)</span>
+      </button>
+      <button class="tab" data-pattern="3">
+        <span><span class="num">4</span><span class="title">이차식</span></span>
+        <span class="sub">x² + (p+q)x + pq</span>
+      </button>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-head">
+        <h2 id="patternTitle">공통인수</h2>
+        <div class="general">
+          <div class="lbl">일반 형태</div>
+          <div id="generalForm"></div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <div class="formula-strip">
+        <div class="row">
+          <span class="lbl">현재 식</span>
+          <span id="currentForm"></span>
+        </div>
+        <div class="row">
+          <span class="lbl">인수분해</span>
+          <span id="factoredForm"></span>
+        </div>
+        <div class="row">
+          <span class="lbl">검산(전개)</span>
+          <span id="verifyForm" class="check"></span>
+        </div>
+      </div>
+    </main>
+
+    <aside class="controls">
+      <h3>계수</h3>
+      <div id="coefControls"></div>
+
+      <h3>분해 진행</h3>
+      <div class="slider-group">
+        <div class="row">
+          <span class="label">단계</span>
+          <span class="val" id="stepVal">0 / 3</span>
+        </div>
+        <input type="range" id="step" min="0" max="3" step="0.01" value="0" />
+      </div>
+
+      <button class="toggle-btn" id="toggleBtn">▶ 인수분해 재생</button>
+      <button class="reset-btn" id="resetBtn">초기 계수로 리셋</button>
+
+      <div class="hint">
+        <kbd>1</kbd>~<kbd>4</kbd> 패턴 전환<br />
+        <kbd>Space</kbd> 전개 ↔ 인수분해 토글<br />
+        <kbd>←</kbd>/<kbd>→</kbd> 단계 조정
+      </div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

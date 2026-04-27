@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>일차방정식 — 균형 저울로 풀어보기</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+      --x-block: #A57F4C;
+      --x-block-edge: #6B4F2E;
+      --weight: #C75D2C;
+      --weight-edge: #8B3D1A;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 8px 0; }
+
+    .root {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      height: 100vh;
+    }
+    .stage {
+      padding: 20px;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 14px;
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .header h1 {
+      margin: 0; font-size: 18px; font-weight: 700; color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .problem-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      box-shadow: 0 1px 2px rgba(62,44,27,0.04);
+    }
+    .problem-pill strong { color: var(--ink); font-weight: 700; }
+
+    .balance-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(62,44,27,0.06);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    canvas#balance {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #FFFCF5 0%, #F5EFE0 100%);
+      flex: 1;
+      display: block;
+    }
+
+    .equation-trace {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(62,44,27,0.04);
+      padding: 12px 16px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    .equation-trace .label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .trace-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 2px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14px;
+    }
+    .trace-line:last-child { border-bottom: none; }
+    .trace-line .op {
+      flex-shrink: 0;
+      font-size: 11px;
+      color: var(--muted);
+      width: 90px;
+      font-family: 'D2Coding', monospace;
+    }
+    .trace-line .eq { flex: 1; }
+    .trace-line.solved {
+      background: rgba(107,126,78,0.10);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .trace-line.solved .eq { color: var(--success); font-weight: 700; }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .op-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 10px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(62,44,27,0.04);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .op-btn:hover {
+      background: var(--surface-2);
+      box-shadow: 0 2px 6px rgba(62,44,27,0.10);
+    }
+    .op-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 1px rgba(62,44,27,0.06);
+    }
+    .op-btn .sym {
+      font-family: 'D2Coding', monospace;
+      font-size: 18px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .op-btn .desc {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .op-btn.tidy { background: var(--surface-2); }
+    .op-btn.tidy .sym { color: var(--curve); }
+
+    .sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 20px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar h2 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sidebar p.lead {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .principle-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .principle-card .title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .principle-card .formula {
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .nav-btn {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFCF5;
+    }
+    .nav-btn.primary:hover { background: #B14E22; }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar .fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--success);
+      color: #FFFCF5;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(107,126,78,0.30);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast.warn { background: var(--accent); box-shadow: 0 6px 20px rgba(199,93,44,0.30); }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <div class="stage">
+      <div class="header">
+        <h1>일차방정식 — 균형 저울로 풀어보기</h1>
+        <div class="problem-pill">
+          문제 <strong id="probIndex">1</strong> / <strong id="probTotal">5</strong>
+          <span style="color: var(--border);">·</span>
+          <span id="probLabel" class="mono"></span>
+        </div>
+      </div>
+
+      <div class="balance-card">
+        <canvas id="balance"></canvas>
+      </div>
+
+      <div class="equation-trace" id="trace">
+        <div class="label">변형 이력</div>
+      </div>
+
+      <div class="controls-row">
+        <button class="op-btn" data-op="add1"><span class="sym">+1</span><span class="desc">양변에 1 더하기</span></button>
+        <button class="op-btn" data-op="sub1"><span class="sym">−1</span><span class="desc">양변에서 1 빼기</span></button>
+        <button class="op-btn" data-op="addX"><span class="sym">+x</span><span class="desc">양변에 x 더하기</span></button>
+        <button class="op-btn" data-op="subX"><span class="sym">−x</span><span class="desc">양변에서 x 빼기</span></button>
+        <button class="op-btn" data-op="mul2"><span class="sym">×2</span><span class="desc">양변에 2 곱하기</span></button>
+        <button class="op-btn" data-op="div2"><span class="sym">÷2</span><span class="desc">양변을 2로 나누기</span></button>
+        <button class="op-btn tidy" data-op="tidy"><span class="sym">⤓ 정리</span><span class="desc">동류항 정리</span></button>
+        <button class="op-btn tidy" data-op="reset"><span class="sym">↺ 초기화</span><span class="desc">현재 문제 리셋</span></button>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div>
+        <h2>등식의 성질</h2>
+        <p class="lead">방정식의 양변에 같은 연산을 적용해도 등호는 유지됩니다. 저울 양쪽에 같은 무게를 더하거나 덜어내는 것과 같아요.</p>
+      </div>
+
+      <div class="principle-card">
+        <div class="title">덧셈</div>
+        <div class="formula" id="prin1"></div>
+      </div>
+      <div class="principle-card">
+        <div class="title">뺄셈</div>
+        <div class="formula" id="prin2"></div>
+      </div>
+      <div class="principle-card">
+        <div class="title">곱셈</div>
+        <div class="formula" id="prin3"></div>
+      </div>
+      <div class="principle-card">
+        <div class="title">나눗셈</div>
+        <div class="formula" id="prin4"></div>
+      </div>
+
+      <div class="progress-row">
+        <span>진행도</span>
+        <div class="progress-bar"><div class="fill" id="progFill" style="width: 20%"></div></div>
+        <span class="mono" id="progText">1/5</span>
+      </div>
+
+      <div class="hint">
+        키보드: + / − = ±1, * = ×2, / = ÷2, X = ±x 토글, T = 정리, Enter = 다음 문제, R = 리셋
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn" id="prevBtn">◀ 이전</button>
+        <button class="nav-btn primary" id="nextBtn">다음 ▶</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">정답!</div>
+
+  <script src="main.js"></script>
+</body>
+</html>
