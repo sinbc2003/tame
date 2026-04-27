@@ -1,11 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
-from fastapi.responses import RedirectResponse
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Header, Response
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import select, desc
 
 from ..db import get_db
-from ..models import App, AppVersion
+from ..models import App, AppDownloadDaily, AppVersion
 from ..schemas import AppDetail, ReportRequest
+from ..storage import package_path
 
 router = APIRouter(prefix="/apps", tags=["apps"])
 
@@ -70,19 +73,55 @@ def list_versions(app_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{app_id}/versions/{version}/download")
-def download_version(app_id: str, version: str, db: Session = Depends(get_db)) -> Response:
+def download_version(
+    app_id: str,
+    version: str,
+    user_agent: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> Response:
     ver = db.execute(
         select(AppVersion).where(AppVersion.app_id == app_id, AppVersion.version == version)
     ).scalar_one_or_none()
     if not ver:
         raise HTTPException(404, "version not found")
 
+    p = package_path(app_id, version)
+    if not p.exists():
+        raise HTTPException(410, "package missing on storage")
+
+    # 다운로드 일별 카운트 (UPSERT 단순 구현)
+    today = date.today().isoformat()
+    platform = _detect_platform(user_agent)
+    row = db.get(AppDownloadDaily, (app_id, version, today, platform))
+    if row:
+        row.count += 1
+    else:
+        db.add(AppDownloadDaily(
+            app_id=app_id, version=version, date=today, platform=platform, count=1,
+        ))
+    db.commit()
+
     headers = {
         "X-Tame-Sha256": ver.package_sha256,
         "X-Tame-Signature": ver.signature,
+        "Cache-Control": "public, max-age=3600, immutable",
     }
-    # 운영 시 CDN URL로 redirect. 개발에서는 로컬 파일 직접 서빙.
-    return RedirectResponse(url=ver.package_url, status_code=302, headers=headers)
+    return FileResponse(
+        path=str(p),
+        media_type="application/zip",
+        filename=f"{app_id}@{version}.eduapp",
+        headers=headers,
+    )
+
+
+def _detect_platform(ua: str | None) -> str:
+    if not ua:
+        return "unknown"
+    u = ua.lower()
+    if "windows" in u: return "win"
+    if "mac" in u or "darwin" in u: return "mac"
+    if "linux" in u: return "linux"
+    return "other"
 
 
 @router.post("/{app_id}/report")
