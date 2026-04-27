@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <title>피타고라스 정리 시각 증명</title>
-  <style>
+<meta charset="utf-8"/>
+<title>피타고라스 정리 시각 증명</title>
+<style>
     :root {
       --bg: #F5EFE0;
       --surface: #FFFCF5;
@@ -213,69 +214,61 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <div class="stage">
-      <div class="formula" id="formula">
-        <span><span id="aSq">9</span> + <span id="bSq">16</span> <span class="eq">=</span> <span id="cSq">25</span></span>
-        <span class="small">a² + b² = c²</span>
-      </div>
-      <canvas id="canvas"></canvas>
-    </div>
-    <aside class="controls">
-      <div>
-        <h2>피타고라스 정리</h2>
-        <p class="lead">직각삼각형의 두 변 a, b를 움직여보세요. 세 정사각형의 면적이 항상 a² + b² = c²를 이룹니다.</p>
-      </div>
-
-      <div class="slider-group">
-        <div class="row">
-          <span class="label">a · 직각변</span>
-          <span class="val" id="aVal">3</span>
-        </div>
-        <input type="range" id="a" min="1" max="10" step="0.1" value="3" />
-      </div>
-
-      <div class="slider-group">
-        <div class="row">
-          <span class="label">b · 직각변</span>
-          <span class="val" id="bVal">4</span>
-        </div>
-        <input type="range" id="b" min="1" max="10" step="0.1" value="4" />
-      </div>
-
-      <div class="area-grid">
-        <div class="area-card a">
-          <span class="tag">a²</span>
-          <span class="num" id="aSqCard">9</span>
-        </div>
-        <div class="area-card b">
-          <span class="tag">b²</span>
-          <span class="num" id="bSqCard">16</span>
-        </div>
-        <div class="area-card c">
-          <span class="tag">c²</span>
-          <span class="num" id="cSqCard">25</span>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div>
-        <h2 style="font-size:15px; margin-bottom:6px;">유클리드 증명</h2>
-        <p class="lead">두 작은 정사각형이 회전·이동하며 큰 정사각형 안으로 정확히 겹쳐집니다.</p>
-      </div>
-
-      <div class="step-display" id="stepDisplay"><strong>대기</strong> · 재생을 눌러 시작</div>
-
-      <div class="anim-controls">
-        <button class="btn primary" id="play">재생</button>
-        <button class="btn" id="reset">처음으로</button>
-        <button class="btn" id="pause" disabled>일시정지</button>
-      </div>
-
-      <div class="hint">단축키: Space 재생/정지 · R 처음으로</div>
-    </aside>
-  </div>
-  <script src="main.js"></script>
+<div class="root ea-root">
+<div class="stage ea-stage">
+<div class="formula" id="formula">
+<span><span id="aSq">9</span> + <span id="bSq">16</span> <span class="eq">=</span> <span id="cSq">25</span></span>
+<span class="small">a² + b² = c²</span>
+</div>
+<canvas id="canvas"></canvas>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>피타고라스 정리</h2>
+<p class="lead">직각삼각형의 두 변 a, b를 움직여보세요. 세 정사각형의 면적이 항상 a² + b² = c²를 이룹니다.</p>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">a · 직각변</span>
+<span class="val" id="aVal">3</span>
+</div>
+<input id="a" max="10" min="1" step="0.1" type="range" value="3"/>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">b · 직각변</span>
+<span class="val" id="bVal">4</span>
+</div>
+<input id="b" max="10" min="1" step="0.1" type="range" value="4"/>
+</div>
+<div class="area-grid">
+<div class="area-card a">
+<span class="tag">a²</span>
+<span class="num" id="aSqCard">9</span>
+</div>
+<div class="area-card b">
+<span class="tag">b²</span>
+<span class="num" id="bSqCard">16</span>
+</div>
+<div class="area-card c">
+<span class="tag">c²</span>
+<span class="num" id="cSqCard">25</span>
+</div>
+</div>
+<div class="divider"></div>
+<div>
+<h2 style="font-size:15px; margin-bottom:6px;">유클리드 증명</h2>
+<p class="lead">두 작은 정사각형이 회전·이동하며 큰 정사각형 안으로 정확히 겹쳐집니다.</p>
+</div>
+<div class="step-display" id="stepDisplay"><strong>대기</strong> · 재생을 눌러 시작</div>
+<div class="anim-controls">
+<button class="btn primary" id="play">재생</button>
+<button class="btn" id="reset">처음으로</button>
+<button class="btn" disabled="" id="pause">일시정지</button>
+</div>
+<div class="hint">단축키: Space 재생/정지 · R 처음으로</div>
+</aside>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

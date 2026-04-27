@@ -7,6 +7,8 @@ import { Tier1Runner } from "./runtime/tier1";
 import { fsHandlers, dialogHandlers, storageHandlers, manifestHandler, sharedHandlers } from "./services/sdk-ipc";
 import { StudentServer } from "./services/student-server";
 import { SharedManager } from "./services/shared-state";
+import { ExternalTunnel } from "./services/external-tunnel";
+import { ConsentStore } from "./services/consent";
 
 const isDev = process.env.TAME_DEV === "1";
 const RENDERER_URL = "http://localhost:5173";
@@ -17,6 +19,8 @@ let installer: Installer;
 let tier1Runner: Tier1Runner;
 let studentServer: StudentServer;
 let sharedManager: SharedManager;
+let externalTunnel: ExternalTunnel;
+let consent: ConsentStore;
 
 async function createShellWindow(): Promise<BrowserWindow> {
   const win = new BrowserWindow({
@@ -54,9 +58,11 @@ app.whenReady().then(async () => {
     shimPath: path.join(__dirname, "../student-shim/tame-browser.js"),
     sharedManager,
   });
+  externalTunnel = new ExternalTunnel();
+  consent = new ConsentStore(userDataDir);
 
   // IPC handlers (Shell-side)
-  LibraryHandlers.register(ipcMain, registry, installer, tier1Runner, studentServer);
+  LibraryHandlers.register(ipcMain, registry, installer, tier1Runner, studentServer, externalTunnel, consent);
 
   // SDK IPC handlers (called from Tier 1 BrowserWindows via preload)
   fsHandlers(ipcMain);

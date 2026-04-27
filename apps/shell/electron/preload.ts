@@ -23,6 +23,16 @@ contextBridge.exposeInMainWorld("tameShell", {
     start: (id: string) => ipcRenderer.invoke("tunnel:start", id),
     stop: () => ipcRenderer.invoke("tunnel:stop"),
     status: () => ipcRenderer.invoke("tunnel:status"),
+    detectExternal: () => ipcRenderer.invoke("tunnel:detectExternal"),
+    startExternal: () => ipcRenderer.invoke("tunnel:startExternal"),
+    stopExternal: () => ipcRenderer.invoke("tunnel:stopExternal"),
+    statusExternal: () => ipcRenderer.invoke("tunnel:statusExternal"),
+  },
+  consent: {
+    has: (key: string) => ipcRenderer.invoke("consent:has", key),
+    grant: (key: string) => ipcRenderer.invoke("consent:grant", key),
+    revoke: (key: string) => ipcRenderer.invoke("consent:revoke", key),
+    list: () => ipcRenderer.invoke("consent:list"),
   },
 });
 

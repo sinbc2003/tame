@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>일차방정식 — 균형 저울로 풀어보기</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <style>
+<meta charset="utf-8"/>
+<title>일차방정식 — 균형 저울로 풀어보기</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
     :root {
       --bg: #F5EFE0;
       --surface: #FFFCF5;
@@ -282,79 +283,69 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <div class="stage">
-      <div class="header">
-        <h1>일차방정식 — 균형 저울로 풀어보기</h1>
-        <div class="problem-pill">
+<div class="root ea-root">
+<div class="stage">
+<div class="header ea-header">
+<h1 class="ea-title">일차방정식 — 균형 저울로 풀어보기</h1>
+<div class="problem-pill">
           문제 <strong id="probIndex">1</strong> / <strong id="probTotal">5</strong>
-          <span style="color: var(--border);">·</span>
-          <span id="probLabel" class="mono"></span>
-        </div>
-      </div>
-
-      <div class="balance-card">
-        <canvas id="balance"></canvas>
-      </div>
-
-      <div class="equation-trace" id="trace">
-        <div class="label">변형 이력</div>
-      </div>
-
-      <div class="controls-row">
-        <button class="op-btn" data-op="add1"><span class="sym">+1</span><span class="desc">양변에 1 더하기</span></button>
-        <button class="op-btn" data-op="sub1"><span class="sym">−1</span><span class="desc">양변에서 1 빼기</span></button>
-        <button class="op-btn" data-op="addX"><span class="sym">+x</span><span class="desc">양변에 x 더하기</span></button>
-        <button class="op-btn" data-op="subX"><span class="sym">−x</span><span class="desc">양변에서 x 빼기</span></button>
-        <button class="op-btn" data-op="mul2"><span class="sym">×2</span><span class="desc">양변에 2 곱하기</span></button>
-        <button class="op-btn" data-op="div2"><span class="sym">÷2</span><span class="desc">양변을 2로 나누기</span></button>
-        <button class="op-btn tidy" data-op="tidy"><span class="sym">⤓ 정리</span><span class="desc">동류항 정리</span></button>
-        <button class="op-btn tidy" data-op="reset"><span class="sym">↺ 초기화</span><span class="desc">현재 문제 리셋</span></button>
-      </div>
-    </div>
-
-    <aside class="sidebar">
-      <div>
-        <h2>등식의 성질</h2>
-        <p class="lead">방정식의 양변에 같은 연산을 적용해도 등호는 유지됩니다. 저울 양쪽에 같은 무게를 더하거나 덜어내는 것과 같아요.</p>
-      </div>
-
-      <div class="principle-card">
-        <div class="title">덧셈</div>
-        <div class="formula" id="prin1"></div>
-      </div>
-      <div class="principle-card">
-        <div class="title">뺄셈</div>
-        <div class="formula" id="prin2"></div>
-      </div>
-      <div class="principle-card">
-        <div class="title">곱셈</div>
-        <div class="formula" id="prin3"></div>
-      </div>
-      <div class="principle-card">
-        <div class="title">나눗셈</div>
-        <div class="formula" id="prin4"></div>
-      </div>
-
-      <div class="progress-row">
-        <span>진행도</span>
-        <div class="progress-bar"><div class="fill" id="progFill" style="width: 20%"></div></div>
-        <span class="mono" id="progText">1/5</span>
-      </div>
-
-      <div class="hint">
+<span style="color: var(--border);">·</span>
+<span class="mono" id="probLabel"></span>
+</div>
+</div>
+<div class="balance-card ea-stage">
+<canvas id="balance"></canvas>
+</div>
+<div class="equation-trace" id="trace">
+<div class="label">변형 이력</div>
+</div>
+<div class="controls-row">
+<button class="op-btn" data-op="add1"><span class="sym">+1</span><span class="desc">양변에 1 더하기</span></button>
+<button class="op-btn" data-op="sub1"><span class="sym">−1</span><span class="desc">양변에서 1 빼기</span></button>
+<button class="op-btn" data-op="addX"><span class="sym">+x</span><span class="desc">양변에 x 더하기</span></button>
+<button class="op-btn" data-op="subX"><span class="sym">−x</span><span class="desc">양변에서 x 빼기</span></button>
+<button class="op-btn" data-op="mul2"><span class="sym">×2</span><span class="desc">양변에 2 곱하기</span></button>
+<button class="op-btn" data-op="div2"><span class="sym">÷2</span><span class="desc">양변을 2로 나누기</span></button>
+<button class="op-btn tidy" data-op="tidy"><span class="sym">⤓ 정리</span><span class="desc">동류항 정리</span></button>
+<button class="op-btn tidy" data-op="reset"><span class="sym">↺ 초기화</span><span class="desc">현재 문제 리셋</span></button>
+</div>
+</div>
+<aside class="sidebar ea-controls">
+<div>
+<h2>등식의 성질</h2>
+<p class="lead">방정식의 양변에 같은 연산을 적용해도 등호는 유지됩니다. 저울 양쪽에 같은 무게를 더하거나 덜어내는 것과 같아요.</p>
+</div>
+<div class="principle-card">
+<div class="title">덧셈</div>
+<div class="formula" id="prin1"></div>
+</div>
+<div class="principle-card">
+<div class="title">뺄셈</div>
+<div class="formula" id="prin2"></div>
+</div>
+<div class="principle-card">
+<div class="title">곱셈</div>
+<div class="formula" id="prin3"></div>
+</div>
+<div class="principle-card">
+<div class="title">나눗셈</div>
+<div class="formula" id="prin4"></div>
+</div>
+<div class="progress-row">
+<span>진행도</span>
+<div class="progress-bar"><div class="fill" id="progFill" style="width: 20%"></div></div>
+<span class="mono" id="progText">1/5</span>
+</div>
+<div class="hint">
         키보드: + / − = ±1, * = ×2, / = ÷2, X = ±x 토글, T = 정리, Enter = 다음 문제, R = 리셋
       </div>
-
-      <div class="nav-row">
-        <button class="nav-btn" id="prevBtn">◀ 이전</button>
-        <button class="nav-btn primary" id="nextBtn">다음 ▶</button>
-      </div>
-    </aside>
-  </div>
-
-  <div class="toast" id="toast">정답!</div>
-
-  <script src="main.js"></script>
+<div class="nav-row">
+<button class="nav-btn" id="prevBtn">◀ 이전</button>
+<button class="nav-btn primary" id="nextBtn">다음 ▶</button>
+</div>
+</aside>
+</div>
+<div class="toast" id="toast">정답!</div>
+<script src="main.js"></script>
 </body>
 </html>

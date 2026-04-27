@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>인수분해 시각화</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <style>
+<meta charset="utf-8"/>
+<title>인수분해 시각화</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
     /* Archetype A — Soft Card */
     :root {
       --bg: #F5EFE0;
@@ -251,81 +252,73 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <aside class="sidebar">
-      <h1>인수분해 시각화</h1>
-      <p class="lead">전개의 역과정으로서 인수분해를 항 카드와 면적 카드로 보입니다.</p>
-
-      <button class="tab active" data-pattern="0">
-        <span><span class="num">1</span><span class="title">공통인수</span></span>
-        <span class="sub">ax + bx = x(a+b)</span>
-      </button>
-      <button class="tab" data-pattern="1">
-        <span><span class="num">2</span><span class="title">완전제곱식</span></span>
-        <span class="sub">x² + 2bx + b² = (x+b)²</span>
-      </button>
-      <button class="tab" data-pattern="2">
-        <span><span class="num">3</span><span class="title">합차공식</span></span>
-        <span class="sub">x² − a² = (x+a)(x−a)</span>
-      </button>
-      <button class="tab" data-pattern="3">
-        <span><span class="num">4</span><span class="title">이차식</span></span>
-        <span class="sub">x² + (p+q)x + pq</span>
-      </button>
-    </aside>
-
-    <main class="stage">
-      <div class="stage-head">
-        <h2 id="patternTitle">공통인수</h2>
-        <div class="general">
-          <div class="lbl">일반 형태</div>
-          <div id="generalForm"></div>
-        </div>
+<div class="root ea-root">
+<aside class="sidebar ea-controls">
+<h1 class="ea-title">인수분해 시각화</h1>
+<p class="lead">전개의 역과정으로서 인수분해를 항 카드와 면적 카드로 보입니다.</p>
+<button class="tab active" data-pattern="0">
+<span><span class="num">1</span><span class="title">공통인수</span></span>
+<span class="sub">ax + bx = x(a+b)</span>
+</button>
+<button class="tab" data-pattern="1">
+<span><span class="num">2</span><span class="title">완전제곱식</span></span>
+<span class="sub">x² + 2bx + b² = (x+b)²</span>
+</button>
+<button class="tab" data-pattern="2">
+<span><span class="num">3</span><span class="title">합차공식</span></span>
+<span class="sub">x² − a² = (x+a)(x−a)</span>
+</button>
+<button class="tab" data-pattern="3">
+<span><span class="num">4</span><span class="title">이차식</span></span>
+<span class="sub">x² + (p+q)x + pq</span>
+</button>
+</aside>
+<main class="stage">
+<div class="stage-head">
+<h2 id="patternTitle">공통인수</h2>
+<div class="general">
+<div class="lbl">일반 형태</div>
+<div id="generalForm"></div>
+</div>
+</div>
+<div class="canvas-wrap ea-stage">
+<canvas id="canvas"></canvas>
+</div>
+<div class="formula-strip">
+<div class="row">
+<span class="lbl">현재 식</span>
+<span id="currentForm"></span>
+</div>
+<div class="row">
+<span class="lbl">인수분해</span>
+<span id="factoredForm"></span>
+</div>
+<div class="row">
+<span class="lbl">검산(전개)</span>
+<span class="check" id="verifyForm"></span>
+</div>
+</div>
+</main>
+<aside class="controls">
+<h3>계수</h3>
+<div id="coefControls"></div>
+<h3>분해 진행</h3>
+<div class="slider-group">
+<div class="row">
+<span class="label">단계</span>
+<span class="val" id="stepVal">0 / 3</span>
+</div>
+<input id="step" max="3" min="0" step="0.01" type="range" value="0"/>
+</div>
+<button class="toggle-btn" id="toggleBtn">▶ 인수분해 재생</button>
+<button class="reset-btn" id="resetBtn">초기 계수로 리셋</button>
+<div class="hint">
+<kbd>1</kbd>~<kbd>4</kbd> 패턴 전환<br/>
+<kbd>Space</kbd> 전개 ↔ 인수분해 토글<br/>
+<kbd>←</kbd>/<kbd>→</kbd> 단계 조정
       </div>
-
-      <div class="canvas-wrap">
-        <canvas id="canvas"></canvas>
-      </div>
-
-      <div class="formula-strip">
-        <div class="row">
-          <span class="lbl">현재 식</span>
-          <span id="currentForm"></span>
-        </div>
-        <div class="row">
-          <span class="lbl">인수분해</span>
-          <span id="factoredForm"></span>
-        </div>
-        <div class="row">
-          <span class="lbl">검산(전개)</span>
-          <span id="verifyForm" class="check"></span>
-        </div>
-      </div>
-    </main>
-
-    <aside class="controls">
-      <h3>계수</h3>
-      <div id="coefControls"></div>
-
-      <h3>분해 진행</h3>
-      <div class="slider-group">
-        <div class="row">
-          <span class="label">단계</span>
-          <span class="val" id="stepVal">0 / 3</span>
-        </div>
-        <input type="range" id="step" min="0" max="3" step="0.01" value="0" />
-      </div>
-
-      <button class="toggle-btn" id="toggleBtn">▶ 인수분해 재생</button>
-      <button class="reset-btn" id="resetBtn">초기 계수로 리셋</button>
-
-      <div class="hint">
-        <kbd>1</kbd>~<kbd>4</kbd> 패턴 전환<br />
-        <kbd>Space</kbd> 전개 ↔ 인수분해 토글<br />
-        <kbd>←</kbd>/<kbd>→</kbd> 단계 조정
-      </div>
-    </aside>
-  </div>
-  <script src="main.js"></script>
+</aside>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

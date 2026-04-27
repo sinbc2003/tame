@@ -3,6 +3,8 @@ import type { Registry } from "../packages/registry";
 import type { Installer } from "../packages/installer";
 import type { Tier1Runner } from "../runtime/tier1";
 import type { StudentServer } from "./student-server";
+import type { ExternalTunnel } from "./external-tunnel";
+import type { ConsentStore } from "./consent";
 
 /**
  * Shell 라이브러리 UI ↔ 메인 프로세스 IPC.
@@ -14,7 +16,9 @@ export const LibraryHandlers = {
     registry: Registry,
     installer: Installer,
     tier1: Tier1Runner,
-    tunnel: StudentServer
+    tunnel: StudentServer,
+    external: ExternalTunnel,
+    consent: ConsentStore
   ): void {
     ipc.handle("library:list", () => registry.list());
 
@@ -69,6 +73,36 @@ export const LibraryHandlers = {
     });
     ipc.handle("tunnel:status", () => {
       return tunnel.status();
+    });
+
+    // P9 단계 4 — 외부 터널 (cloudflared)
+    ipc.handle("tunnel:detectExternal", async () => {
+      return await external.detect();
+    });
+    ipc.handle("tunnel:startExternal", async () => {
+      const local = tunnel.status();
+      if (!local) throw new Error("LOCAL_TUNNEL_NOT_RUNNING");
+      return await external.start(local.port);
+    });
+    ipc.handle("tunnel:stopExternal", async () => {
+      await external.stop();
+    });
+    ipc.handle("tunnel:statusExternal", () => {
+      return external.status();
+    });
+
+    // P9 단계 5 — 권한 동의 저장
+    ipc.handle("consent:has", async (_e, key: string) => {
+      return await consent.has(key);
+    });
+    ipc.handle("consent:grant", async (_e, key: string) => {
+      await consent.grant(key);
+    });
+    ipc.handle("consent:revoke", async (_e, key: string) => {
+      await consent.revoke(key);
+    });
+    ipc.handle("consent:list", async () => {
+      return await consent.list();
     });
   },
 };

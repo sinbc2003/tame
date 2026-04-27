@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <title>황금비와 피보나치 나선</title>
-  <style>
+<meta charset="utf-8"/>
+<title>황금비와 피보나치 나선</title>
+<style>
     :root {
       --bg: #F5EFE0;
       --surface: #FFFCF5;
@@ -199,86 +200,78 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <div class="stage">
-      <div class="header">
-        <h1>황금비와 피보나치 나선</h1>
-        <div class="phi">φ = 1.6180339887...</div>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="canvas"></canvas>
-      </div>
-      <div class="stage-foot">
-        <span id="footStage">단계 0 / 8</span>
-        <span id="footRect">큰 직사각형 비율 = φ : 1</span>
-      </div>
-    </div>
-
-    <aside class="controls">
-      <div>
-        <h2>황금 직사각형 분할</h2>
-        <p class="lead">큰 직사각형(가로:세로 = φ:1)에서 정사각형 한 개를 떼어내면 또 황금 직사각형이 남는다. 이를 반복하며 각 정사각형 안에 사분원호를 그리면 황금 나선이 만들어진다.</p>
-      </div>
-
-      <div class="field">
-        <div class="vrow">
-          <span class="label">분할 단계</span>
-          <span class="v" id="stepVal">0</span>
-        </div>
-        <input type="range" id="step" min="0" max="8" step="1" value="0" />
-      </div>
-
-      <div class="row">
-        <button id="auto" class="primary">자동 재생</button>
-        <button id="reset">처음부터</button>
-      </div>
-
-      <div class="toggles">
-        <label><input type="checkbox" id="showSpiral" checked /> 황금 나선 표시</label>
-        <label><input type="checkbox" id="showFib" checked /> 피보나치 수 표시</label>
-      </div>
-
-      <div class="panel">
-        <h3>φ (PHI) 정확한 값</h3>
-        <div class="phi-value">φ = (1 + √5) / 2</div>
-        <div class="phi-value">  = 1.6180339887498948...</div>
-        <div style="margin-top:8px; color: var(--muted); font-size:12px;" id="ratioNow">
+<div class="root ea-root">
+<div class="stage">
+<div class="header ea-header">
+<h1 class="ea-title">황금비와 피보나치 나선</h1>
+<div class="phi">φ = 1.6180339887...</div>
+</div>
+<div class="canvas-wrap ea-stage">
+<canvas id="canvas"></canvas>
+</div>
+<div class="stage-foot">
+<span id="footStage">단계 0 / 8</span>
+<span id="footRect">큰 직사각형 비율 = φ : 1</span>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>황금 직사각형 분할</h2>
+<p class="lead">큰 직사각형(가로:세로 = φ:1)에서 정사각형 한 개를 떼어내면 또 황금 직사각형이 남는다. 이를 반복하며 각 정사각형 안에 사분원호를 그리면 황금 나선이 만들어진다.</p>
+</div>
+<div class="field">
+<div class="vrow">
+<span class="label">분할 단계</span>
+<span class="v" id="stepVal">0</span>
+</div>
+<input id="step" max="8" min="0" step="1" type="range" value="0"/>
+</div>
+<div class="row">
+<button class="primary" id="auto">자동 재생</button>
+<button id="reset">처음부터</button>
+</div>
+<div class="toggles">
+<label><input checked="" id="showSpiral" type="checkbox"/> 황금 나선 표시</label>
+<label><input checked="" id="showFib" type="checkbox"/> 피보나치 수 표시</label>
+</div>
+<div class="panel">
+<h3>φ (PHI) 정확한 값</h3>
+<div class="phi-value">φ = (1 + √5) / 2</div>
+<div class="phi-value">  = 1.6180339887498948...</div>
+<div id="ratioNow" style="margin-top:8px; color: var(--muted); font-size:12px;">
           현재 단계 직사각형 크기 비율: φ : 1
         </div>
-      </div>
-
-      <div class="panel">
-        <h3>피보나치 수열의 인접 항 비율 → φ로 수렴</h3>
-        <table class="ratio-table" id="ratioTable">
-          <thead>
-            <tr><th style="text-align:left">n</th><th>F<sub>n+1</sub>/F<sub>n</sub></th><th>오차</th></tr>
-          </thead>
-          <tbody id="ratioBody"></tbody>
-        </table>
-      </div>
-
-      <div class="panel">
-        <h3>자연·예술 속 황금비</h3>
-        <ul class="examples">
-          <li>해바라기 씨앗의 나선 배열</li>
-          <li>앵무조개(Nautilus) 껍데기 곡선</li>
-          <li>은하의 나선 팔 구조</li>
-          <li>파르테논 신전 정면 비례</li>
-          <li>모나리자 얼굴 구도</li>
-        </ul>
-      </div>
-
-      <div class="panel">
-        <h3>미니 인터랙션</h3>
-        <p class="lead" style="font-size:12px; margin-bottom:8px;">
+</div>
+<div class="panel">
+<h3>피보나치 수열의 인접 항 비율 → φ로 수렴</h3>
+<table class="ratio-table" id="ratioTable">
+<thead>
+<tr><th style="text-align:left">n</th><th>F<sub>n+1</sub>/F<sub>n</sub></th><th>오차</th></tr>
+</thead>
+<tbody id="ratioBody"></tbody>
+</table>
+</div>
+<div class="panel">
+<h3>자연·예술 속 황금비</h3>
+<ul class="examples">
+<li>해바라기 씨앗의 나선 배열</li>
+<li>앵무조개(Nautilus) 껍데기 곡선</li>
+<li>은하의 나선 팔 구조</li>
+<li>파르테논 신전 정면 비례</li>
+<li>모나리자 얼굴 구도</li>
+</ul>
+</div>
+<div class="panel">
+<h3>미니 인터랙션</h3>
+<p class="lead" style="font-size:12px; margin-bottom:8px;">
           한 변이 1인 황금 직사각형의 다른 변 길이는?
         </p>
-        <button class="quiz-btn" id="quiz">답 입력하기</button>
-        <div class="quiz-result" id="quizResult"></div>
-        <div class="hint">힌트: ←/→ 단계 ±1, 스페이스 자동 재생</div>
-      </div>
-    </aside>
-  </div>
-  <script src="main.js"></script>
+<button class="quiz-btn" id="quiz">답 입력하기</button>
+<div class="quiz-result" id="quizResult"></div>
+<div class="hint">힌트: ←/→ 단계 ±1, 스페이스 자동 재생</div>
+</div>
+</aside>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

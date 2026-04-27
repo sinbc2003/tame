@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>도수분포·히스토그램 빌더</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <style>
+<meta charset="utf-8"/>
+<title>도수분포·히스토그램 빌더</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
     :root {
       --bg: #F5EFE0;
       --paper: #FCF8EB;
@@ -306,127 +307,120 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <!-- HEADER -->
-    <header class="header">
-      <div class="group">
-        <div>
-          <h1>도수분포·히스토그램 빌더</h1>
-          <div class="sub">원시 데이터 → 도수분포표 → 히스토그램 → 도수분포다각형. 계급 폭과 시작점을 바꿔가며 분포의 모양을 살핀다.</div>
-        </div>
-        <div class="hint" style="margin-top:auto;">
-          <kbd>1</kbd>~<kbd>4</kbd> 샘플 ·
+<div class="root ea-root">
+<!-- HEADER -->
+<header class="header ea-header">
+<div class="group">
+<div>
+<h1 class="ea-title">도수분포·히스토그램 빌더</h1>
+<div class="sub">원시 데이터 → 도수분포표 → 히스토그램 → 도수분포다각형. 계급 폭과 시작점을 바꿔가며 분포의 모양을 살핀다.</div>
+</div>
+<div class="hint" style="margin-top:auto;">
+<kbd>1</kbd>~<kbd>4</kbd> 샘플 ·
           <kbd>[</kbd>/<kbd>]</kbd> 계급 폭 ·
           <kbd>Space</kbd> 단계별 재생 ·
           <kbd>P</kbd> 다각형 토글
         </div>
-      </div>
-
-      <div class="group">
-        <div class="group-label">데이터 소스</div>
-        <div class="source-row" id="sourceRow">
-          <button class="source-btn active" data-src="scores">2-3반 수학 30명</button>
-          <button class="source-btn" data-src="run100">100m 기록</button>
-          <button class="source-btn" data-src="height">키(cm)</button>
-          <button class="source-btn" data-src="reading">독서 시간(분)</button>
-          <button class="source-btn" data-src="csv">직접 입력</button>
-        </div>
-        <textarea class="csv-input" id="csvInput" placeholder="CSV: 75, 82, 91, 64, ..."></textarea>
-      </div>
-
-      <div class="group">
-        <div class="group-label">계급 설정</div>
-        <div class="slider-row">
-          <div class="vrow"><span class="label">계급 폭</span><span class="v" id="widthVal">10</span></div>
-          <input type="range" id="widthSlider" min="0" max="4" step="1" value="1" />
-        </div>
-        <div class="slider-row">
-          <div class="vrow"><span class="label">시작 계급</span><span class="v" id="startVal">—</span></div>
-          <input type="range" id="startSlider" min="-5" max="5" step="1" value="0" />
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <button class="btn primary" id="playBtn">단계별 만들기</button>
-        <label class="toggle-row">
-          <input type="checkbox" id="polyToggle" checked />
+</div>
+<div class="group">
+<div class="group-label">데이터 소스</div>
+<div class="source-row ea-controls" id="sourceRow">
+<button class="source-btn active" data-src="scores">2-3반 수학 30명</button>
+<button class="source-btn" data-src="run100">100m 기록</button>
+<button class="source-btn" data-src="height">키(cm)</button>
+<button class="source-btn" data-src="reading">독서 시간(분)</button>
+<button class="source-btn" data-src="csv">직접 입력</button>
+</div>
+<textarea class="csv-input" id="csvInput" placeholder="CSV: 75, 82, 91, 64, ..."></textarea>
+</div>
+<div class="group">
+<div class="group-label">계급 설정</div>
+<div class="slider-row">
+<div class="vrow"><span class="label">계급 폭</span><span class="v" id="widthVal">10</span></div>
+<input id="widthSlider" max="4" min="0" step="1" type="range" value="1"/>
+</div>
+<div class="slider-row">
+<div class="vrow"><span class="label">시작 계급</span><span class="v" id="startVal">—</span></div>
+<input id="startSlider" max="5" min="-5" step="1" type="range" value="0"/>
+</div>
+</div>
+<div class="header-actions">
+<button class="btn primary" id="playBtn">단계별 만들기</button>
+<label class="toggle-row">
+<input checked="" id="polyToggle" type="checkbox"/>
           도수분포다각형
         </label>
-        <label class="toggle-row">
-          <input type="checkbox" id="sdToggle" />
+<label class="toggle-row">
+<input id="sdToggle" type="checkbox"/>
           표준편차 표시
         </label>
-      </div>
-    </header>
-
-    <!-- MAIN -->
-    <main class="main">
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">원시 데이터</span>
-          <span class="panel-meta" id="rawMeta">n = 0</span>
-        </div>
-        <canvas id="rawCanvas"></canvas>
-      </section>
-
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">도수분포표</span>
-          <span class="panel-meta" id="tableMeta">계급 0개</span>
-        </div>
-        <div class="table-wrap">
-          <table class="dist" id="distTable">
-            <thead>
-              <tr>
-                <th>계급</th>
-                <th>도수</th>
-                <th>누적</th>
-                <th>상대</th>
-              </tr>
-            </thead>
-            <tbody id="distBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-header">
-          <span class="panel-title">히스토그램 + 도수분포다각형</span>
-          <span class="panel-meta" id="histMeta">—</span>
-        </div>
-        <canvas id="histCanvas"></canvas>
-      </section>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-      <div class="stat-card">
-        <span class="stat-label">평균 (Mean)</span>
-        <div class="stat-eq" id="eqMean"></div>
-        <span class="stat-val" id="valMean">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">중앙값 (Median)</span>
-        <div class="stat-eq" id="eqMedian"></div>
-        <span class="stat-val" id="valMedian">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">최빈값 (Mode)</span>
-        <div class="stat-eq" id="eqMode"></div>
-        <span class="stat-val" id="valMode">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">범위 (Range)</span>
-        <div class="stat-eq" id="eqRange"></div>
-        <span class="stat-val" id="valRange">—</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">표준편차 (σ)</span>
-        <div class="stat-eq" id="eqSd"></div>
-        <span class="stat-val" id="valSd">—</span>
-      </div>
-    </footer>
-  </div>
-  <script src="main.js"></script>
+</div>
+</header>
+<!-- MAIN -->
+<main class="main">
+<section class="panel ea-stage">
+<div class="panel-header">
+<span class="panel-title">원시 데이터</span>
+<span class="panel-meta" id="rawMeta">n = 0</span>
+</div>
+<canvas id="rawCanvas"></canvas>
+</section>
+<section class="panel">
+<div class="panel-header">
+<span class="panel-title">도수분포표</span>
+<span class="panel-meta" id="tableMeta">계급 0개</span>
+</div>
+<div class="table-wrap">
+<table class="dist" id="distTable">
+<thead>
+<tr>
+<th>계급</th>
+<th>도수</th>
+<th>누적</th>
+<th>상대</th>
+</tr>
+</thead>
+<tbody id="distBody"></tbody>
+</table>
+</div>
+</section>
+<section class="panel">
+<div class="panel-header">
+<span class="panel-title">히스토그램 + 도수분포다각형</span>
+<span class="panel-meta" id="histMeta">—</span>
+</div>
+<canvas id="histCanvas"></canvas>
+</section>
+</main>
+<!-- FOOTER -->
+<footer class="footer ea-status">
+<div class="stat-card">
+<span class="stat-label">평균 (Mean)</span>
+<div class="stat-eq" id="eqMean"></div>
+<span class="stat-val" id="valMean">—</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">중앙값 (Median)</span>
+<div class="stat-eq" id="eqMedian"></div>
+<span class="stat-val" id="valMedian">—</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">최빈값 (Mode)</span>
+<div class="stat-eq" id="eqMode"></div>
+<span class="stat-val" id="valMode">—</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">범위 (Range)</span>
+<div class="stat-eq" id="eqRange"></div>
+<span class="stat-val" id="valRange">—</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">표준편차 (σ)</span>
+<div class="stat-eq" id="eqSd"></div>
+<span class="stat-val" id="valSd">—</span>
+</div>
+</footer>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>절댓값과 수직선 — 거리로 만나는 |x|</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <style>
+<meta charset="utf-8"/>
+<title>절댓값과 수직선 — 거리로 만나는 |x|</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
     /* Archetype B — Neo-Brutalist */
     :root {
       --bg: #F5EFE0;
@@ -330,105 +331,98 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <div class="header">
-      <span class="badge">EDUSHIN · TIER1</span>
-      <h1 class="title">절댓값과 수직선 — 거리로 만나는 |x|</h1>
-      <span class="step-pill" id="modePill">|X| ≤ K</span>
-      <span class="hint-inline">A/D = a 이동 · J/L = b 이동 · 1~4 = 부등식 모드 · SPACE = 영역 토글</span>
-    </div>
-
-    <div class="main">
-      <div class="canvas-wrap">
-        <canvas id="canvas"></canvas>
-      </div>
-      <aside class="side">
-        <div class="panel">
-          <h2>거리값</h2>
-          <div class="stat-grid">
-            <div class="stat a">
-              <div class="lhs" id="lhsA">|a|</div>
-              <div class="num" id="absA">3</div>
-            </div>
-            <div class="stat b">
-              <div class="lhs" id="lhsB">|b|</div>
-              <div class="num" id="absB">5</div>
-            </div>
-            <div class="stat ab">
-              <div class="lhs" id="lhsAB">|a−b|</div>
-              <div class="num" id="absAB">8</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>두 점</h2>
-          <div class="slider-group">
-            <div class="row">
-              <span class="label">a</span>
-              <span class="val" id="aVal">3</span>
-            </div>
-            <input type="range" id="a" min="-10" max="10" step="1" value="3" />
-          </div>
-          <div class="slider-group">
-            <div class="row">
-              <span class="label">b</span>
-              <span class="val" id="bVal">-5</span>
-            </div>
-            <input type="range" id="b" min="-10" max="10" step="1" value="-5" />
-          </div>
-          <div class="legend">
-            <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>|a| 띠</span></div>
-            <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>|a−b| 띠</span></div>
-            <div class="item"><span class="swatch" style="background:var(--sage)"></span><span>|b| 띠</span></div>
-            <div class="item"><span class="swatch" style="background:rgba(26,26,26,0.18); border-color:var(--line)"></span><span>음수 영역</span></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>정의</h2>
-          <div class="definition-block" id="defBlock"></div>
-        </div>
-
-        <div class="panel" style="overflow-y:auto">
-          <h2>핵심 항등식</h2>
-          <div class="definition-block" id="identitiesBlock"></div>
-        </div>
-      </aside>
-    </div>
-
-    <div class="bottom">
-      <div class="panel" style="padding:12px">
-        <h2>부등식 모드</h2>
-        <div class="mode-grid" id="modeGrid">
-          <button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>|x| ≤ k</span></button>
-          <button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>|x| ≥ k</span></button>
-          <button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>|x − a| ≤ k</span></button>
-          <button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>|x − a| ≥ k</span></button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>k 값</h2>
-        <div class="slider-group">
-          <div class="row">
-            <span class="label">k</span>
-            <span class="val" id="kVal">3</span>
-          </div>
-          <input type="range" id="k" min="0" max="10" step="1" value="3" />
-        </div>
-        <div class="ineq-toggle-row">
-          <button class="toggle-btn on" id="regionToggle">해 영역 표시: ON</button>
-        </div>
-      </div>
-
-      <div class="ineq-panel">
-        <h2 style="margin:0; font-size:13px; font-family:'D2Coding',monospace; letter-spacing:0.08em; text-transform:uppercase">현재 부등식</h2>
-        <div class="ineq-display" id="ineqDisplay"></div>
-        <div class="ineq-solution" id="ineqSolution"></div>
-      </div>
-    </div>
-  </div>
-  <script src="main.js"></script>
+<div class="root ea-root">
+<div class="header ea-header">
+<span class="badge">EDUSHIN · TIER1</span>
+<h1 class="title ea-title">절댓값과 수직선 — 거리로 만나는 |x|</h1>
+<span class="step-pill" id="modePill">|X| ≤ K</span>
+<span class="hint-inline">A/D = a 이동 · J/L = b 이동 · 1~4 = 부등식 모드 · SPACE = 영역 토글</span>
+</div>
+<div class="main">
+<div class="canvas-wrap ea-stage">
+<canvas id="canvas"></canvas>
+</div>
+<aside class="side ea-controls">
+<div class="panel">
+<h2>거리값</h2>
+<div class="stat-grid">
+<div class="stat a ea-status">
+<div class="lhs" id="lhsA">|a|</div>
+<div class="num" id="absA">3</div>
+</div>
+<div class="stat b">
+<div class="lhs" id="lhsB">|b|</div>
+<div class="num" id="absB">5</div>
+</div>
+<div class="stat ab">
+<div class="lhs" id="lhsAB">|a−b|</div>
+<div class="num" id="absAB">8</div>
+</div>
+</div>
+</div>
+<div class="panel">
+<h2>두 점</h2>
+<div class="slider-group">
+<div class="row">
+<span class="label">a</span>
+<span class="val" id="aVal">3</span>
+</div>
+<input id="a" max="10" min="-10" step="1" type="range" value="3"/>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">b</span>
+<span class="val" id="bVal">-5</span>
+</div>
+<input id="b" max="10" min="-10" step="1" type="range" value="-5"/>
+</div>
+<div class="legend">
+<div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>|a| 띠</span></div>
+<div class="item"><span class="swatch" style="background:var(--hot)"></span><span>|a−b| 띠</span></div>
+<div class="item"><span class="swatch" style="background:var(--sage)"></span><span>|b| 띠</span></div>
+<div class="item"><span class="swatch" style="background:rgba(26,26,26,0.18); border-color:var(--line)"></span><span>음수 영역</span></div>
+</div>
+</div>
+<div class="panel">
+<h2>정의</h2>
+<div class="definition-block" id="defBlock"></div>
+</div>
+<div class="panel" style="overflow-y:auto">
+<h2>핵심 항등식</h2>
+<div class="definition-block" id="identitiesBlock"></div>
+</div>
+</aside>
+</div>
+<div class="bottom">
+<div class="panel" style="padding:12px">
+<h2>부등식 모드</h2>
+<div class="mode-grid" id="modeGrid">
+<button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>|x| ≤ k</span></button>
+<button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>|x| ≥ k</span></button>
+<button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>|x − a| ≤ k</span></button>
+<button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>|x − a| ≥ k</span></button>
+</div>
+</div>
+<div class="panel">
+<h2>k 값</h2>
+<div class="slider-group">
+<div class="row">
+<span class="label">k</span>
+<span class="val" id="kVal">3</span>
+</div>
+<input id="k" max="10" min="0" step="1" type="range" value="3"/>
+</div>
+<div class="ineq-toggle-row">
+<button class="toggle-btn on" id="regionToggle">해 영역 표시: ON</button>
+</div>
+</div>
+<div class="ineq-panel">
+<h2 style="margin:0; font-size:13px; font-family:'D2Coding',monospace; letter-spacing:0.08em; text-transform:uppercase">현재 부등식</h2>
+<div class="ineq-display" id="ineqDisplay"></div>
+<div class="ineq-solution" id="ineqSolution"></div>
+</div>
+</div>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

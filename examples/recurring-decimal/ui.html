@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>0.999... = 1 — 세 가지 증명</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <style>
+<meta charset="utf-8"/>
+<title>0.999... = 1 — 세 가지 증명</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
     /* Archetype C — Whiteboard */
     :root {
       --bg: #FBF8F0;
@@ -327,59 +328,52 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <aside class="tabs">
-      <div class="brand">0.999... <span class="eq">=</span> 1</div>
-      <p class="lead">학생들의 직관적 거부감을 세 가지 방식으로 풀어줍니다.</p>
-
-      <button class="tab" data-tab="0">
-        <span class="num">증명 1</span>
-        <span class="ttl">분수 일치법</span>
-      </button>
-      <button class="tab" data-tab="1">
-        <span class="num">증명 2</span>
-        <span class="ttl">대수적 증명</span>
-      </button>
-      <button class="tab" data-tab="2">
-        <span class="num">증명 3</span>
-        <span class="ttl">등비급수 합</span>
-      </button>
-      <button class="tab" data-tab="3">
-        <span class="num">직관</span>
-        <span class="ttl">사이의 수가 없다면</span>
-      </button>
-
-      <div class="spacer"></div>
-      <div class="hint">
-        키보드:<br>
-        1·2·3·4 — 탭<br>
-        ← / → — 단계<br>
+<div class="root ea-root">
+<aside class="tabs ea-controls">
+<div class="brand">0.999... <span class="eq">=</span> 1</div>
+<p class="lead">학생들의 직관적 거부감을 세 가지 방식으로 풀어줍니다.</p>
+<button class="tab" data-tab="0">
+<span class="num">증명 1</span>
+<span class="ttl">분수 일치법</span>
+</button>
+<button class="tab" data-tab="1">
+<span class="num">증명 2</span>
+<span class="ttl">대수적 증명</span>
+</button>
+<button class="tab" data-tab="2">
+<span class="num">증명 3</span>
+<span class="ttl">등비급수 합</span>
+</button>
+<button class="tab" data-tab="3">
+<span class="num">직관</span>
+<span class="ttl">사이의 수가 없다면</span>
+</button>
+<div class="spacer"></div>
+<div class="hint">
+        키보드:<br/>
+        1·2·3·4 — 탭<br/>
+        ← / → — 단계<br/>
         Space — 재생
       </div>
-    </aside>
-
-    <main class="stage" id="stage">
-      <div class="head">
-        <h1 id="proof-title">분수 일치법</h1>
-        <div class="meta" id="proof-meta">증명 1 / 4단계</div>
-      </div>
-
-      <div class="steps" id="steps"></div>
-
-      <div class="visual" id="visual">
-        <h3 id="visual-title">시각</h3>
-        <div id="visual-body"></div>
-      </div>
-
-      <div class="footer">
-        <button class="wb-btn" id="prev-step">← 이전 단계</button>
-        <button class="wb-btn primary" id="next-step">다음 단계 →</button>
-        <button class="wb-btn" id="reset-step">처음부터</button>
-        <span class="step-info">단계 <b id="step-cur">1</b> / <span id="step-total">4</span></span>
-      </div>
-    </main>
-  </div>
-
-  <script src="main.js"></script>
+</aside>
+<main class="stage" id="stage">
+<div class="head ea-header">
+<h1 class="ea-title" id="proof-title">분수 일치법</h1>
+<div class="meta ea-status" id="proof-meta">증명 1 / 4단계</div>
+</div>
+<div class="steps" id="steps"></div>
+<div class="visual" id="visual">
+<h3 id="visual-title">시각</h3>
+<div id="visual-body"></div>
+</div>
+<div class="footer">
+<button class="wb-btn" id="prev-step">← 이전 단계</button>
+<button class="wb-btn primary" id="next-step">다음 단계 →</button>
+<button class="wb-btn" id="reset-step">처음부터</button>
+<span class="step-info">단계 <b id="step-cur">1</b> / <span id="step-total">4</span></span>
+</div>
+</main>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ import type { RegistryEntry } from "./types";
 import { CATEGORY_LABEL, formatGrade } from "./types";
 import { BrandLogo } from "./BrandLogo";
 import { TunnelModal } from "./TunnelModal";
+import { ConsentModal, type ConsentRequest } from "./ConsentModal";
 
 interface Props {
   entry: RegistryEntry | null;
@@ -24,6 +25,8 @@ export const SnapshotPanel = memo(function SnapshotPanel({
   const [tab, setTab] = useState<Tab>("snap");
   const [tunnel, setTunnel] = useState<TunnelInfo | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [consentReq, setConsentReq] = useState<ConsentRequest | null>(null);
+  const [pendingAction, setPendingAction] = useState<(() => Promise<void>) | null>(null);
 
   // 다른 앱으로 전환되면 터널 상태 갱신 (현재 실행 중인지 확인)
   useEffect(() => {
@@ -39,14 +42,43 @@ export const SnapshotPanel = memo(function SnapshotPanel({
 
   async function startTunnel(): Promise<void> {
     if (!entry) return;
-    try {
-      const info = await window.tameShell.tunnel.start(entry.manifest.id);
-      setTunnel(info);
-      setShowModal(true);
-      onToast("ok", `터널 시작: ${info.lanUrl}`);
-    } catch (e) {
-      onToast("error", `터널 시작 실패: ${(e as Error).message}`);
+    const consentKey = `tunnel:${entry.manifest.id}`;
+    const granted = await window.tameShell.consent.has(consentKey);
+    const proceed = async (): Promise<void> => {
+      try {
+        const info = await window.tameShell.tunnel.start(entry.manifest.id);
+        setTunnel(info);
+        setShowModal(true);
+        onToast("ok", `터널 시작: ${info.lanUrl}`);
+      } catch (e) {
+        onToast("error", `터널 시작 실패: ${(e as Error).message}`);
+      }
+    };
+    if (granted) {
+      await proceed();
+      return;
     }
+    setConsentReq({
+      key: consentKey,
+      title: `'${entry.manifest.name}' 학생 접속 허용`,
+      bullets: [
+        "교사 PC에 작은 HTTP 서버를 실행합니다 (포트 자동 할당)",
+        "학생들이 같은 와이파이에서 QR/URL로 접속할 수 있습니다",
+        "토큰 인증, 50분 후 자동 만료 (수동 종료 가능)",
+        ".eduapp는 평소처럼 Tier 1 샌드박스 안에서 동작",
+      ],
+      scope: [
+        `audience: ${entry.manifest.audience ?? "teacher"}`,
+        "학생 입력은 교사 PC 로컬에만 저장 (외부 서버 미경유)",
+        "외부 인터넷 노출은 별도 cloudflared 토글 필요",
+      ],
+      detail: "이 동의는 같은 .eduapp에 한해 1회 저장됩니다. 설정에서 언제든 취소 가능.",
+      okLabel: "동의하고 터널 시작",
+    });
+    setPendingAction(() => async () => {
+      await window.tameShell.consent.grant(consentKey);
+      await proceed();
+    });
   }
 
   async function stopTunnel(): Promise<void> {
@@ -203,6 +235,20 @@ export const SnapshotPanel = memo(function SnapshotPanel({
           onStop={() => void stopTunnel()}
         />
       )}
+
+      <ConsentModal
+        request={consentReq}
+        onCancel={() => {
+          setConsentReq(null);
+          setPendingAction(null);
+        }}
+        onConsent={() => {
+          const fn = pendingAction;
+          setConsentReq(null);
+          setPendingAction(null);
+          if (fn) void fn();
+        }}
+      />
     </aside>
   );
 });

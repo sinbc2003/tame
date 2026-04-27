@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <title>수업 타이머</title>
-  <style>
+<meta charset="utf-8"/>
+<title>수업 타이머</title>
+<style>
     :root {
       --bg: #0F172A;
       --fg: #F8FAFC;
@@ -77,16 +78,16 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <div class="display" id="display">05:00</div>
-    <div class="label" id="label">대기</div>
-    <div class="controls">
-      <button id="startStop" class="primary">시작</button>
-      <button id="reset">리셋</button>
-      <button id="setTime">시간 설정</button>
-    </div>
-    <div class="presets" id="presets"></div>
-  </div>
-  <script src="main.js"></script>
+<div class="root ea-root">
+<div class="display" id="display">05:00</div>
+<div class="label" id="label">대기</div>
+<div class="controls ea-controls">
+<button class="primary" id="startStop">시작</button>
+<button id="reset">리셋</button>
+<button id="setTime">시간 설정</button>
+</div>
+<div class="presets" id="presets"></div>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

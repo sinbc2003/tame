@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <title>데카르트의 파리 — 좌표평면 도입</title>
-  <style>
+<meta charset="utf-8"/>
+<title>데카르트의 파리 — 좌표평면 도입</title>
+<style>
     :root {
       --bg: #F5EFE0;
       --surface: #FFFCF5;
@@ -294,70 +295,65 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <header class="bar">
-      <h1>데카르트의 파리<span class="sub">— 좌표평면의 발견</span></h1>
-      <div class="tabs" role="tablist">
-        <button class="active" data-mode="story">도입 스토리<span class="key">1</span></button>
-        <button data-mode="game">추측 게임<span class="key">2</span></button>
-        <button data-mode="explore">자유 탐색<span class="key">3</span></button>
-      </div>
-      <div class="score">맞힌 파리 <strong id="scoreVal">0</strong></div>
-    </header>
-
-    <main>
-      <div class="stage">
-        <canvas id="canvas"></canvas>
-      </div>
-      <aside class="panel" id="panel">
-
-        <section id="storyPanel" class="slide-frame">
-          <div>
-            <h2 id="storyTitle">데카르트의 천장</h2>
-            <p class="muted" id="storyLead">17세기 어느 날, 침대에 누운 데카르트의 시선이 천장에 앉은 파리를 좇았다.</p>
-          </div>
-          <div class="slide-body fade-in" id="storyBody"></div>
-          <div class="slide-controls">
-            <button class="btn" id="storyPrev">이전</button>
-            <button class="btn primary" id="storyNext">다음</button>
-            <div class="dots" id="storyDots"></div>
-          </div>
-        </section>
-
-        <section id="gamePanel" class="hidden">
-          <h2>파리의 좌표를 맞혀라</h2>
-          <p class="muted">캔버스의 빨간 파리를 보고 좌표를 입력하세요. 형식은 <code>(3, -2)</code> 또는 <code>3, -2</code> 모두 가능합니다.</p>
-          <div class="game-info">
-            <div class="target">현재 파리: <strong id="gameTarget">출제 중…</strong></div>
-            <div class="feedback" id="gameFeedback">아래 버튼을 눌러 좌표를 입력하세요.</div>
-            <div class="row">
-              <button class="btn primary" id="answerBtn">좌표 입력</button>
-              <button class="btn" id="hintBtn">힌트</button>
-              <button class="btn" id="newFlyBtn">새 파리</button>
-            </div>
-          </div>
-          <p class="muted">파리의 사분면을 확인하면 부호를 먼저 결정할 수 있어요.</p>
-        </section>
-
-        <section id="explorePanel" class="hidden">
-          <h2>자유 탐색</h2>
-          <p class="muted">캔버스 위 어디든 클릭하면 그 지점의 좌표와 사분면이 표시됩니다. 마우스를 움직여 격자선을 따라가 보세요.</p>
-          <div class="explore-info">
-            <div class="coord" id="exploreCoord">(— , —)</div>
-            <div class="quad" id="exploreQuad">아직 클릭하지 않았어요.</div>
-          </div>
-          <div class="legend">
-            <span><span class="swatch" style="background: var(--surface)"></span>제1사분면 (+, +)</span>
-            <span><span class="swatch" style="background: #ECE3CC"></span>제2사분면 (−, +)</span>
-            <span><span class="swatch" style="background: var(--bg)"></span>제3사분면 (−, −)</span>
-            <span><span class="swatch" style="background: #E5DCC0"></span>제4사분면 (+, −)</span>
-          </div>
-          <p class="muted">키보드 <code>1</code>·<code>2</code>·<code>3</code> 으로 모드를 빠르게 바꿀 수 있습니다.</p>
-        </section>
-
-      </aside>
-    </main>
-  </div>
-  <script src="main.js"></script>
+<div class="root ea-root">
+<header class="bar ea-header">
+<h1 class="ea-title">데카르트의 파리<span class="sub">— 좌표평면의 발견</span></h1>
+<div class="tabs" role="tablist">
+<button class="active" data-mode="story">도입 스토리<span class="key">1</span></button>
+<button data-mode="game">추측 게임<span class="key">2</span></button>
+<button data-mode="explore">자유 탐색<span class="key">3</span></button>
+</div>
+<div class="score">맞힌 파리 <strong id="scoreVal">0</strong></div>
+</header>
+<main>
+<div class="stage ea-stage">
+<canvas id="canvas"></canvas>
+</div>
+<aside class="panel ea-controls" id="panel">
+<section class="slide-frame" id="storyPanel">
+<div>
+<h2 id="storyTitle">데카르트의 천장</h2>
+<p class="muted" id="storyLead">17세기 어느 날, 침대에 누운 데카르트의 시선이 천장에 앉은 파리를 좇았다.</p>
+</div>
+<div class="slide-body fade-in" id="storyBody"></div>
+<div class="slide-controls">
+<button class="btn" id="storyPrev">이전</button>
+<button class="btn primary" id="storyNext">다음</button>
+<div class="dots" id="storyDots"></div>
+</div>
+</section>
+<section class="hidden" id="gamePanel">
+<h2>파리의 좌표를 맞혀라</h2>
+<p class="muted">캔버스의 빨간 파리를 보고 좌표를 입력하세요. 형식은 <code>(3, -2)</code> 또는 <code>3, -2</code> 모두 가능합니다.</p>
+<div class="game-info">
+<div class="target">현재 파리: <strong id="gameTarget">출제 중…</strong></div>
+<div class="feedback" id="gameFeedback">아래 버튼을 눌러 좌표를 입력하세요.</div>
+<div class="row">
+<button class="btn primary" id="answerBtn">좌표 입력</button>
+<button class="btn" id="hintBtn">힌트</button>
+<button class="btn" id="newFlyBtn">새 파리</button>
+</div>
+</div>
+<p class="muted">파리의 사분면을 확인하면 부호를 먼저 결정할 수 있어요.</p>
+</section>
+<section class="hidden" id="explorePanel">
+<h2>자유 탐색</h2>
+<p class="muted">캔버스 위 어디든 클릭하면 그 지점의 좌표와 사분면이 표시됩니다. 마우스를 움직여 격자선을 따라가 보세요.</p>
+<div class="explore-info">
+<div class="coord" id="exploreCoord">(— , —)</div>
+<div class="quad" id="exploreQuad">아직 클릭하지 않았어요.</div>
+</div>
+<div class="legend">
+<span><span class="swatch" style="background: var(--surface)"></span>제1사분면 (+, +)</span>
+<span><span class="swatch" style="background: #ECE3CC"></span>제2사분면 (−, +)</span>
+<span><span class="swatch" style="background: var(--bg)"></span>제3사분면 (−, −)</span>
+<span><span class="swatch" style="background: #E5DCC0"></span>제4사분면 (+, −)</span>
+</div>
+<p class="muted">키보드 <code>1</code>·<code>2</code>·<code>3</code> 으로 모드를 빠르게 바꿀 수 있습니다.</p>
+</section>
+</aside>
+</main>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

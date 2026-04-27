@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>복소수 평면 — z = a+bi</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <style>
+<meta charset="utf-8"/>
+<title>복소수 평면 — z = a+bi</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
     /* Archetype C — 화이트보드 */
     :root {
       --bg: #FBF8F0;
@@ -285,121 +286,117 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <section class="stage">
-      <div class="stage-head">
-        <div class="stage-title">복소평면 · z = a + bi</div>
-        <div class="stage-sub" id="stageSub">드래그로 z₁, z₂ 이동</div>
-      </div>
-      <canvas id="plane"></canvas>
-    </section>
-
-    <aside class="side">
-      <!-- 연산 토글 -->
-      <div class="wb-card tight">
-        <div class="card-title">연산</div>
-        <div class="op-grid" id="opGrid">
-          <button class="op-btn on" data-op="add">+<span class="key">[1]</span></button>
-          <button class="op-btn" data-op="sub">−<span class="key">[2]</span></button>
-          <button class="op-btn" data-op="mul">×<span class="key">[3]</span></button>
-          <button class="op-btn" data-op="div">÷<span class="key">[4]</span></button>
-          <button class="op-btn" data-op="conj">z̄<span class="key">[5]</span></button>
-        </div>
-      </div>
-
-      <!-- 좌표 / 값 -->
-      <div class="wb-card">
-        <div class="card-title with-line">현재 값</div>
-        <div class="vals">
-          <div class="val-row">
-            <span class="val-tag z1">z₁</span>
-            <span class="val-expr" id="vZ1"></span>
-          </div>
-          <div class="coord-row">
-            <span class="coord-label">a, b</span>
-            <input type="number" id="z1a" step="0.1" />
-            <input type="number" id="z1b" step="0.1" />
-          </div>
-          <div class="val-row">
-            <span class="val-tag z2">z₂</span>
-            <span class="val-expr" id="vZ2"></span>
-          </div>
-          <div class="coord-row">
-            <span class="coord-label">a, b</span>
-            <input type="number" id="z2a" step="0.1" />
-            <input type="number" id="z2b" step="0.1" />
-          </div>
-          <div class="val-row" style="border-top: 1px dashed var(--soft-line); padding-top: 8px; margin-top: 2px;">
-            <span class="val-tag r">=</span>
-            <span class="val-expr" id="vRes"></span>
-          </div>
-          <div class="val-row">
-            <span class="val-tag" style="background: transparent; color: var(--muted); width: 26px;">|·|</span>
-            <span class="val-expr" id="vAbs" style="color: var(--muted); font-size: 12px;"></span>
-          </div>
-          <div class="val-row">
-            <span class="val-tag" style="background: transparent; color: var(--muted); width: 26px;">arg</span>
-            <span class="val-expr" id="vArg" style="color: var(--muted); font-size: 12px;"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 정의 -->
-      <div class="wb-card">
-        <div class="card-title with-line">정의 · 핵심 식</div>
-        <div class="def-list">
-          <div class="def-item">
-            <div class="def-name">허수단위</div>
-            <div class="def-eq" id="defI"></div>
-          </div>
-          <div class="def-item">
-            <div class="def-name">복소수</div>
-            <div class="def-eq" id="defZ"></div>
-          </div>
-          <div class="def-item">
-            <div class="def-name">절댓값</div>
-            <div class="def-eq" id="defAbs"></div>
-          </div>
-          <div class="def-item">
-            <div class="def-name">편각</div>
-            <div class="def-eq" id="defArg"></div>
-          </div>
-          <div class="def-item">
-            <div class="def-name">켤레</div>
-            <div class="def-eq" id="defConj"></div>
-          </div>
-          <div class="def-item">
-            <div class="def-name">곱(극형식)</div>
-            <div class="def-eq" id="defMul"></div>
-          </div>
-          <div class="def-item">
-            <div class="def-name">오일러 항등식</div>
-            <div class="def-eq" id="defEuler"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 특수점 -->
-      <div class="wb-card tight">
-        <div class="card-title">특수 점 · z₁로 점프</div>
-        <div class="special-grid">
-          <button class="spec-btn" data-special="i">i<small>0+1i</small></button>
-          <button class="spec-btn" data-special="1">1<small>1+0i</small></button>
-          <button class="spec-btn" data-special="-1">−1<small>e^(iπ)</small></button>
-          <button class="spec-btn" data-special="1+i">1+i<small>√2 ∠ 45°</small></button>
-          <button class="spec-btn" data-special="1-i">1−i<small>√2 ∠ −45°</small></button>
-          <button class="spec-btn" data-special="-i">−i<small>0−1i</small></button>
-        </div>
-        <div class="actions">
-          <button class="btn primary" id="playBtn">곱셈 회전 재생</button>
-          <button class="btn" id="resetBtn">초기화 (R)</button>
-        </div>
-        <div class="hint-line">
+<div class="root ea-root">
+<section class="stage ea-stage">
+<div class="stage-head">
+<div class="stage-title">복소평면 · z = a + bi</div>
+<div class="stage-sub" id="stageSub">드래그로 z₁, z₂ 이동</div>
+</div>
+<canvas id="plane"></canvas>
+</section>
+<aside class="side ea-controls">
+<!-- 연산 토글 -->
+<div class="wb-card tight">
+<div class="card-title">연산</div>
+<div class="op-grid" id="opGrid">
+<button class="op-btn on" data-op="add">+<span class="key">[1]</span></button>
+<button class="op-btn" data-op="sub">−<span class="key">[2]</span></button>
+<button class="op-btn" data-op="mul">×<span class="key">[3]</span></button>
+<button class="op-btn" data-op="div">÷<span class="key">[4]</span></button>
+<button class="op-btn" data-op="conj">z̄<span class="key">[5]</span></button>
+</div>
+</div>
+<!-- 좌표 / 값 -->
+<div class="wb-card">
+<div class="card-title with-line">현재 값</div>
+<div class="vals">
+<div class="val-row">
+<span class="val-tag z1">z₁</span>
+<span class="val-expr" id="vZ1"></span>
+</div>
+<div class="coord-row">
+<span class="coord-label">a, b</span>
+<input id="z1a" step="0.1" type="number"/>
+<input id="z1b" step="0.1" type="number"/>
+</div>
+<div class="val-row">
+<span class="val-tag z2">z₂</span>
+<span class="val-expr" id="vZ2"></span>
+</div>
+<div class="coord-row">
+<span class="coord-label">a, b</span>
+<input id="z2a" step="0.1" type="number"/>
+<input id="z2b" step="0.1" type="number"/>
+</div>
+<div class="val-row" style="border-top: 1px dashed var(--soft-line); padding-top: 8px; margin-top: 2px;">
+<span class="val-tag r">=</span>
+<span class="val-expr" id="vRes"></span>
+</div>
+<div class="val-row">
+<span class="val-tag" style="background: transparent; color: var(--muted); width: 26px;">|·|</span>
+<span class="val-expr" id="vAbs" style="color: var(--muted); font-size: 12px;"></span>
+</div>
+<div class="val-row">
+<span class="val-tag" style="background: transparent; color: var(--muted); width: 26px;">arg</span>
+<span class="val-expr" id="vArg" style="color: var(--muted); font-size: 12px;"></span>
+</div>
+</div>
+</div>
+<!-- 정의 -->
+<div class="wb-card">
+<div class="card-title with-line">정의 · 핵심 식</div>
+<div class="def-list">
+<div class="def-item">
+<div class="def-name">허수단위</div>
+<div class="def-eq" id="defI"></div>
+</div>
+<div class="def-item">
+<div class="def-name">복소수</div>
+<div class="def-eq" id="defZ"></div>
+</div>
+<div class="def-item">
+<div class="def-name">절댓값</div>
+<div class="def-eq" id="defAbs"></div>
+</div>
+<div class="def-item">
+<div class="def-name">편각</div>
+<div class="def-eq" id="defArg"></div>
+</div>
+<div class="def-item">
+<div class="def-name">켤레</div>
+<div class="def-eq" id="defConj"></div>
+</div>
+<div class="def-item">
+<div class="def-name">곱(극형식)</div>
+<div class="def-eq" id="defMul"></div>
+</div>
+<div class="def-item">
+<div class="def-name">오일러 항등식</div>
+<div class="def-eq" id="defEuler"></div>
+</div>
+</div>
+</div>
+<!-- 특수점 -->
+<div class="wb-card tight">
+<div class="card-title">특수 점 · z₁로 점프</div>
+<div class="special-grid">
+<button class="spec-btn" data-special="i">i<small>0+1i</small></button>
+<button class="spec-btn" data-special="1">1<small>1+0i</small></button>
+<button class="spec-btn" data-special="-1">−1<small>e^(iπ)</small></button>
+<button class="spec-btn" data-special="1+i">1+i<small>√2 ∠ 45°</small></button>
+<button class="spec-btn" data-special="1-i">1−i<small>√2 ∠ −45°</small></button>
+<button class="spec-btn" data-special="-i">−i<small>0−1i</small></button>
+</div>
+<div class="actions">
+<button class="btn primary" id="playBtn">곱셈 회전 재생</button>
+<button class="btn" id="resetBtn">초기화 (R)</button>
+</div>
+<div class="hint-line">
           드래그 · [1]+ [2]− [3]× [4]÷ [5]z̄ · Space 재생 · R 리셋
         </div>
-      </div>
-    </aside>
-  </div>
-  <script src="main.js"></script>
+</div>
+</aside>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <title>프랙탈 — 시어핀스키 삼각형</title>
-  <style>
+<meta charset="utf-8"/>
+<title>프랙탈 — 시어핀스키 삼각형</title>
+<style>
     :root {
       --bg: #F5EFE0;
       --surface: #FFFCF5;
@@ -188,58 +189,50 @@
   </style>
 </head>
 <body>
-  <div class="root">
-    <div class="stage">
-      <div class="canvas-wrap">
-        <canvas id="canvas"></canvas>
-        <div class="badge">기준 한 변 <strong id="sideLen">0</strong> px</div>
+<div class="root ea-root">
+<div class="stage">
+<div class="canvas-wrap ea-stage">
+<canvas id="canvas"></canvas>
+<div class="badge">기준 한 변 <strong id="sideLen">0</strong> px</div>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>시어핀스키 삼각형</h2>
+<p class="lead">정삼각형을 4등분해 가운데를 비우길 반복하면 — 면적은 (3/4)<sup>n</sup>으로 줄고 작은 삼각형은 3<sup>n</sup>개로 늘어납니다. 두 가지 방법으로 같은 프랙탈을 그려보세요.</p>
+</div>
+<div class="mode-toggle" role="tablist">
+<button class="active" data-mode="determ" id="modeDeterm">결정론적 분할</button>
+<button data-mode="chaos" id="modeChaos">카오스 게임</button>
+</div>
+<div class="field" id="stepField">
+<div class="vrow"><span class="label">단계 n</span><span class="v" id="stepVal">0</span></div>
+<input id="step" max="8" min="0" step="1" type="range" value="0"/>
+</div>
+<div class="field" id="chaosField" style="display: none;">
+<div class="vrow"><span class="label">카오스 점 속도</span><span class="v" id="chaosSpeedVal">120/프레임</span></div>
+<input id="chaosSpeed" max="500" min="10" step="10" type="range" value="120"/>
+</div>
+<div class="row">
+<button class="primary" id="play">재생</button>
+<button id="reset">처음으로</button>
+<button id="max">최대까지</button>
+</div>
+<div class="stats">
+<div class="row-stat"><span class="key">현재 단계 n</span><span class="val-num" id="sN">0</span></div>
+<div class="row-stat" id="sCountRow"><span class="key">작은 삼각형 3^n</span><span class="val-num" id="sCount">1</span></div>
+<div class="row-stat" id="sAreaRow"><span class="key">면적 비율 (3/4)^n</span><span class="val-area" id="sArea">100.0000%</span></div>
+<div class="row-stat" id="sChaosRow" style="display: none;"><span class="key">누적 점 개수</span><span class="val-num" id="sChaosPts">0</span></div>
+</div>
+<div class="note" id="modeNote">
+<strong>결정론적 분할</strong> — 정삼각형을 같은 모양 3개로 나눠 가운데를 비우길 반복합니다. n→∞일 때 면적은 0에 수렴하지만 둘레는 무한대로 발산합니다.
       </div>
-    </div>
-
-    <aside class="controls">
-      <div>
-        <h2>시어핀스키 삼각형</h2>
-        <p class="lead">정삼각형을 4등분해 가운데를 비우길 반복하면 — 면적은 (3/4)<sup>n</sup>으로 줄고 작은 삼각형은 3<sup>n</sup>개로 늘어납니다. 두 가지 방법으로 같은 프랙탈을 그려보세요.</p>
-      </div>
-
-      <div class="mode-toggle" role="tablist">
-        <button id="modeDeterm" class="active" data-mode="determ">결정론적 분할</button>
-        <button id="modeChaos" data-mode="chaos">카오스 게임</button>
-      </div>
-
-      <div class="field" id="stepField">
-        <div class="vrow"><span class="label">단계 n</span><span class="v" id="stepVal">0</span></div>
-        <input type="range" id="step" min="0" max="8" step="1" value="0" />
-      </div>
-
-      <div class="field" id="chaosField" style="display: none;">
-        <div class="vrow"><span class="label">카오스 점 속도</span><span class="v" id="chaosSpeedVal">120/프레임</span></div>
-        <input type="range" id="chaosSpeed" min="10" max="500" step="10" value="120" />
-      </div>
-
-      <div class="row">
-        <button id="play" class="primary">재생</button>
-        <button id="reset">처음으로</button>
-        <button id="max">최대까지</button>
-      </div>
-
-      <div class="stats">
-        <div class="row-stat"><span class="key">현재 단계 n</span><span class="val-num" id="sN">0</span></div>
-        <div class="row-stat" id="sCountRow"><span class="key">작은 삼각형 3^n</span><span class="val-num" id="sCount">1</span></div>
-        <div class="row-stat" id="sAreaRow"><span class="key">면적 비율 (3/4)^n</span><span class="val-area" id="sArea">100.0000%</span></div>
-        <div class="row-stat" id="sChaosRow" style="display: none;"><span class="key">누적 점 개수</span><span class="val-num" id="sChaosPts">0</span></div>
-      </div>
-
-      <div class="note" id="modeNote">
-        <strong>결정론적 분할</strong> — 정삼각형을 같은 모양 3개로 나눠 가운데를 비우길 반복합니다. n→∞일 때 면적은 0에 수렴하지만 둘레는 무한대로 발산합니다.
-      </div>
-
-      <div class="footer-hint">
-        <span class="kbd">←</span> <span class="kbd">→</span> 단계 ±1 ·
+<div class="footer-hint">
+<span class="kbd">←</span> <span class="kbd">→</span> 단계 ±1 ·
         <span class="kbd">Space</span> 재생/일시정지
       </div>
-    </aside>
-  </div>
-  <script src="main.js"></script>
+</aside>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <title>자리배치 셔플러</title>
-  <style>
+<meta charset="utf-8"/>
+<title>자리배치 셔플러</title>
+<style>
     :root {
       --primary: #1F3A5F;
       --accent: #C9302C;
@@ -84,36 +85,36 @@
   </style>
 </head>
 <body>
-  <h1>자리배치 셔플러</h1>
-  <div class="panel">
-    <div class="controls">
-      <label>학생 명단 (한 줄에 한 명, 또는 CSV: 이름,성별)</label>
-      <textarea id="roster" placeholder="홍길동
+<h1 class="ea-title">자리배치 셔플러</h1>
+<div class="panel ea-root">
+<div class="controls ea-controls">
+<label>학생 명단 (한 줄에 한 명, 또는 CSV: 이름,성별)</label>
+<textarea id="roster" placeholder="홍길동
 김철수,남
 이영희,여
 ..."></textarea>
-      <div class="row">
-        <label style="margin-top:0;">행 × 열</label>
-        <input type="number" id="rows" value="5" min="1" max="20" />
-        <span>×</span>
-        <input type="number" id="cols" value="6" min="1" max="20" />
-      </div>
-      <div class="row">
-        <label style="margin-top:0;"><input type="checkbox" id="mixGender" /> 성별 섞기</label>
-        <label style="margin-top:0;"><input type="checkbox" id="seedDate" checked /> 날짜를 시드로</label>
-      </div>
-      <button id="shuffle">자리 배치 실행</button>
-      <button class="secondary" id="save">결과 저장</button>
-      <button class="secondary" id="loadLast">마지막 명단 불러오기</button>
-    </div>
-    <div class="map">
-      <h2 id="mapTitle">교실 칠판 ↑</h2>
-      <div class="grid" id="grid"></div>
-      <div class="footer">
-        <small id="meta" style="color: var(--muted)"></small>
-      </div>
-    </div>
-  </div>
-  <script src="main.js"></script>
+<div class="row">
+<label style="margin-top:0;">행 × 열</label>
+<input id="rows" max="20" min="1" type="number" value="5"/>
+<span>×</span>
+<input id="cols" max="20" min="1" type="number" value="6"/>
+</div>
+<div class="row">
+<label style="margin-top:0;"><input id="mixGender" type="checkbox"/> 성별 섞기</label>
+<label style="margin-top:0;"><input checked="" id="seedDate" type="checkbox"/> 날짜를 시드로</label>
+</div>
+<button id="shuffle">자리 배치 실행</button>
+<button class="secondary" id="save">결과 저장</button>
+<button class="secondary" id="loadLast">마지막 명단 불러오기</button>
+</div>
+<div class="map">
+<h2 id="mapTitle">교실 칠판 ↑</h2>
+<div class="grid" id="grid"></div>
+<div class="footer ea-status">
+<small id="meta" style="color: var(--muted)"></small>
+</div>
+</div>
+</div>
+<script src="main.js"></script>
 </body>
 </html>

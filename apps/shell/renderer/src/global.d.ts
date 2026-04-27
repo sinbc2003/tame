@@ -20,6 +20,16 @@ interface TameShellAPI {
     start(id: string): Promise<TunnelInfo>;
     stop(): Promise<void>;
     status(): Promise<TunnelInfo | null>;
+    detectExternal(): Promise<{ available: boolean; version?: string }>;
+    startExternal(): Promise<{ url: string; startedAt: number }>;
+    stopExternal(): Promise<void>;
+    statusExternal(): Promise<{ url: string; startedAt: number } | null>;
+  };
+  consent: {
+    has(key: string): Promise<boolean>;
+    grant(key: string): Promise<void>;
+    revoke(key: string): Promise<void>;
+    list(): Promise<{ key: string; record: { granted: boolean; at: string } }[]>;
   };
 }
 
