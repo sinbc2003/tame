@@ -1,0 +1,42 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.wiki-math",
+  "name": "수학 위키 검색",
+  "shortDescription": "위키피디아에서 수학 개념·역사·인물을 즉석 검색",
+  "description": "교사가 수업 중 학생 질문에 즉답할 때 또는 동기유발 자료를 즉석에서 가져올 때 사용. 한국어/영어 위키피디아의 요약(Summary REST API)을 가져와 표시. 광고·로그인 없이 깨끗한 본문만.\n\n첫 Tier 2 .eduapp — network:fetch 권한이 ko/en wikipedia 도메인에 한해 작동. 외부 API 호출이 권한 게이트를 통과하는지 검증하는 PoC를 겸한다.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": ["위키피디아", "검색", "백과사전", "개념"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle", "high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": ["network:fetch"],
+  "allowedHosts": ["ko.wikipedia.org", "en.wikipedia.org"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko", "en"]
+  },
+  "license": "MIT"
+}

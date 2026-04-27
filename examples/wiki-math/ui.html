@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>수학 위키 검색</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow: auto;
+    }
+    .search-row { display: flex; gap: 6px; }
+    .search-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .search-row input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .search-row button {
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .lang-toggle { display: flex; gap: 4px; margin-top: 12px; }
+    .lang-toggle button {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .lang-toggle button.active { background: var(--curve); color: white; border-color: var(--curve); }
+    .suggested {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .suggested h2 {
+      margin: 0 0 6px 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .suggested button {
+      padding: 8px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      color: var(--ink);
+    }
+    .suggested button:hover { background: rgba(212,163,92,0.12); border-color: var(--highlight); }
+    .article {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .article .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 13.5px;
+    }
+    .article h2 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--curve);
+    }
+    .article .desc {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .article .extract {
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .article img.thumb {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: var(--surface-2);
+      align-self: flex-start;
+    }
+    .article a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-family: 'D2Coding', monospace;
+    }
+    .ea-status {
+      padding: 6px 22px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      gap: 22px;
+    }
+    .err {
+      padding: 14px;
+      background: rgba(199,93,44,0.10);
+      border-left: 3px solid var(--accent);
+      color: var(--accent);
+      border-radius: 0 4px 4px 0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .loading {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">수학 위키 검색</h1>
+      <span class="tier-badge">Tier 2</span>
+      <span style="color:var(--muted); font-size:12px; margin-left:auto;">network:fetch · ko/en wikipedia</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <div class="search-row">
+          <input id="q" type="search" placeholder="예) 피타고라스 정리" />
+          <button id="search">검색</button>
+        </div>
+        <div class="lang-toggle">
+          <button id="lang-ko" class="active">한국어</button>
+          <button id="lang-en">English</button>
+        </div>
+        <div class="suggested">
+          <h2>추천 검색어</h2>
+          <button data-q="피타고라스 정리">피타고라스 정리</button>
+          <button data-q="황금비">황금비</button>
+          <button data-q="미적분학">미적분학</button>
+          <button data-q="오일러 항등식">오일러 항등식</button>
+          <button data-q="페르마의 마지막 정리">페르마의 마지막 정리</button>
+          <button data-q="0.999...">0.999...</button>
+          <button data-q="만델브로 집합">만델브로 집합</button>
+          <button data-q="리만 가설">리만 가설</button>
+        </div>
+      </aside>
+
+      <section class="article" id="article">
+        <div class="empty">
+          좌측에서 수학 개념·인물·정리를 검색하세요.<br>
+          위키피디아 요약을 가져와 깔끔하게 표시합니다.
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span style="margin-left:auto;" id="status-meta"></span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

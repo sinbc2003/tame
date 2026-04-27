@@ -142,9 +142,18 @@ export interface PrintAPI {
   print(opts?: { silent?: boolean }): Promise<boolean>;
 }
 
+export interface NetworkResponse {
+  readonly status: number;
+  readonly ok: boolean;
+  readonly headers: Record<string, string>;
+  arrayBuffer(): Promise<ArrayBuffer>;
+  text(): Promise<string>;
+  json<T = unknown>(): Promise<T>;
+}
+
 export interface NetworkAPI {
-  /** manifest.allowedHosts에 등록된 도메인으로만 요청 가능. */
-  fetch(url: string, init?: RequestInit): Promise<Response>;
+  /** manifest.allowedHosts에 등록된 도메인으로만 요청 가능. HTTPS 강제. */
+  fetch(url: string, init?: RequestInit): Promise<NetworkResponse>;
 }
 
 export interface ExecOpts {

@@ -66,7 +66,27 @@ const api: TameAPI = {
     print: (opts) => call("tame:print.print", opts),
   },
   network: {
-    fetch: (...a) => call("tame:network.fetch", ...a) as Promise<Response>,
+    fetch: async (url, init) => {
+      const raw = await call<{
+        status: number;
+        ok: boolean;
+        headers: Record<string, string>;
+        body: Uint8Array;
+      }>("tame:network.fetch", url, init);
+      const buf = raw.body;
+      return {
+        status: raw.status,
+        ok: raw.ok,
+        headers: raw.headers,
+        arrayBuffer: async (): Promise<ArrayBuffer> => {
+          const out = new ArrayBuffer(buf.byteLength);
+          new Uint8Array(out).set(buf);
+          return out;
+        },
+        text: async () => new TextDecoder("utf-8").decode(buf),
+        json: async <T = unknown>(): Promise<T> => JSON.parse(new TextDecoder("utf-8").decode(buf)) as T,
+      };
+    },
   },
   shell: {
     exec: (...a) => call("tame:shell.exec", ...a),

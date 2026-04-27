@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm -r --filter='./packages/*' build
+
+      - name: Typecheck monorepo
+        run: pnpm -r typecheck
+
+      - name: Build renderer
+        run: pnpm --filter @tame/shell exec vite build
+
+      - name: Validate all .eduapp examples
+        shell: bash
+        run: |
+          set -e
+          fail=0
+          for d in examples/*/; do
+            slug=$(basename "$d")
+            # 빌드 결과(.eduapp 파일) 또는 docs는 스킵
+            if [ ! -f "$d/manifest.json" ]; then continue; fi
+            echo "::group::validate $slug"
+            if ! node packages/cli/bin/tame.js validate "$d"; then
+              fail=$((fail+1))
+              echo "::error::$slug failed validation"
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$fail" -gt 0 ]; then
+            echo "❌ $fail .eduapp(s) failed validation"
+            exit 1
+          fi
+          echo "✓ All .eduapp validated"
+
+      - name: Build all .eduapp examples
+        shell: bash
+        run: |
+          set -e
+          mkdir -p out
+          fail=0
+          for d in examples/*/; do
+            slug=$(basename "$d")
+            if [ ! -f "$d/manifest.json" ]; then continue; fi
+            if ! node packages/cli/bin/tame.js build "$d" -o "out/$slug.eduapp"; then
+              fail=$((fail+1))
+              echo "::error::$slug build failed"
+            fi
+          done
+          if [ "$fail" -gt 0 ]; then exit 1; fi
+          echo "✓ All .eduapp built"
+          ls -la out/ | head -60
+
+      - name: Upload .eduapp artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: eduapp-bundles
+          path: out/*.eduapp
+          retention-days: 30

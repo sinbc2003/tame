@@ -8,6 +8,7 @@ import { AppTable } from "./AppTable";
 import { SnapshotPanel } from "./SnapshotPanel";
 import { StatusBar } from "./StatusBar";
 import { ConsentModal, type ConsentRequest } from "./ConsentModal";
+import { HelpModal } from "./HelpModal";
 
 const PERM_LABEL: Record<string, string> = {
   "fs:read:user-pick": "사용자가 다이얼로그로 선택한 파일·폴더 읽기",
@@ -35,6 +36,7 @@ export function Library({ onToast }: Props): React.ReactElement {
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [installConsent, setInstallConsent] = useState<{ req: ConsentRequest; perms: string[]; appId: string } | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const { filtered, buckets, total } = useFilteredApps(entries, filter, search);
@@ -172,6 +174,15 @@ export function Library({ onToast }: Props): React.ReactElement {
         searchRef.current?.select();
         return;
       }
+      if (e.key === "?" && !inEditable) {
+        e.preventDefault();
+        setHelpOpen((v) => !v);
+        return;
+      }
+      if (e.key === "Escape" && helpOpen) {
+        setHelpOpen(false);
+        return;
+      }
       if (inEditable) return;
 
       if (e.key === "Enter" && selectedEntry) {
@@ -199,7 +210,7 @@ export function Library({ onToast }: Props): React.ReactElement {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [filtered, selectedEntry, selectedId, launch]);
+  }, [filtered, selectedEntry, selectedId, launch, helpOpen]);
 
   const pickAndInstall = useCallback(async () => {
     const filePath = await window.tameShell.library.pickEduapp();
@@ -233,6 +244,14 @@ export function Library({ onToast }: Props): React.ReactElement {
         <button className="btn" onClick={() => void refresh()}>새로고침</button>
         <button className="btn primary" onClick={() => void pickAndInstall()}>
           + .eduapp 설치
+        </button>
+        <button
+          className="btn help-btn"
+          onClick={() => setHelpOpen(true)}
+          title="키보드 단축키 도움말 (단축키: ?)"
+          aria-label="도움말"
+        >
+          ?
         </button>
       </div>
 
@@ -279,6 +298,8 @@ export function Library({ onToast }: Props): React.ReactElement {
           setInstallConsent(null);
         }}
       />
+
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }
