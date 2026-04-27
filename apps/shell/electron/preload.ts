@@ -34,6 +34,11 @@ contextBridge.exposeInMainWorld("tameShell", {
     revoke: (key: string) => ipcRenderer.invoke("consent:revoke", key),
     list: () => ipcRenderer.invoke("consent:list"),
   },
+  settings: {
+    get: () => ipcRenderer.invoke("settings:get"),
+    update: (patch: Record<string, unknown>) => ipcRenderer.invoke("settings:update", patch),
+    reset: () => ipcRenderer.invoke("settings:reset"),
+  },
 });
 
 declare global {

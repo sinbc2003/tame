@@ -10,6 +10,7 @@ import { StudentServer } from "./services/student-server";
 import { SharedManager } from "./services/shared-state";
 import { ExternalTunnel } from "./services/external-tunnel";
 import { ConsentStore } from "./services/consent";
+import { SettingsStore } from "./services/settings";
 
 const isDev = process.env.TAME_DEV === "1";
 const RENDERER_URL = "http://localhost:5173";
@@ -22,6 +23,7 @@ let studentServer: StudentServer;
 let sharedManager: SharedManager;
 let externalTunnel: ExternalTunnel;
 let consent: ConsentStore;
+let settings: SettingsStore;
 
 async function createShellWindow(): Promise<BrowserWindow> {
   const win = new BrowserWindow({
@@ -61,9 +63,10 @@ app.whenReady().then(async () => {
   });
   externalTunnel = new ExternalTunnel();
   consent = new ConsentStore(userDataDir);
+  settings = new SettingsStore(userDataDir);
 
   // IPC handlers (Shell-side)
-  LibraryHandlers.register(ipcMain, registry, installer, tier1Runner, studentServer, externalTunnel, consent);
+  LibraryHandlers.register(ipcMain, registry, installer, tier1Runner, studentServer, externalTunnel, consent, settings);
 
   // SDK IPC handlers (called from Tier 1 BrowserWindows via preload)
   fsHandlers(ipcMain);

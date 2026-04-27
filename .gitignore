@@ -15,3 +15,7 @@ electron-builder-output/
 release/
 *.eduapp
 !examples/**/*.eduapp
+
+# electron-builder
+release/
+out/

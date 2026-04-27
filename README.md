@@ -231,6 +231,19 @@ pnpm cli -- validate examples/seat-shuffle  # 검증
 pnpm cli -- build examples/seat-shuffle     # ZIP 빌드
 ```
 
+## 릴리스 빌드 (로컬, P6)
+
+```bash
+# Windows portable .exe (서명 없음)
+pnpm --filter @tame/shell run build       # vite + tsc + copy-static
+cd apps/shell
+pnpm exec electron-builder --dir          # release/win-unpacked/TAME.exe (188MB)
+# 또는
+pnpm exec electron-builder --win --x64    # release/TAME-portable.exe (서명 인프라 필요 시)
+```
+
+산출물: `apps/shell/release/win-unpacked/TAME.exe` (.eduapp 드래그·드롭 가능). 서명되지 않은 빌드라 SmartScreen 경고 발생 — Windows 코드 사이닝 인증서 확보 시 P6 완료.
+
 ---
 
 ## 동봉 예제 (`examples/`)
@@ -316,16 +329,25 @@ pnpm cli -- build examples/seat-shuffle     # ZIP 빌드
 
 ## 마일스톤 진행
 
-- [x] **P0** 모노레포·스키마·SDK 타입·CLI 골격
-- [x] **P1** Shell MVP — Tier 1 샌드박스 + 다수 .eduapp 동작
-- [ ] **P2** SDK 완전 구현 (입출력 다이얼로그·다국어 헬퍼)
-- [ ] **P3** 스토어 백엔드 v1
-- [ ] **P4** Shell 스토어 통합·자동 업데이트
-- [ ] **P5** Tier 2 런타임 (utilityProcess + 권한 게이트)
-- [ ] **P6** 코드사이닝·배포 (Windows/macOS)
-- [x] **P7** 무코드 폼 자동 생성 (`ui.mode: "auto"`)
-- [ ] **P8** 텔레메트리·통계
-- [ ] **P9** 로컬 터널 서버 (수업 중 학생 다중 접속)
+| | 단계 | 상태 |
+|---|---|---|
+| P0 | 모노레포·스키마·SDK 타입·CLI 골격 | ✅ |
+| P1 | Shell MVP — Tier 1 샌드박스 + 다수 .eduapp 동작 | ✅ |
+| P2 | SDK 완전 구현 (dialog/storage/fs/clipboard/notify/log/i18n/events/shared) | ✅ |
+| P3 | 스토어 백엔드 v1 | ⏳ |
+| P4 | Shell 스토어 통합·자동 업데이트 | ⏳ |
+| P5 | Tier 2 런타임 (권한 게이트 + network/shell/tempDir + ConsentModal) | ✅ 인프라 |
+| P6 | 코드사이닝·배포 (Windows portable .exe 빌드 작동, 서명은 인증서 확보 시) | 🟡 |
+| P7 | 무코드 폼 자동 생성 (`ui.mode: "auto"`) | ✅ |
+| P8 | 텔레메트리·통계 | ⏳ (옵트인 토글만 노출) |
+| P9 | 로컬 터널 서버 (학생 다중 접속) — 단계 1·2·3·4·5 | ✅ |
+| 그 외 | KaTeX·Three.js auto-staging, MAME 3패널 UI, 자동 스크린샷, GitHub Actions CI | ✅ |
+
+### 콘텐츠 진행
+**.eduapp 52개** (Tier 1 51개 + Tier 2 1개)
+- 학교급별: 중1 9 / 중2 6 / 중3 5 / 공통수학 4 / 대수 5 / 미적분 3 / 확률·통계 10 / 기하 3 / 수학과 문화 2 / 학급도구 3 / 응용 2
+- 아키타입: 소프트 카드 12 · 브루탈리즘 12 · 화이트보드 11 · 모노 그리드 12
+- 3D Three.js: 3개 · 무코드 auto-form: 1개 · 학생 접속(audience: shared): 1개
 
 자세한 내부 명세는 [`TAME_개발자명세서.docx`](../TAME_개발자명세서.docx).
 

@@ -5,6 +5,7 @@ import type { Tier1Runner } from "../runtime/tier1";
 import type { StudentServer } from "./student-server";
 import type { ExternalTunnel } from "./external-tunnel";
 import type { ConsentStore } from "./consent";
+import type { SettingsStore } from "./settings";
 
 /**
  * Shell 라이브러리 UI ↔ 메인 프로세스 IPC.
@@ -18,7 +19,8 @@ export const LibraryHandlers = {
     tier1: Tier1Runner,
     tunnel: StudentServer,
     external: ExternalTunnel,
-    consent: ConsentStore
+    consent: ConsentStore,
+    settings: SettingsStore
   ): void {
     ipc.handle("library:list", () => registry.list());
 
@@ -100,6 +102,17 @@ export const LibraryHandlers = {
     });
     ipc.handle("consent:list", async () => {
       return await consent.list();
+    });
+
+    // 사용자 설정
+    ipc.handle("settings:get", async () => {
+      return await settings.get();
+    });
+    ipc.handle("settings:update", async (_e, patch: unknown) => {
+      return await settings.update(patch as Partial<import("./settings").Settings>);
+    });
+    ipc.handle("settings:reset", async () => {
+      return await settings.reset();
     });
   },
 };

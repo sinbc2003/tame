@@ -31,6 +31,21 @@ interface TameShellAPI {
     revoke(key: string): Promise<void>;
     list(): Promise<{ key: string; record: { granted: boolean; at: string } }[]>;
   };
+  settings: {
+    get(): Promise<Settings>;
+    update(patch: Partial<Settings>): Promise<Settings>;
+    reset(): Promise<Settings>;
+  };
+}
+
+interface Settings {
+  librarySort: "recent" | "name" | "category";
+  autoScreenshot: boolean;
+  tunnelTtlMinutes: number;
+  refreshOnLaunch: boolean;
+  autoSelectFirst: boolean;
+  telemetryOptIn: boolean;
+  crashReportOptIn: boolean;
 }
 
 declare global {

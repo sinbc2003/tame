@@ -53,16 +53,23 @@
     "directories": {
       "output": "release"
     },
+    "asar": true,
     "files": [
       "dist/**/*",
       "package.json"
     ],
     "win": {
-      "target": "nsis"
+      "target": [
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "signAndEditExecutable": false
     },
     "mac": {
       "target": "dmg",
       "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": "AppImage"
     }
   }
 }
