@@ -123,12 +123,28 @@ export const SnapshotPanel = memo(function SnapshotPanel({
 
       {tab === "snap" && (
         <div className="snap-img">
-          <img
-            src={`file:///${entry.installDir.replace(/\\/g, "/")}/${m.icon}`}
-            alt={m.name}
-            onError={(ev) => ((ev.target as HTMLImageElement).style.display = "none")}
-          />
-          <div className="snap-caption">{m.name}</div>
+          {entry.snapshotPath ? (
+            <img
+              src={`file:///${entry.snapshotPath.replace(/\\/g, "/")}?v=${entry.snapshotAt ?? ""}`}
+              alt={m.name}
+              className="snap-screenshot"
+              onError={(ev) => ((ev.target as HTMLImageElement).style.display = "none")}
+            />
+          ) : (
+            <img
+              src={`file:///${entry.installDir.replace(/\\/g, "/")}/${m.icon}`}
+              alt={m.name}
+              onError={(ev) => ((ev.target as HTMLImageElement).style.display = "none")}
+            />
+          )}
+          <div className="snap-caption">
+            {m.name}
+            {entry.snapshotAt && (
+              <span className="snap-time">
+                {" "}· {new Date(entry.snapshotAt).toLocaleString("ko-KR")} 캡처
+              </span>
+            )}
+          </div>
         </div>
       )}
 

@@ -41,6 +41,8 @@ export interface RegistryEntry {
   dataDir: string;
   installedAt: string;
   lastLaunchedAt?: string;
+  snapshotPath?: string;
+  snapshotAt?: string;
 }
 
 export interface FilterState {

@@ -7,6 +7,19 @@ import { CategoryTree } from "./CategoryTree";
 import { AppTable } from "./AppTable";
 import { SnapshotPanel } from "./SnapshotPanel";
 import { StatusBar } from "./StatusBar";
+import { ConsentModal, type ConsentRequest } from "./ConsentModal";
+
+const PERM_LABEL: Record<string, string> = {
+  "fs:read:user-pick": "사용자가 다이얼로그로 선택한 파일·폴더 읽기",
+  "fs:write:user-pick": "사용자가 지정한 위치에 파일 쓰기",
+  "fs:read:app-data": "앱 자기 데이터 폴더 읽기",
+  "network:fetch": "지정된 외부 도메인에 HTTPS 요청",
+  "shell:exec": "번들된 외부 바이너리 실행",
+  "clipboard:write": "클립보드 쓰기",
+  "clipboard:read": "클립보드 읽기",
+  "notifications": "데스크톱 알림 표시",
+  "printer": "인쇄 다이얼로그 호출",
+};
 
 interface Props {
   onToast: (kind: "ok" | "error", text: string) => void;
@@ -21,6 +34,7 @@ export function Library({ onToast }: Props): React.ReactElement {
   const [filter, setFilter] = useState<FilterState>(emptyFilter);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [installConsent, setInstallConsent] = useState<{ req: ConsentRequest; perms: string[]; appId: string } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const { filtered, buckets, total } = useFilteredApps(entries, filter, search);
@@ -77,14 +91,51 @@ export function Library({ onToast }: Props): React.ReactElement {
     await window.tameShell.shell.openDataDir(id);
   }, []);
 
+  const promptTier2Consent = useCallback(
+    async (appId: string, name: string, perms: string[]): Promise<void> => {
+      // Tier 2 .eduapp 설치 후 — 권한 동의를 한 번에 받는 모달
+      return new Promise((resolve) => {
+        setInstallConsent({
+          appId,
+          perms,
+          req: {
+            key: `tier2-install:${appId}`,
+            title: `'${name}' 권한 확인`,
+            bullets: perms.map((p) => PERM_LABEL[p] ?? p),
+            scope: [
+              "Tier 2 — 시스템 자원 접근 권한 필요",
+              "각 권한은 명시적으로 선언되어 있고, 사용 시점마다 게이트가 검증합니다",
+              "동의 후에도 설정에서 언제든 취소 가능",
+            ],
+            detail: "동의하면 이 .eduapp이 위 권한을 사용할 수 있습니다. 미동의 시 권한 호출은 PERMISSION_DENIED.",
+            okLabel: "동의하고 설치 완료",
+          },
+        });
+        // 사용자가 동의/취소하면 일반적으로 모달이 닫히면서 다음 액션 호출
+        // resolve는 onConsent/onCancel에서 처리하기 위해 일단 즉시 resolve (background)
+        resolve();
+      });
+    },
+    []
+  );
+
   const installFromBuffer = useCallback(
     async (file: File): Promise<void> => {
       const buf = await file.arrayBuffer();
       const r = await window.tameShell.library.installFromBuffer(buf, file.name);
-      if (!r.ok) onToast("error", `설치 실패: ${r.error ?? "unknown"}`);
-      else onToast("ok", `설치 완료: ${r.id}@${r.version}`);
+      if (!r.ok) {
+        onToast("error", `설치 실패: ${r.error ?? "unknown"}`);
+        return;
+      }
+      onToast("ok", `설치 완료: ${r.id}@${r.version}`);
+      // 설치 후 다시 list를 받아 매니페스트 검사 → Tier 2면 동의 모달
+      const list = (await window.tameShell.library.list()) as RegistryEntry[];
+      const inst = list.find((e) => e.manifest.id === r.id);
+      if (inst && inst.manifest.tier === 2 && (inst.manifest.permissions?.length ?? 0) > 0) {
+        await promptTier2Consent(inst.manifest.id, inst.manifest.name, inst.manifest.permissions ?? []);
+      }
     },
-    [onToast]
+    [onToast, promptTier2Consent]
   );
 
   // 드래그 앤 드롭
@@ -154,12 +205,19 @@ export function Library({ onToast }: Props): React.ReactElement {
     const filePath = await window.tameShell.library.pickEduapp();
     if (!filePath) return;
     const r = await window.tameShell.library.install(filePath);
-    if (!r.ok) onToast("error", `설치 실패:\n${r.error ?? "unknown"}`);
-    else {
-      onToast("ok", `설치 완료: ${r.id}@${r.version}`);
-      await refresh();
+    if (!r.ok) {
+      onToast("error", `설치 실패:\n${r.error ?? "unknown"}`);
+      return;
     }
-  }, [onToast, refresh]);
+    onToast("ok", `설치 완료: ${r.id}@${r.version}`);
+    await refresh();
+    // Tier 2면 권한 동의 모달
+    const list = (await window.tameShell.library.list()) as RegistryEntry[];
+    const inst = list.find((e) => e.manifest.id === r.id);
+    if (inst && inst.manifest.tier === 2 && (inst.manifest.permissions?.length ?? 0) > 0) {
+      await promptTier2Consent(inst.manifest.id, inst.manifest.name, inst.manifest.permissions ?? []);
+    }
+  }, [onToast, refresh, promptTier2Consent]);
 
   return (
     <div className="lib-root">
@@ -207,6 +265,19 @@ export function Library({ onToast }: Props): React.ReactElement {
         selected={selectedEntry}
         shown={filtered.length}
         total={total}
+      />
+
+      <ConsentModal
+        request={installConsent?.req ?? null}
+        onCancel={() => setInstallConsent(null)}
+        onConsent={async () => {
+          if (!installConsent) return;
+          const { appId, perms } = installConsent;
+          await Promise.all(perms.map((p) => window.tameShell.consent.grant(`perm:${appId}:${p}`)));
+          await window.tameShell.consent.grant(`tier2-install:${appId}`);
+          onToast("ok", `'${appId}' 권한 ${perms.length}개 부여됨`);
+          setInstallConsent(null);
+        }}
       />
     </div>
   );

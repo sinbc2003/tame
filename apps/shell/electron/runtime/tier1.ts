@@ -1,5 +1,5 @@
-import { BrowserWindow, session } from "electron";
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { BrowserWindow, session, app } from "electron";
+import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Registry, RegistryEntry } from "../packages/registry";
@@ -74,9 +74,8 @@ export class Tier1Runner {
   }
 
   async launch(entry: RegistryEntry): Promise<BrowserWindow> {
-    if (entry.manifest.tier !== 1) {
-      throw new Error(`Tier1Runner cannot launch tier ${entry.manifest.tier} app`);
-    }
+    // Tier 1과 Tier 2 모두 같은 런타임 (BrowserWindow + sandbox + CSP).
+    // 차이는 IPC 권한 게이트에서 결정. tier1.ts는 명칭만 유지 (호환).
 
     const existing = this.windows.get(entry.manifest.id);
     if (existing && !existing.isDestroyed()) {
@@ -157,10 +156,58 @@ export class Tier1Runner {
       await win.loadFile(filePath, { search: params.toString() });
     }
 
+    // 자동 스크린샷: 컨텐츠 렌더 안정화 후 .ea-stage 영역 캡처 → 디스크 저장 → registry 업데이트
+    win.webContents.once("did-finish-load", () => {
+      setTimeout(() => {
+        void this.captureSnapshot(win, entry);
+      }, 1200);
+    });
+
     this.windows.set(entry.manifest.id, win);
     win.on("closed", () => {
       this.windows.delete(entry.manifest.id);
     });
     return win;
+  }
+
+  private async captureSnapshot(win: BrowserWindow, entry: RegistryEntry): Promise<void> {
+    if (win.isDestroyed()) return;
+    try {
+      // .ea-stage 우선, 없으면 전체 윈도우
+      const rect = await win.webContents.executeJavaScript(`
+        (() => {
+          const el = document.querySelector('.ea-stage') || document.querySelector('.ea-root') || document.body;
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return {
+            x: Math.max(0, Math.round(r.x)),
+            y: Math.max(0, Math.round(r.y)),
+            width: Math.max(1, Math.round(r.width)),
+            height: Math.max(1, Math.round(r.height))
+          };
+        })()
+      `).catch(() => null);
+
+      const img = rect && rect.width > 80 && rect.height > 80
+        ? await win.webContents.capturePage(rect)
+        : await win.webContents.capturePage();
+
+      // 너무 큰 이미지는 리사이즈 (최대 폭 800px 권장)
+      const resized = img.getSize().width > 800
+        ? img.resize({ width: 800, quality: "good" })
+        : img;
+      const png = resized.toPNG();
+      if (png.length === 0) return;
+
+      const dir = path.join(app.getPath("userData"), "cache", "snapshots");
+      await mkdir(dir, { recursive: true });
+      const slug = entry.manifest.id.replace(/[^a-z0-9.-]/gi, "_");
+      const filePath = path.join(dir, `${slug}.png`);
+      await writeFile(filePath, png);
+
+      await this.registry.setSnapshot(entry.manifest.id, filePath);
+    } catch {
+      // 캡처 실패는 치명적이지 않음 — 다음 실행에서 재시도
+    }
   }
 }

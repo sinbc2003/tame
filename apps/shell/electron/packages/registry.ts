@@ -13,6 +13,9 @@ export interface RegistryEntry {
   dataDir: string;
   installedAt: string;
   lastLaunchedAt?: string;
+  /** 자동 캡처된 스크린샷 PNG 절대 경로 (있으면 우선 사용). */
+  snapshotPath?: string;
+  snapshotAt?: string;
 }
 
 interface RegistryState {
@@ -73,6 +76,14 @@ export class Registry {
     const e = this.state.apps[id];
     if (!e) return;
     e.lastLaunchedAt = new Date().toISOString();
+    await this.save();
+  }
+
+  async setSnapshot(id: string, snapshotPath: string): Promise<void> {
+    const e = this.state.apps[id];
+    if (!e) return;
+    e.snapshotPath = snapshotPath;
+    e.snapshotAt = new Date().toISOString();
     await this.save();
   }
 

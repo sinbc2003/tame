@@ -5,6 +5,7 @@ import { Installer } from "./packages/installer";
 import { LibraryHandlers } from "./services/library-ipc";
 import { Tier1Runner } from "./runtime/tier1";
 import { fsHandlers, dialogHandlers, storageHandlers, manifestHandler, sharedHandlers } from "./services/sdk-ipc";
+import { tier2Handlers } from "./services/tier2-ipc";
 import { StudentServer } from "./services/student-server";
 import { SharedManager } from "./services/shared-state";
 import { ExternalTunnel } from "./services/external-tunnel";
@@ -70,6 +71,7 @@ app.whenReady().then(async () => {
   storageHandlers(ipcMain, userDataDir);
   manifestHandler(ipcMain, registry);
   sharedHandlers(ipcMain, sharedManager);
+  tier2Handlers(ipcMain, registry, consent);
 
   shellWindow = await createShellWindow();
 

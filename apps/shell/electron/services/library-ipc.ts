@@ -37,12 +37,9 @@ export const LibraryHandlers = {
     ipc.handle("library:launch", async (_e, id: string) => {
       const entry = registry.get(id);
       if (!entry) throw new Error(`app not found: ${id}`);
-      if (entry.manifest.tier === 1) {
-        await tier1.launch(entry);
-        await registry.touchLaunch(id);
-      } else {
-        throw new Error("Tier 2 runtime: not yet implemented (P5)");
-      }
+      // Tier 1·2 모두 같은 런타임. 권한 차이는 IPC 게이트에서 처리.
+      await tier1.launch(entry);
+      await registry.touchLaunch(id);
     });
 
     ipc.handle("library:pickEduapp", async () => {
