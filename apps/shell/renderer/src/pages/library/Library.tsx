@@ -199,6 +199,7 @@ export function Library({ onToast }: Props): React.ReactElement {
           onLaunch={launch}
           onUninstall={uninstall}
           onOpenDataDir={openDataDir}
+          onToast={onToast}
         />
       </div>
 

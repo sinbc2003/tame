@@ -1,0 +1,61 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.distribution-explorer",
+  "name": "분포 탐험기 — 6가지 분포 한눈에",
+  "shortDescription": "이항·정규·포아송·균등·지수·t-분포를 같은 화면에서 매개변수 슬라이더로 변형하며 형태 차이를 체감하는 시연 도구",
+  "description": "확률과 통계의 '분포' 단원 도입에 사용하는 시연 도구. '분포'라고 하면 종 모양 정규분포만 떠올리는 오개념을 깨기 위해, 자주 쓰이는 6가지 분포를 한 화면에서 비교한다.\n\n다루는 분포: 이항분포 B(n,p), 정규분포 N(μ, σ²), 포아송분포 Poisson(λ), 균등분포 U(a,b), 지수분포 Exp(λ), t-분포(자유도 ν).\n\n메인 그래프에는 선택한 분포의 PMF(이산: 막대) 또는 PDF(연속: 곡선)를, 보조 그래프에는 CDF(누적분포함수)를 동시에 그린다. 다중 비교 모드를 켜면 두 분포를 같은 축에서 겹쳐 보여 형태 차이를 직접 눈으로 본다. 표준화 토글은 정규분포의 z-score 변환과, t-분포가 자유도 증가에 따라 정규분포로 수렴하는 모습을 보여준다.\n\n매개변수 슬라이더 변경에 즉시 반응하며 평균·분산·표준편차·최빈값·중앙값을 KaTeX로 표시한다.\n\n적용 단원: 고등 확률과 통계 / 분포 / 여러 분포 비교. 분포 단원 도입 동기유발용 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "확률과통계",
+    "분포",
+    "이항분포",
+    "정규분포",
+    "포아송분포",
+    "균등분포",
+    "지수분포",
+    "t분포",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "분포",
+    "minorUnit": "여러 분포 비교"
+  }
+}

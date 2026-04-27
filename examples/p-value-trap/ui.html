@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>p-value 함정 — 5%의 의미</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --paper-warm: #FFFCF1;
+      --accent: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --muted: #8B7355;
+      --soft: #B89A6F;
+      --reject: #C75D2C;
+      --keep: #6B7E4E;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.02em; color: var(--line); }
+    .katex-display { margin: 8px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      padding: 16px 20px 18px;
+      height: 100vh;
+      min-width: 0;
+    }
+
+    /* ---------- Header ---------- */
+    .ea-header {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--hint);
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.5px;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border: 1px solid var(--hint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--paper-warm);
+    }
+    .hint-inline {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ---------- Main grid ---------- */
+    .ea-main {
+      display: grid;
+      grid-template-columns: 1.2fr 1.4fr 1.2fr 320px;
+      gap: 12px;
+      min-height: 0;
+    }
+    @media (max-width: 1280px) {
+      .ea-main { grid-template-columns: 1fr 1fr 300px; }
+      .ea-stage.recent { grid-column: 1 / -1; min-height: 200px; }
+    }
+
+    .ea-stage {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+    .ea-stage h2 {
+      margin: 0;
+      font-size: 12px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .ea-stage .stage-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+    .ea-stage canvas {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: block;
+    }
+
+    /* ---------- Controls (right column) ---------- */
+    .ea-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+    }
+    .panel {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 14px 16px;
+    }
+    .panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ea-control-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .ea-control-group:last-child { margin-bottom: 0; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--chalk);
+    }
+    .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--hint-soft);
+      border-radius: 2px;
+      outline: none;
+      margin: 6px 0 4px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      background: var(--accent);
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 16px; height: 16px;
+      background: var(--accent);
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* α radio segment */
+    .alpha-seg {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .alpha-seg button {
+      flex: 1;
+      padding: 8px 0;
+      background: var(--board);
+      border: none;
+      border-right: 1px solid var(--hint);
+      cursor: pointer;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--chalk);
+      transition: background 0.12s;
+    }
+    .alpha-seg button:last-child { border-right: none; }
+    .alpha-seg button:hover { background: #FBF6E8; }
+    .alpha-seg button.active {
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wb-btn {
+      padding: 7px 12px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      transition: background 0.12s ease, transform 60ms;
+    }
+    .wb-btn:hover:not(:disabled) { background: #FBF6E8; }
+    .wb-btn:active:not(:disabled) { transform: translateY(1px); }
+    .wb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .wb-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .wb-btn.primary:hover:not(:disabled) { background: #B04F22; }
+    .wb-btn.sage {
+      background: var(--sage);
+      color: white;
+      border-color: var(--sage);
+    }
+    .wb-btn.sage:hover:not(:disabled) { background: #5B6E40; }
+    .wb-btn.active {
+      background: var(--mustard);
+      border-color: var(--line);
+      color: var(--line);
+      font-weight: 700;
+    }
+
+    /* ---------- Stats / Status ---------- */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat {
+      border: 1px solid var(--hint-soft);
+      border-radius: 4px;
+      padding: 8px 10px;
+      background: var(--paper-warm);
+    }
+    .stat .lhs {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .stat .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--line);
+    }
+    .stat.reject .num { color: var(--reject); }
+    .stat.theory .num { color: var(--sage); }
+    .stat.recent .num { font-size: 14px; }
+    .stat.recent .num.reject { color: var(--reject); }
+    .stat.recent .num.keep { color: var(--keep); }
+
+    /* ---------- Formula card (학습지 톤) ---------- */
+    .formula-card {
+      background: var(--paper-warm);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .formula-card .heading {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .myth {
+      padding: 8px 12px;
+      border-left: 3px solid var(--reject);
+      background: rgba(199, 93, 44, 0.08);
+      border-radius: 2px;
+    }
+    .truth {
+      padding: 8px 12px;
+      border-left: 3px solid var(--sage);
+      background: rgba(107, 126, 78, 0.08);
+      border-radius: 2px;
+    }
+    .myth .tag, .truth .tag {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-right: 6px;
+    }
+    .myth .tag { color: var(--reject); }
+    .truth .tag { color: var(--sage); }
+    .formula-line {
+      font-size: 12.5px;
+      color: var(--chalk);
+    }
+    .formula-line .katex { font-size: 1em; }
+
+    /* ---------- Footer status ---------- */
+    .ea-status {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+      min-width: 0;
+    }
+    .ea-status .stat {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .ea-status .stat .num { font-size: 16px; }
+    .ea-status .meter {
+      grid-column: 1 / -1;
+      height: 6px;
+      background: var(--hint-soft);
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .ea-status .meter .bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .ea-status .meter .target {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--sage);
+    }
+    .ea-status .meter-row {
+      grid-column: 1 / -1;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    /* ---------- Coin micro-icons ---------- */
+    .coin-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      max-height: 100%;
+      overflow: auto;
+      padding: 4px 0;
+    }
+    .coin {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+    }
+    .coin.h { background: var(--mustard); color: var(--line); }
+    .coin.t { background: var(--paper-warm); color: var(--chalk); }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <!-- ===== Header ===== -->
+    <header class="ea-header">
+      <h1 class="ea-title">p-value 함정 — 5%의 의미</h1>
+      <span class="pill">동기유발 · 가설 검정</span>
+      <p class="ea-subtitle">공정한 동전을 던지면 p &lt; α 가 정확히 α 비율로 발생한다</p>
+      <span class="hint-inline">←/→ n · ↑/↓ α · 1·0·c 시행 · A 자동 · R 리셋</span>
+    </header>
+
+    <!-- ===== Main 4-column ===== -->
+    <div class="ea-main">
+
+      <!-- 1. 동전 결과 -->
+      <section class="ea-stage" id="coinStage">
+        <h2>현재 시행 — 동전 던지기</h2>
+        <div class="stage-sub" id="coinSub">n = 30, 앞면 = —, p̂ = —</div>
+        <div class="coin-row" id="coinRow"></div>
+      </section>
+
+      <!-- 2. 표본분포 -->
+      <section class="ea-stage" id="distStage">
+        <h2>표본분포 — H₀: p = 0.5</h2>
+        <div class="stage-sub" id="distSub">정규근사 N(0.5, 0.5(1−0.5)/n)</div>
+        <canvas id="distCanvas"></canvas>
+      </section>
+
+      <!-- 3. 100실험 누적 p-value -->
+      <section class="ea-stage" id="expStage">
+        <h2>100 실험 누적 — p-value 막대</h2>
+        <div class="stage-sub" id="expSub">y축: p-value · 빨간 선: α</div>
+        <canvas id="expCanvas"></canvas>
+      </section>
+
+      <!-- 4. 컨트롤 + 학습지 -->
+      <aside class="ea-controls">
+        <div class="panel">
+          <h2>슬라이더</h2>
+          <div class="ea-control-group">
+            <div class="row">
+              <span class="label">n (동전 던지기 횟수)</span>
+              <span class="val" id="nVal">30</span>
+            </div>
+            <input type="range" id="nSlider" min="10" max="200" step="1" value="30" />
+          </div>
+          <div class="ea-control-group">
+            <div class="row">
+              <span class="label">α (유의수준)</span>
+              <span class="val" id="alphaVal">0.05</span>
+            </div>
+            <div class="alpha-seg" id="alphaSeg">
+              <button data-a="0.01">0.01</button>
+              <button data-a="0.05" class="active">0.05</button>
+              <button data-a="0.10">0.10</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>시행</h2>
+          <div class="btn-row" style="margin-bottom: 6px">
+            <button class="wb-btn" id="run1">+1 시행</button>
+            <button class="wb-btn" id="run10">+10</button>
+            <button class="wb-btn primary" id="run100">+100</button>
+          </div>
+          <div class="btn-row">
+            <button class="wb-btn sage" id="autoBtn">▶ 자동 (A)</button>
+            <button class="wb-btn" id="resetBtn">초기화 (R)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>현재 통계</h2>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="lhs">누적 실험</div>
+              <div class="num" id="totalVal">0</div>
+            </div>
+            <div class="stat reject">
+              <div class="lhs">p &lt; α 횟수</div>
+              <div class="num" id="rejectVal">0</div>
+            </div>
+            <div class="stat reject">
+              <div class="lhs">관측 비율</div>
+              <div class="num" id="rateVal">—</div>
+            </div>
+            <div class="stat theory">
+              <div class="lhs">이론 = α</div>
+              <div class="num" id="theoryVal">0.05</div>
+            </div>
+            <div class="stat recent" style="grid-column: 1 / -1">
+              <div class="lhs">최근 p-value · 결정</div>
+              <div class="num" id="recentVal">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <div class="heading">학습지 — p-value의 정의</div>
+          <div class="myth">
+            <span class="tag">✗ 흔한 오해</span>
+            <span class="formula-line" id="mythLine"></span>
+          </div>
+          <div class="truth">
+            <span class="tag">✓ 올바른 정의</span>
+            <span class="formula-line" id="truthLine"></span>
+          </div>
+          <div class="formula-line" id="zLine"></div>
+          <div class="formula-line" id="pTwoTail"></div>
+          <div class="formula-line" id="alphaDef"></div>
+          <div class="formula-line" id="freqInterp"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== Status footer ===== -->
+    <footer class="ea-status">
+      <div class="stat">
+        <div class="lhs">실제 모수 (시뮬)</div>
+        <div class="num">p = 0.5 (H₀ 참)</div>
+      </div>
+      <div class="stat">
+        <div class="lhs">표본 크기</div>
+        <div class="num" id="footN">n = 30</div>
+      </div>
+      <div class="stat">
+        <div class="lhs">유의수준</div>
+        <div class="num" id="footAlpha">α = 0.05</div>
+      </div>
+      <div class="stat">
+        <div class="lhs">관측 / 이론 비율</div>
+        <div class="num" id="footRatio">— / 0.050</div>
+      </div>
+      <div class="meter">
+        <div class="bar" id="meterBar"></div>
+        <div class="target" id="meterTarget"></div>
+      </div>
+      <div class="meter-row">
+        <span>0.00</span>
+        <span id="meterCenter">목표선 = α (5%)</span>
+        <span>0.20</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

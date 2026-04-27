@@ -5,6 +5,7 @@ import { Installer } from "./packages/installer";
 import { LibraryHandlers } from "./services/library-ipc";
 import { Tier1Runner } from "./runtime/tier1";
 import { fsHandlers, dialogHandlers, storageHandlers, manifestHandler } from "./services/sdk-ipc";
+import { StudentServer } from "./services/student-server";
 
 const isDev = process.env.TAME_DEV === "1";
 const RENDERER_URL = "http://localhost:5173";
@@ -13,6 +14,7 @@ let shellWindow: BrowserWindow | null = null;
 let registry: Registry;
 let installer: Installer;
 let tier1Runner: Tier1Runner;
+let studentServer: StudentServer;
 
 async function createShellWindow(): Promise<BrowserWindow> {
   const win = new BrowserWindow({
@@ -45,8 +47,12 @@ app.whenReady().then(async () => {
   installer = new Installer(userDataDir, registry);
   tier1Runner = new Tier1Runner(userDataDir, registry);
 
+  studentServer = new StudentServer({
+    shimPath: path.join(__dirname, "../student-shim/tame-browser.js"),
+  });
+
   // IPC handlers (Shell-side)
-  LibraryHandlers.register(ipcMain, registry, installer, tier1Runner);
+  LibraryHandlers.register(ipcMain, registry, installer, tier1Runner, studentServer);
 
   // SDK IPC handlers (called from Tier 1 BrowserWindows via preload)
   fsHandlers(ipcMain);

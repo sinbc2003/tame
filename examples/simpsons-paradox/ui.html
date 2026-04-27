@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>심슨의 역설 — 부분과 전체가 뒤집힐 때</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+      --male: #6B7E4E;
+      --female: #C75D2C;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.02em; color: var(--ink); }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.05);
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--curve);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .verdict {
+      margin-left: auto;
+      padding: 8px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .verdict.paradox {
+      background: rgba(199, 93, 44, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .verdict.no-paradox {
+      background: rgba(107, 126, 78, 0.18);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 14px;
+    }
+    .stage-pane {
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage-pane .pane-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .stage-pane .pane-title .small {
+      font-weight: 400;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    canvas {
+      width: 100%;
+      flex: 1;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .legend {
+      position: absolute;
+      top: 30px;
+      right: 12px;
+      background: rgba(255, 252, 245, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: none;
+    }
+    .legend .row { display: flex; align-items: center; gap: 6px; }
+    .legend .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(62, 44, 27, 0.4);
+    }
+
+    .ea-controls {
+      grid-area: controls;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--curve);
+    }
+    .ea-control-group .label .desc {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-left: 4px;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .dept-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .dept-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dept-card .dept-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+    }
+    .dept-card .dept-name {
+      font-weight: 700;
+      color: var(--curve);
+      font-family: 'D2Coding', monospace;
+    }
+    .dept-card .dept-app {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .dept-card .dept-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .dept-card .dept-row .tag {
+      width: 30px;
+      font-weight: 700;
+      font-family: 'D2Coding', monospace;
+    }
+    .dept-card .dept-row .tag.male { color: var(--male); }
+    .dept-card .dept-row .tag.female { color: var(--female); }
+    .dept-card .dept-row .num {
+      width: 42px;
+      text-align: right;
+      font-family: 'D2Coding', monospace;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .dept-card .dept-row input[type=range] { flex: 1; }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s, border-color 0.12s;
+      flex: 1;
+      min-width: 0;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+    .ea-btn.active {
+      background: var(--highlight);
+      color: var(--ink);
+      border-color: var(--curve);
+    }
+
+    .ea-toggle {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+    .ea-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--curve);
+    }
+    .ea-toggle input[type=checkbox] { accent-color: var(--accent); }
+
+    .step-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink);
+      display: none;
+    }
+    .step-bar.show { display: block; }
+    .step-bar .step-title {
+      font-weight: 700;
+      color: var(--curve);
+      font-family: 'D2Coding', monospace;
+      margin-bottom: 4px;
+    }
+    .step-bar .step-text {
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .step-nav {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 14px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.04);
+      min-height: 0;
+    }
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .status-block .lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .status-block .formula-line {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .status-block .total {
+      display: flex;
+      gap: 14px;
+      align-items: baseline;
+      font-family: 'D2Coding', monospace;
+    }
+    .status-block .total .v {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .status-block .total .v.male { color: var(--male); }
+    .status-block .total .v.female { color: var(--female); }
+    .status-block .keys {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Formula side — KaTeX block */
+    .formulas {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .formulas .ftitle {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .formulas .frow { padding: 1px 0; font-size: 12px; }
+    .berkeley-table {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--ink);
+      border-collapse: collapse;
+      margin-top: 4px;
+    }
+    .berkeley-table th, .berkeley-table td {
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      text-align: center;
+    }
+    .berkeley-table th {
+      background: var(--surface);
+      color: var(--curve);
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">심슨의 역설</h1>
+        <p class="ea-subtitle">학과별로는 여학생 합격률이 더 높아도, 합치면 뒤집힌다 — UC 버클리 1973</p>
+      </div>
+      <div class="verdict" id="verdict">역설 판정: —</div>
+    </header>
+
+    <main class="ea-stage">
+      <section class="stage-pane">
+        <div class="pane-title">
+          <span>학과별 합격률 (부분)</span>
+          <span class="small" id="stagePartTitle">— 학과 수: 0</span>
+        </div>
+        <canvas id="canvasPart"></canvas>
+        <div class="legend">
+          <div class="row"><span class="swatch" style="background: var(--male)"></span> 남학생</div>
+          <div class="row"><span class="swatch" style="background: var(--female)"></span> 여학생</div>
+        </div>
+      </section>
+      <section class="stage-pane">
+        <div class="pane-title">
+          <span>전체 합산 (가중평균)</span>
+          <span class="small" id="stageWholeTitle">— 합치면</span>
+        </div>
+        <canvas id="canvasWhole"></canvas>
+      </section>
+    </main>
+
+    <aside class="ea-controls">
+      <h2>학과 수</h2>
+      <div class="ea-control-group">
+        <div class="row">
+          <span class="label">D <span class="desc">학과 개수 (←/→)</span></span>
+          <span class="val" id="dVal">2</span>
+        </div>
+        <input type="range" id="dCount" min="2" max="6" step="1" value="2" />
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>프리셋</h2>
+      <div class="btn-row">
+        <button class="ea-btn primary" id="presetBerkeley">UC 버클리 1973</button>
+      </div>
+      <div class="btn-row">
+        <button class="ea-btn" id="presetStrong">역설 강한 사례</button>
+        <button class="ea-btn" id="presetNone">역설 없는 사례</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>학과별 설정 <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:11px">지원자 분포 / 합격률</span></h2>
+      <div class="dept-list" id="deptList"></div>
+
+      <div class="divider"></div>
+
+      <h2>단계별 설명</h2>
+      <div class="ea-toggle">
+        <label><input type="checkbox" id="stepToggle" /> 단계별 슬라이드 표시 (S)</label>
+      </div>
+      <div class="step-bar" id="stepBar">
+        <div class="step-title" id="stepTitle">단계 1 / 5</div>
+        <div class="step-text" id="stepText"></div>
+        <div class="step-nav">
+          <button class="ea-btn" id="stepPrev">◀ 이전</button>
+          <button class="ea-btn" id="stepNext">다음 ▶</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row">
+        <button class="ea-btn" id="resetBtn" title="기본값으로">리셋 (R)</button>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="status-block">
+        <span class="lbl">전체 합격률</span>
+        <div class="total">
+          <span>남자 <span class="v male" id="totalMale">—</span>%</span>
+          <span>여자 <span class="v female" id="totalFemale">—</span>%</span>
+        </div>
+        <span class="formula-line" id="totalFormula">—</span>
+      </div>
+      <div class="status-block">
+        <span class="lbl">학과별 비교</span>
+        <div class="formula-line" id="deptCompare">—</div>
+      </div>
+      <div class="status-block">
+        <span class="lbl">단축키</span>
+        <span class="keys">←/→ 학과수 · ↑/↓ 활성 슬라이더 · P 프리셋 · R 리셋 · S 단계별</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden formula container injected via main.js into status block on demand -->
+  <div id="formulaHost" style="display:none">
+    <div class="formulas">
+      <div class="ftitle">핵심 수식</div>
+      <div class="frow" id="f-weighted"></div>
+      <div class="frow" id="f-dept"></div>
+      <div class="frow" id="f-total"></div>
+      <div class="frow" id="f-condition"></div>
+      <div class="frow" id="f-berkeley-label"></div>
+      <table class="berkeley-table" id="berkeleyTable"></table>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

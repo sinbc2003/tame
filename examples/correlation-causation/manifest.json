@@ -1,0 +1,66 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.correlation-causation",
+  "name": "상관 ≠ 인과 — 아이스크림과 익사",
+  "shortDescription": "강한 상관이 인과를 의미하지 않음을 4가지 사례 산점도와 혼란변수 분리 시각으로 폭로하는 시연",
+  "description": "두 변수의 상관계수 r이 매우 큰데도 한쪽이 다른 쪽의 원인이 아닐 수 있다는 통계적 사실을 산점도로 폭로한다. 4가지 사례 — 아이스크림 판매 ↔ 익사 사고(혼란변수: 여름 기온), 신발 크기 ↔ 독해력(혼란변수: 나이), TV 시청량 ↔ 시력 저하(혼란변수: 가정 환경), 우연의 가짜 상관(시드별로 다른 r) — 를 토글하며, '혼란변수 색칠'·'분리' 토글로 그룹별로 보면 그룹 내 r은 약해진다는 점을 가시화한다. 회귀선·r·r²·공분산 식이 KaTeX로 표시되고, Tyler Vigen 사례 카드로 우스꽝스러운 가짜 상관을 곁들인다.\n\n적용 단원: 고등 확률과 통계 / 상관계수. 통계적 사고력·비판적 자료 해석 동기유발용 교사 시연 도구.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "상관계수",
+    "인과",
+    "혼란변수",
+    "산점도",
+    "회귀",
+    "확률과통계",
+    "오개념",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "상관계수",
+    "minorUnit": "상관과 인과"
+  }
+}

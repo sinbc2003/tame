@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.simpsons-paradox",
+  "name": "심슨의 역설 — 부분과 전체가 뒤집힐 때",
+  "shortDescription": "각 학과별로는 여학생 합격률이 더 높아도, 합치면 더 낮을 수 있다 — UC 버클리 1973 사례를 슬라이더로 시연",
+  "description": "확률과 통계 / 비율과 가중평균 / 심슨의 역설 단원의 핵심 오개념을 다룬다. 학과별 합격률(부분)에서는 여학생이 모두 우세인데도, 전체 합격률(전체)에서는 여학생이 열세로 뒤집히는 현상을 두 막대그래프로 동시에 보여 준다. 좌측에는 학과별 남녀 합격률을 그룹 막대로, 우측에는 전체 합산 합격률을 큰 막대 하나로 그려 가중평균이 어떻게 부분 우위를 뒤집는지 직관화한다.\n\n학과 수(2~6), 학과별 지원자 분포(남자가 몰리는 학과 / 여자가 몰리는 학과 비중), 학과별 남녀 합격률을 슬라이더로 조절. 프리셋 3종(원본 UC 버클리 1973 / 역설 강한 사례 / 역설 없는 사례), 단계별 슬라이드(학과 A → 학과 B → … → 합치면) 토글. KaTeX로 가중평균 식·역설 조건·실제 1973 데이터를 함께 표시. 키보드 ← → ↑ ↓ P R S.\n\n적용 단원: 고등 확률과 통계 / 비율과 가중평균 / 심슨의 역설. 단원 도입 동기유발·통계 비판적 사고 시연용.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "심슨의역설",
+    "가중평균",
+    "비율",
+    "오개념",
+    "확률과통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1140,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "비율과 가중평균",
+    "minorUnit": "심슨의 역설"
+  }
+}

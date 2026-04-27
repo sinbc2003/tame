@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.graph-lies",
+  "name": "그래프 거짓말 — 같은 데이터, 다른 인상",
+  "shortDescription": "동일한 자료를 정직 / y축 자르기 / 비율 왜곡 / 3D 파이로 동시에 그려, 그래프가 어떻게 인상을 조작하는지 폭로하는 비판적 학습지",
+  "description": "확률과 통계 / 자료 표현 단원의 오개념 시리즈 중 '그래프 거짓말'. 출생률·GDP·시험성적 등 실제 사회 데이터를 토글하면 4분할 학습지에 정직 그래프(y축 0부터, 적절 비율)·y축 자르기 그래프(작은 차이를 거대하게)·가로/세로 비율 왜곡 그래프·3D 파이차트(각도 왜곡)가 동시에 그려진다.\n\ny축 시작값과 가로/세로 비율을 사용자가 직접 슬라이더로 조작해 '체감 변화율' 대 '실제 변화율'의 괴리를 즉시 체감한다. 기만 배율(체감÷실제)이 우측 상태 카드에 실시간 표시되어, 같은 자료에서도 그래프 디자인 선택이 어떻게 메시지를 바꾸는지를 폭로한다. KaTeX로 변화율·체감변화율·기만 배율·정직 조건·표준화 식을 학습지 톤으로 정리.\n\n적용 단원: 고등 확률과 통계 / 자료 표현 / 그래프 비판적 읽기. 통계 보고서·뉴스 그래프 비판 수업 도입.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "그래프",
+    "자료표현",
+    "오개념",
+    "비판적사고",
+    "확률과통계",
+    "통계리터러시",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "자료 표현",
+    "minorUnit": "그래프 비판적 읽기"
+  }
+}

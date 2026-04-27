@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.p-value-trap",
+  "name": "p-value 함정 — 5%의 의미",
+  "shortDescription": "귀무가설이 참인데도 p<0.05가 약 5% 비율로 나오는 모습을 동전 던지기 시뮬레이션으로 폭로",
+  "description": "흔한 오해: 'p < 0.05 이면 귀무가설이 5% 확률로 참이다'. 실제로는 p-value는 '귀무가설이 참이라고 가정했을 때 데이터(또는 더 극단적인 결과)가 나올 확률'이다. 이 앱은 공정한 동전(p = 0.5, 즉 H₀이 참)을 n번 던지는 양측 검정을 매 실험마다 수행한다. 100번 실험을 누적하면 'p < α' 횟수가 약 α 비율로 나타난다 — H₀이 참인데도! 이로써 p-value의 정의와 유의수준의 의미를 분리해 설명한다.\n\n적용 단원: 고등 확률과 통계 / 가설 검정 / p-value 해석. 학생·교사용 동기유발 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "p-value",
+    "가설검정",
+    "유의수준",
+    "오개념",
+    "확률과통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "가설 검정",
+    "minorUnit": "p-value 해석"
+  }
+}

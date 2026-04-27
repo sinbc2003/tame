@@ -19,6 +19,11 @@ contextBridge.exposeInMainWorld("tameShell", {
     version: () => ipcRenderer.invoke("shell:version"),
     openDataDir: (id: string) => ipcRenderer.invoke("shell:openDataDir", id),
   },
+  tunnel: {
+    start: (id: string) => ipcRenderer.invoke("tunnel:start", id),
+    stop: () => ipcRenderer.invoke("tunnel:stop"),
+    status: () => ipcRenderer.invoke("tunnel:status"),
+  },
 });
 
 declare global {

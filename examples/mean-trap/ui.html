@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>평균만 보는 함정 — Anscombe의 4가지 데이터</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+      --d1: #6B7E4E;
+      --d2: #C75D2C;
+      --d3: #A57F4C;
+      --d4: #6B4F2E;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.04em; color: var(--ink); }
+    .katex-display { margin: 4px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    /* ============ HEADER ============ */
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.05);
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--curve);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .pill {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .keys {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .keys kbd {
+      display: inline-block;
+      padding: 0 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--curve);
+    }
+
+    /* ============ STAGE (2x2 scatter grid) ============ */
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-banner {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stage-banner .badge {
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--curve);
+    }
+    .stage-banner .accent {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .grid-2x2 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    .grid-1x1 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    .scatter-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      transition: box-shadow 0.15s;
+    }
+    .scatter-card.dim { opacity: 0.36; }
+    .scatter-card.focus {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .scatter-card .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .scatter-card .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--curve);
+    }
+    .scatter-card .card-meta {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .scatter-card canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+    .scatter-card.d1 .card-title { color: var(--d1); }
+    .scatter-card.d2 .card-title { color: var(--d2); }
+    .scatter-card.d3 .card-title { color: var(--d3); }
+    .scatter-card.d4 .card-title { color: var(--d4); }
+
+    /* stats-only mode (그래프 숨김) */
+    .ea-stage.stats-only .grid-2x2,
+    .ea-stage.stats-only .grid-1x1 { display: none; }
+    .stats-table-wrap {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+    .ea-stage.stats-only .stats-table-wrap { display: flex; }
+    table.big-stats {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'D2Coding', monospace;
+      font-size: 14px;
+    }
+    table.big-stats th, table.big-stats td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    table.big-stats th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--curve);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+    table.big-stats td.label {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--surface);
+    }
+    table.big-stats tbody tr td.col-d1 { color: var(--d1); }
+    table.big-stats tbody tr td.col-d2 { color: var(--d2); }
+    table.big-stats tbody tr td.col-d3 { color: var(--d3); }
+    table.big-stats tbody tr td.col-d4 { color: var(--d4); }
+    table.big-stats tr.hl td { background: rgba(199, 93, 44, 0.08); font-weight: 800; }
+
+    /* ============ CONTROLS (right column) ============ */
+    .ea-controls {
+      grid-area: controls;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .seg button {
+      flex: 1;
+      padding: 7px 10px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+    .seg button:hover { background: var(--surface-2); }
+    .seg button.on {
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+    }
+
+    .radio-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .radio-row button {
+      padding: 8px 6px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--curve);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.12s, transform 60ms;
+    }
+    .radio-row button:hover { background: var(--surface-2); }
+    .radio-row button:active { transform: translateY(1px); }
+    .radio-row button.on {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .radio-row button.d1.on { background: var(--d1); border-color: var(--d1); }
+    .radio-row button.d2.on { background: var(--d2); border-color: var(--d2); }
+    .radio-row button.d3.on { background: var(--d3); border-color: var(--d3); }
+    .radio-row button.d4.on { background: var(--d4); border-color: var(--d4); }
+
+    .toggle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--curve);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      transition: background 0.12s;
+    }
+    .toggle-line:hover { background: var(--surface-2); }
+    .toggle-line input[type=checkbox] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+    }
+    .toggle-line .desc {
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-left: auto;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s, transform 60ms;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn:active { transform: translateY(1px); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+    .ea-btn.full { flex: 1; min-width: 0; }
+
+    .ea-formula {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ea-formula .heading {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .formula-row {
+      padding: 4px 0;
+      font-size: 12.5px;
+      border-bottom: 1px dashed var(--border);
+      line-height: 1.55;
+    }
+    .formula-row:last-child { border-bottom: 0; }
+    .formula-row .fname {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .myth {
+      padding: 8px 12px;
+      border-left: 3px solid var(--accent);
+      background: rgba(199, 93, 44, 0.06);
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    .truth {
+      padding: 8px 12px;
+      border-left: 3px solid var(--success);
+      background: rgba(107, 126, 78, 0.07);
+      border-radius: 4px;
+    }
+    .myth .tag, .truth .tag {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-right: 6px;
+    }
+    .myth .tag { color: var(--accent); }
+    .truth .tag { color: var(--success); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* ============ STATUS (footer table) ============ */
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.04);
+      overflow-x: auto;
+    }
+    table.stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 12px;
+    }
+    table.stat-table th, table.stat-table td {
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      text-align: center;
+    }
+    table.stat-table th {
+      background: var(--surface-2);
+      color: var(--curve);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    table.stat-table td.label {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--bg);
+    }
+    table.stat-table td.col-d1 { color: var(--d1); font-weight: 700; }
+    table.stat-table td.col-d2 { color: var(--d2); font-weight: 700; }
+    table.stat-table td.col-d3 { color: var(--d3); font-weight: 700; }
+    table.stat-table td.col-d4 { color: var(--d4); font-weight: 700; }
+    table.stat-table tr.hl td.col-d1,
+    table.stat-table tr.hl td.col-d2,
+    table.stat-table tr.hl td.col-d3,
+    table.stat-table tr.hl td.col-d4 {
+      background: rgba(199, 93, 44, 0.08);
+    }
+    .footer-note {
+      margin-top: 6px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .footer-note .accent { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+
+    <!-- ============ HEADER ============ -->
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">평균만 보는 함정 — Anscombe의 4가지 데이터</h1>
+        <p class="ea-subtitle">평균·분산·상관·회귀가 거의 같은 4 데이터 — 산점도는 완전히 다르다 (F. J. Anscombe, 1973)</p>
+      </div>
+      <span class="pill">동기유발 · 대푯값과 산포도</span>
+      <div class="keys">
+        <kbd>1</kbd>~<kbd>4</kbd> 데이터셋 · <kbd>A</kbd> 모두 보기 · <kbd>S</kbd> 통계만 ·
+        <kbd>B</kbd> 박스플롯 · <kbd>O</kbd> 이상치 · <kbd>R</kbd> 리셋
+      </div>
+    </header>
+
+    <!-- ============ STAGE ============ -->
+    <main class="ea-stage" id="stage">
+      <div class="stage-banner">
+        <span class="badge" id="modeBadge">2 × 2 모두 보기</span>
+        <span id="bannerHint">네 데이터셋 모두 회귀식 <span class="accent">ŷ = 3.0 + 0.5 x</span> · 상관 <span class="accent">r ≈ 0.816</span> 으로 거의 동일</span>
+      </div>
+
+      <!-- 그래프: 2x2 또는 1x1 -->
+      <div class="grid-2x2" id="grid2">
+        <section class="scatter-card d1" data-id="1">
+          <div class="card-head">
+            <span class="card-title">데이터셋 1 — 일반 선형</span>
+            <span class="card-meta" id="meta1">n=11</span>
+          </div>
+          <canvas data-canvas="1"></canvas>
+        </section>
+        <section class="scatter-card d2" data-id="2">
+          <div class="card-head">
+            <span class="card-title">데이터셋 2 — 곡선(이차)</span>
+            <span class="card-meta" id="meta2">n=11</span>
+          </div>
+          <canvas data-canvas="2"></canvas>
+        </section>
+        <section class="scatter-card d3" data-id="3">
+          <div class="card-head">
+            <span class="card-title">데이터셋 3 — 직선 + 이상치</span>
+            <span class="card-meta" id="meta3">n=11</span>
+          </div>
+          <canvas data-canvas="3"></canvas>
+        </section>
+        <section class="scatter-card d4" data-id="4">
+          <div class="card-head">
+            <span class="card-title">데이터셋 4 — 한 점이 결정</span>
+            <span class="card-meta" id="meta4">n=11</span>
+          </div>
+          <canvas data-canvas="4"></canvas>
+        </section>
+      </div>
+
+      <div class="grid-1x1" id="grid1" style="display: none;">
+        <section class="scatter-card focus" data-single="1">
+          <div class="card-head">
+            <span class="card-title" id="singleTitle">데이터셋 1 — 일반 선형</span>
+            <span class="card-meta" id="singleMeta">n=11</span>
+          </div>
+          <canvas id="singleCanvas"></canvas>
+        </section>
+      </div>
+
+      <!-- 통계만 보기 모드 -->
+      <div class="stats-table-wrap">
+        <table class="big-stats">
+          <thead>
+            <tr>
+              <th style="text-align:left">통계량</th>
+              <th>데이터셋 1</th>
+              <th>데이터셋 2</th>
+              <th>데이터셋 3</th>
+              <th>데이터셋 4</th>
+            </tr>
+          </thead>
+          <tbody id="bigStatsBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- ============ CONTROLS ============ -->
+    <aside class="ea-controls">
+
+      <div class="panel">
+        <h2>표시 모드</h2>
+        <div class="seg" id="modeSeg">
+          <button data-mode="all" class="on">한 번에 다 보기</button>
+          <button data-mode="single">한 개씩 보기</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>데이터셋 선택</h2>
+        <div class="radio-row" id="dsRow">
+          <button data-id="1" class="d1 on">1</button>
+          <button data-id="2" class="d2">2</button>
+          <button data-id="3" class="d3">3</button>
+          <button data-id="4" class="d4">4</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>시각화 옵션</h2>
+        <div class="toggle-row">
+          <label class="toggle-line">
+            <input type="checkbox" id="showRegress" checked />
+            회귀선 ŷ = 3 + 0.5x 표시
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="showBox" />
+            박스플롯 추가 (5수치 요약)
+            <span class="desc">B</span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="showOutlier" />
+            이상치 강조 (빨간 동그라미)
+            <span class="desc">O</span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="statsOnly" />
+            통계만 보기 (그래프 숨김)
+            <span class="desc">S</span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="d4drop" />
+            데이터셋 4 — 한 점 빼고 다시 그리기
+            <span class="desc">D</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>시연 시퀀스</h2>
+        <div class="btn-row">
+          <button class="ea-btn full primary" id="seqBtn">▶ 자동 시연 (통계 → 그래프 → 박스)</button>
+        </div>
+        <div class="btn-row" style="margin-top: 6px;">
+          <button class="ea-btn full" id="resetBtn">초기화 (R)</button>
+        </div>
+      </div>
+
+      <div class="ea-formula">
+        <div class="heading">학습지 — 평균이 같다고 같은 데이터일까?</div>
+        <div class="myth">
+          <span class="tag">✗ 흔한 오해</span>
+          <span id="mythLine"></span>
+        </div>
+        <div class="truth">
+          <span class="tag">✓ 올바른 시각</span>
+          <span id="truthLine"></span>
+        </div>
+        <div class="divider"></div>
+        <div class="formula-row">
+          <span class="fname">평균</span>
+          <span id="fmlMean"></span>
+        </div>
+        <div class="formula-row">
+          <span class="fname">분산</span>
+          <span id="fmlVar"></span>
+        </div>
+        <div class="formula-row">
+          <span class="fname">상관계수</span>
+          <span id="fmlR"></span>
+        </div>
+        <div class="formula-row">
+          <span class="fname">회귀식</span>
+          <span id="fmlReg"></span>
+        </div>
+        <div class="formula-row">
+          <span class="fname">사분위수 · IQR</span>
+          <span id="fmlQ"></span>
+        </div>
+        <div class="formula-row">
+          <span class="fname">5수치 요약 (박스플롯)</span>
+          <span id="fmlBox"></span>
+        </div>
+        <div class="formula-row">
+          <span class="fname">결론</span>
+          <span id="fmlConcl"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ STATUS ============ -->
+    <footer class="ea-status">
+      <table class="stat-table">
+        <thead>
+          <tr>
+            <th style="text-align:left">통계량</th>
+            <th>데이터셋 1</th>
+            <th>데이터셋 2</th>
+            <th>데이터셋 3</th>
+            <th>데이터셋 4</th>
+          </tr>
+        </thead>
+        <tbody id="statBody">
+          <!-- JS로 채움 -->
+        </tbody>
+      </table>
+      <div class="footer-note">
+        통계만 비교하면 네 데이터셋은 거의 같다 — <span class="accent">하지만 산점도를 보면 완전히 다르다</span>
+      </div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

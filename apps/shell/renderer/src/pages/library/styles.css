@@ -452,6 +452,217 @@
 }
 .snap-actions .btn:hover { filter: brightness(1.08); }
 
+/* ============ Tunnel button (audience !== teacher) ============ */
+.snap-tunnel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 14px;
+  border-top: 1px dashed var(--tame-border);
+}
+.snap-tunnel .btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  border: 1px solid var(--tame-border);
+  background: var(--tame-surface-2);
+  color: var(--tame-ink);
+}
+.snap-tunnel .btn.primary {
+  background: var(--tame-success, #6B7E4E);
+  color: white;
+  border-color: var(--tame-success);
+}
+.snap-tunnel .btn.dangerish {
+  color: var(--tame-accent);
+  border-color: rgba(199, 93, 44, 0.4);
+}
+.snap-tunnel .tunnel-active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tunnel-hint {
+  font-family: 'D2Coding', monospace;
+  font-size: 10.5px;
+  color: var(--tame-muted);
+  text-align: center;
+  padding-top: 2px;
+}
+
+/* ============ Tunnel Modal ============ */
+.tm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 25, 18, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.tm-modal {
+  background: #FAF6EE;
+  border-radius: 12px;
+  width: 460px;
+  max-width: 92vw;
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--tame-border);
+}
+.tm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--tame-border);
+  background: #EFE7D2;
+  border-radius: 12px 12px 0 0;
+}
+.tm-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tame-curve);
+}
+.tm-subtitle {
+  font-size: 13px;
+  color: var(--tame-muted);
+  margin-top: 2px;
+}
+.tm-x {
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--tame-muted);
+  line-height: 1;
+  padding: 0 4px;
+}
+.tm-x:hover { color: var(--tame-accent); }
+.tm-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tm-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.tm-qr {
+  background: #FFFCF5;
+  border: 1px solid var(--tame-border);
+  border-radius: 6px;
+  padding: 4px;
+}
+.tm-qr-caption {
+  font-family: 'D2Coding', monospace;
+  font-size: 11px;
+  color: var(--tame-muted);
+}
+.tm-urls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tm-url-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tm-label {
+  font-size: 11.5px;
+  color: var(--tame-muted);
+  min-width: 64px;
+  font-weight: 600;
+}
+.tm-url {
+  flex: 1;
+  font-family: 'D2Coding', monospace;
+  font-size: 12.5px;
+  color: var(--tame-ink);
+  background: var(--tame-surface);
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--tame-border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm-copy {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--tame-border);
+  background: var(--tame-surface);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-family: inherit;
+}
+.tm-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--tame-surface);
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--tame-border);
+}
+.tm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.tm-row code {
+  font-family: 'D2Coding', monospace;
+  font-size: 12px;
+  color: var(--tame-ink);
+}
+.tm-row .tm-mini {
+  font-size: 10px;
+  color: var(--tame-muted);
+}
+.tm-row .tm-expired {
+  color: var(--tame-error);
+  font-weight: 600;
+}
+.tm-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--tame-muted);
+  line-height: 1.55;
+  padding: 8px 12px;
+  background: rgba(212, 163, 92, 0.08);
+  border-left: 3px solid var(--tame-highlight);
+  border-radius: 0 4px 4px 0;
+}
+.tm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.tm-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--tame-border);
+  background: var(--tame-surface);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+}
+.tm-btn.primary {
+  background: var(--tame-accent);
+  color: white;
+  border-color: var(--tame-accent);
+}
+
 /* ============ Brand block ============ */
 .brand {
   border-top: 1px solid var(--tame-border);

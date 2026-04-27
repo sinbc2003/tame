@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>생존자 편향 — 보이지 않는 데이터</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype B — Neo-Brutalist */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FFFCF5;
+      --paper-2: #EFE7D2;
+      --ink: #1A1A1A;
+      --hot: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --soft: #B89A6F;
+      --line: #1A1A1A;
+      --gray: #6B6B6B;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      gap: 14px;
+      padding: 16px 18px;
+      min-width: 0;
+    }
+
+    /* Header */
+    .ea-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 3px solid var(--ink);
+    }
+    .ea-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .ea-subtitle {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      opacity: 0.75;
+      margin: 0;
+    }
+    .step-pill {
+      display: inline-block;
+      background: var(--sage);
+      color: var(--paper);
+      padding: 6px 12px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 3px solid var(--line);
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .hint-inline {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      opacity: 0.7;
+      margin-left: auto;
+    }
+
+    /* Main: stage(left) + controls(right) */
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 14px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .ea-stage {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      top: 12px; left: 12px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .overlay-tag {
+      background: var(--mustard);
+      border: 3px solid var(--line);
+      box-shadow: 3px 3px 0 var(--line);
+      padding: 4px 8px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .overlay-tag.dim { opacity: 0.45; }
+
+    .stage-legend {
+      position: absolute;
+      bottom: 12px; right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 252, 245, 0.92);
+      border: 2px solid var(--line);
+      padding: 4px 8px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+    }
+
+    /* Controls */
+    .ea-controls {
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 12px;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Step buttons */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-btn {
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 0;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 60ms ease, box-shadow 60ms ease;
+      text-align: left;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: center;
+      font-family: 'Pretendard', sans-serif;
+      color: var(--ink);
+    }
+    .step-btn .num {
+      font-family: 'D2Coding', monospace;
+      font-weight: 800;
+      font-size: 16px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 2px 8px;
+      border: 2px solid var(--line);
+    }
+    .step-btn .lbl {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .step-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--line);
+    }
+    .step-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    .step-btn.active {
+      background: var(--mustard);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    .step-btn.active .num {
+      background: var(--hot);
+    }
+
+    /* Slider */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .slider-group .label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .slider-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      outline: none;
+      margin: 6px 0 4px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px; height: 22px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 22px; height: 22px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    /* Action buttons */
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 0;
+      padding: 8px 12px;
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 60ms ease, box-shadow 60ms ease;
+    }
+    .ea-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+    .ea-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+    .ea-btn.primary { background: var(--hot); color: var(--paper); }
+    .ea-btn.on { background: var(--sage); color: var(--paper); }
+
+    /* Case carousel */
+    .case-card {
+      border: 3px solid var(--line);
+      background: var(--paper-2);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 90px;
+    }
+    .case-card .case-tag {
+      display: inline-block;
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 2px 6px;
+      margin-bottom: 6px;
+    }
+    .case-nav {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .case-nav .dots {
+      display: flex;
+      gap: 4px;
+    }
+    .case-nav .dot {
+      width: 10px; height: 10px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+    }
+    .case-nav .dot.on { background: var(--hot); }
+
+    /* Status / Formula footer */
+    .footer {
+      display: grid;
+      grid-template-columns: 1.1fr 1.6fr;
+      gap: 14px;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .ea-status {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .status-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-family: 'D2Coding', monospace;
+    }
+    .status-row .lbl {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .status-row .val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .status-msg {
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border: 3px solid var(--line);
+      background: var(--paper-2);
+    }
+    .core-card {
+      background: var(--hot);
+      color: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .ea-formula {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 14px 16px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .ea-formula h2 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .formula-item {
+      border-left: 3px solid var(--hot);
+      padding-left: 10px;
+    }
+    .formula-item .ftitle {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      color: var(--ink);
+      opacity: 0.85;
+    }
+    .formula-item .fbody { font-size: 13px; }
+    .formula-item .katex { font-size: 1.0em; }
+
+    @media (max-width: 1100px) {
+      .main { grid-template-columns: 1fr; }
+      .footer { grid-template-columns: 1fr; }
+      .ea-controls { max-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <span class="badge">EDUSHIN · TIER1</span>
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <h1 class="ea-title">생존자 편향 — 보이지 않는 데이터</h1>
+        <p class="ea-subtitle">2차대전 폭격기 일화 · Abraham Wald (1943)</p>
+      </div>
+      <span class="step-pill" id="stepPill">단계 1/5</span>
+      <span class="hint-inline">←/→ 단계 · ↑/↓ 표본 수 · R 리셋 · SPACE 자동 진행</span>
+    </header>
+
+    <div class="main">
+      <main class="ea-stage">
+        <canvas id="canvas"></canvas>
+        <div class="stage-overlay">
+          <span class="overlay-tag" id="tagSurvivors">돌아온 비행기 · 자국</span>
+          <span class="overlay-tag dim" id="tagDowned">추락기 · 회색 점</span>
+        </div>
+        <div class="stage-legend">
+          <div class="legend-row"><span class="legend-dot" style="background:var(--hot)"></span><span>돌아온 비행기 자국</span></div>
+          <div class="legend-row"><span class="legend-dot" style="background:#6B6B6B"></span><span>추락기 피탄(추정)</span></div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--sage); border-color:var(--sage)"></span><span>보강 권장 부위</span></div>
+        </div>
+      </main>
+
+      <aside class="ea-controls">
+        <div class="panel">
+          <h2>단계별 시연</h2>
+          <div class="step-list" id="stepList">
+            <button class="step-btn active" data-step="0"><span class="num">1</span><span class="lbl">관찰: 돌아온 비행기</span></button>
+            <button class="step-btn" data-step="1"><span class="num">2</span><span class="lbl">처음 결론: 자국 많은 곳 보강</span></button>
+            <button class="step-btn" data-step="2"><span class="num">3</span><span class="lbl">비판: 돌아오지 못한 비행기는?</span></button>
+            <button class="step-btn" data-step="3"><span class="num">4</span><span class="lbl">추가 데이터: 추락기</span></button>
+            <button class="step-btn" data-step="4"><span class="num">5</span><span class="lbl">올바른 결론: 보이지 않는 자국 부위 보강</span></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>표본 비행기 수</h2>
+          <div class="slider-group">
+            <div class="row">
+              <span class="label">N</span>
+              <span class="val" id="nVal">80</span>
+            </div>
+            <input type="range" id="nSlider" min="10" max="200" step="5" value="80" />
+          </div>
+          <div class="action-row" style="margin-top:10px">
+            <button class="ea-btn primary" id="autoBtn">자동 진행</button>
+            <button class="ea-btn" id="resetBtn">리셋 [R]</button>
+            <button class="ea-btn" id="reseedBtn">재추출</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>다른 사례</h2>
+          <div class="case-card" id="caseCard">
+            <span class="case-tag" id="caseTag">사례</span>
+            <div id="caseBody"></div>
+          </div>
+          <div class="case-nav">
+            <button class="ea-btn" id="casePrev">◀ 이전</button>
+            <div class="dots" id="caseDots"></div>
+            <button class="ea-btn" id="caseNext">다음 ▶</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <section class="ea-status">
+        <div class="status-row">
+          <span class="lbl">현재 단계</span>
+          <span class="val" id="stepNumLabel">1 / 5</span>
+        </div>
+        <div class="status-msg" id="stepMsg">관찰: 기지로 돌아온 폭격기들의 총탄 자국을 표시합니다. 자국은 주로 날개와 꼬리에 분포합니다.</div>
+        <div class="core-card" id="coreCard">핵심: 보이는 데이터 ≠ 모집단</div>
+      </section>
+
+      <section class="ea-formula">
+        <h2>핵심 수식 — 표본·모집단·관측</h2>
+        <div class="formula-grid">
+          <div class="formula-item">
+            <div class="ftitle">표본과 모집단</div>
+            <div class="fbody" id="f1"></div>
+          </div>
+          <div class="formula-item">
+            <div class="ftitle">단순 무작위 vs 편향 추출</div>
+            <div class="fbody" id="f2"></div>
+          </div>
+          <div class="formula-item">
+            <div class="ftitle">베이즈 직관 — 관측확률</div>
+            <div class="fbody" id="f3"></div>
+          </div>
+          <div class="formula-item">
+            <div class="ftitle">생존자 편향 정의</div>
+            <div class="fbody" id="f4"></div>
+          </div>
+          <div class="formula-item" style="grid-column: 1 / -1">
+            <div class="ftitle">비행기 사례 해석 (Wald)</div>
+            <div class="fbody" id="f5"></div>
+          </div>
+        </div>
+      </section>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

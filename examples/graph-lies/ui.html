@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>그래프 거짓말 — 같은 데이터, 다른 인상</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* === Archetype C — 화이트보드 (흰 배경, 얇은 라인, 학습지) === */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #D9CCAC;
+      --accent: #C75D2C;
+      --accent-soft: #E8A98A;
+      --honest: #6B7E4E;
+      --warn: #B85A2C;
+      --grid: rgba(42, 37, 32, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ea-root.ea-layout-quad {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr 320px;
+      grid-template-areas:
+        "header  header"
+        "stage   controls"
+        "status  status";
+      height: 100vh;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      grid-area: header;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--line);
+      letter-spacing: -0.01em;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--hint);
+      line-height: 1.5;
+    }
+    .ea-subtitle .em { color: var(--accent); font-weight: 700; }
+
+    /* === STAGE (2x2 학습지) === */
+    .ea-stage {
+      grid-area: stage;
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      min-height: 0;
+      min-width: 0;
+    }
+    .chart-card {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+    .chart-card.honest { border-color: var(--honest); border-width: 1.5px; }
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--hint-soft);
+      padding-bottom: 4px;
+    }
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--line);
+    }
+    .chart-title.honest { color: var(--honest); }
+    .chart-title.tricky { color: var(--accent); }
+    .chart-tag {
+      font-size: 10px;
+      color: var(--hint);
+      font-style: italic;
+    }
+    .chart-tag.warn { color: var(--accent); font-weight: 700; font-style: normal; }
+    .chart-card canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+    .chart-cap {
+      font-size: 10px;
+      color: var(--chalk);
+      text-align: center;
+      padding: 2px 0 0;
+      font-style: italic;
+      min-height: 14px;
+    }
+
+    /* === CONTROLS === */
+    .ea-controls {
+      grid-area: controls;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--hint);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--hint-soft);
+      padding-bottom: 3px;
+    }
+    .radio-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .radio-row label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      cursor: pointer;
+      padding: 5px 8px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 3px;
+      font-size: 11px;
+      color: var(--chalk);
+      transition: all 0.12s;
+      user-select: none;
+    }
+    .radio-row label:hover { background: var(--bg); }
+    .radio-row label.active {
+      background: var(--bg);
+      border-color: var(--line);
+      color: var(--line);
+      font-weight: 700;
+    }
+    .radio-row input[type=radio] {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+    .data-hint {
+      font-size: 10px;
+      color: var(--hint);
+      line-height: 1.4;
+      padding: 0 2px;
+      font-style: italic;
+    }
+
+    .ea-slider {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ea-slider .vrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+    }
+    .ea-slider .label { color: var(--chalk); }
+    .ea-slider .v { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .ea-slider .lock { color: var(--hint); font-size: 10px; font-style: italic; }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 3px;
+      font-size: 11px;
+      color: var(--chalk);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ea-toggle input { accent-color: var(--accent); }
+
+    .ea-btn {
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--board);
+      color: var(--line);
+      border-radius: 3px;
+      transition: all 0.12s;
+    }
+    .ea-btn:hover { background: var(--bg); }
+    .ea-btn:active { transform: translate(1px, 1px); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: var(--board);
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+
+    .hint {
+      font-size: 10px;
+      color: var(--hint);
+      line-height: 1.6;
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 0 4px;
+      background: var(--bg);
+      border: 1px solid var(--hint);
+      border-radius: 2px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 10px;
+      color: var(--chalk);
+    }
+
+    /* === STATUS / 학습지 푸터 === */
+    .ea-status {
+      grid-area: status;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr 1.6fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .status-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 12px;
+      border-right: 1px solid var(--hint-soft);
+      min-width: 0;
+    }
+    .status-cell:last-child { border-right: none; padding-right: 0; }
+    .status-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--hint);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .status-eq {
+      font-size: 11px;
+      color: var(--chalk);
+      min-height: 18px;
+    }
+    .status-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-val.honest { color: var(--honest); }
+    .ea-formula-block { margin: 4px 0; }
+
+    .checklist {
+      font-size: 10.5px;
+      color: var(--chalk);
+      line-height: 1.5;
+    }
+    .checklist .ck-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--hint);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      display: block;
+    }
+    .checklist ol {
+      margin: 0; padding-left: 16px;
+    }
+    .checklist li { margin-bottom: 1px; }
+
+    .katex { font-size: 1em; }
+    .katex-display { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+    <!-- HEADER -->
+    <header class="ea-header">
+      <h1 class="ea-title">그래프 거짓말 — 같은 데이터, 다른 인상</h1>
+      <p class="ea-subtitle">같은 자료를 네 가지 그래프로 동시에 그린다. <span class="em">어느 게 진짜인가?</span> 모두 진짜다. 디자인이 메시지를 바꾼다.</p>
+    </header>
+
+    <!-- STAGE: 2x2 학습지 -->
+    <main class="ea-stage">
+      <section class="chart-card honest">
+        <div class="chart-head">
+          <span class="chart-title honest">① 정직한 그래프</span>
+          <span class="chart-tag">y축 0부터 · 적절한 비율</span>
+        </div>
+        <canvas id="chart1"></canvas>
+        <div class="chart-cap" id="cap1">이 그래프의 메시지는?</div>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title tricky">② y축 자르기</span>
+          <span class="chart-tag warn">작은 차이가 거대해 보인다</span>
+        </div>
+        <canvas id="chart2"></canvas>
+        <div class="chart-cap" id="cap2">이 그래프의 메시지는?</div>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title tricky">③ 비율 왜곡</span>
+          <span class="chart-tag warn">가로/세로 비율 조작</span>
+        </div>
+        <canvas id="chart3"></canvas>
+        <div class="chart-cap" id="cap3">이 그래프의 메시지는?</div>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title tricky">④ 3D 파이 차트</span>
+          <span class="chart-tag warn">기울임 → 각도 왜곡</span>
+        </div>
+        <canvas id="chart4"></canvas>
+        <div class="chart-cap" id="cap4">이 그래프의 메시지는?</div>
+      </section>
+    </main>
+
+    <!-- CONTROLS -->
+    <aside class="ea-controls">
+      <div class="ea-control-group">
+        <span class="group-label">데이터셋</span>
+        <div class="radio-row" id="datasetRow">
+          <label data-ds="birthrate"><input type="radio" name="ds" value="birthrate" checked />한국 합계출산율 (2018~2023)</label>
+          <label data-ds="gdp"><input type="radio" name="ds" value="gdp" />한국 GDP 성장률 (2019~2023)</label>
+          <label data-ds="grade"><input type="radio" name="ds" value="grade" />2-3반 시험 평균 (1~5월)</label>
+          <label data-ds="employ"><input type="radio" name="ds" value="employ" />청년 실업률 (2019~2023)</label>
+        </div>
+        <div class="data-hint" id="dataHint">출처: 통계청 (2024) — 합계출산율 변화</div>
+      </div>
+
+      <div class="ea-control-group">
+        <span class="group-label">② y축 자르기</span>
+        <div class="ea-slider">
+          <div class="vrow">
+            <span class="label">y축 시작값</span>
+            <span class="v" id="yStartVal">—</span>
+          </div>
+          <input type="range" id="yStartSlider" min="0" max="100" step="1" value="80" />
+          <span class="lock">0% = 정직 (y=0부터) · 100% = 극단 (최솟값 바로 아래)</span>
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <span class="group-label">③ 가로/세로 비율</span>
+        <div class="ea-slider">
+          <div class="vrow">
+            <span class="label">세로 강조 (aspect)</span>
+            <span class="v" id="aspectVal">—</span>
+          </div>
+          <input type="range" id="aspectSlider" min="-100" max="100" step="1" value="60" />
+          <span class="lock">−: 납작 (변화 작아 보임) · +: 가늘고 길게 (변화 커 보임)</span>
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <span class="group-label">④ 3D 효과</span>
+        <label class="ea-toggle">
+          <input type="checkbox" id="threeDToggle" checked />
+          3D 기울임 (앞 조각 과대 표현)
+        </label>
+        <div class="ea-slider">
+          <div class="vrow">
+            <span class="label">기울임 강도</span>
+            <span class="v" id="tiltVal">—</span>
+          </div>
+          <input type="range" id="tiltSlider" min="0" max="100" step="1" value="65" />
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <span class="group-label">표시 옵션</span>
+        <label class="ea-toggle">
+          <input type="checkbox" id="diffToggle" checked />
+          ① 정직 그래프에 실제 차이 강조
+        </label>
+        <button class="ea-btn primary" id="resetBtn">초기화 (R)</button>
+      </div>
+
+      <div class="hint">
+        <kbd>1</kbd>~<kbd>4</kbd> 데이터셋 ·
+        <kbd>←</kbd>/<kbd>→</kbd> y축 시작값 ·
+        <kbd>↑</kbd>/<kbd>↓</kbd> 비율 ·
+        <kbd>T</kbd> 3D 토글 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </aside>
+
+    <!-- STATUS — 학습지 하단 -->
+    <footer class="ea-status">
+      <div class="status-cell">
+        <span class="status-label">변형 기법 5가지</span>
+        <div class="checklist">
+          y축 자르기 · 비율 왜곡 · 3D 파이 ·<br/>누적 막대 위장 · 체리 피킹 (구간 선택)
+        </div>
+      </div>
+
+      <div class="status-cell">
+        <span class="status-label">실제 변화율</span>
+        <div class="status-eq" id="eqRealRate"></div>
+        <span class="status-val honest" id="valRealRate">—</span>
+      </div>
+
+      <div class="status-cell">
+        <span class="status-label">체감 변화율 (②)</span>
+        <div class="status-eq" id="eqPerceivedRate"></div>
+        <span class="status-val" id="valPerceivedRate">—</span>
+      </div>
+
+      <div class="status-cell">
+        <span class="status-label">기만 배율 (②)</span>
+        <div class="status-eq" id="eqDeception"></div>
+        <span class="status-val" id="valDeception">—</span>
+      </div>
+
+      <div class="status-cell checklist">
+        <span class="ck-title">통계 보고서 비판적 읽기 5</span>
+        <ol>
+          <li>y축이 0에서 시작하는가?</li>
+          <li>가로/세로 비율은 자연스러운가?</li>
+          <li>3D·원근 효과로 왜곡이 있는가?</li>
+          <li>출처·표본·기간이 명시되어 있는가?</li>
+          <li>제목·강조선이 결론을 미리 끼워 넣지 않는가?</li>
+        </ol>
+      </div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

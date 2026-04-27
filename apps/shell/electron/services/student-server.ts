@@ -52,12 +52,10 @@ export class StudentServer {
   private server: Server | null = null;
   private port = 0;
   private session: SessionInfo | null = null;
-  private vendorRoot: string;
   private shimPath: string;
 
-  constructor(opts: { shimPath: string; vendorRoot: string }) {
+  constructor(opts: { shimPath: string }) {
     this.shimPath = opts.shimPath;
-    this.vendorRoot = opts.vendorRoot;
   }
 
   isRunning(): boolean {
@@ -181,17 +179,6 @@ export class StudentServer {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       return void res.end(body);
     }
-    // /.tame-vendor/* → 셸 vendor (KaTeX 등)
-    if (pathname.startsWith("/.tame-vendor/")) {
-      const rel = pathname.slice("/.tame-vendor/".length);
-      const abs = path.join(this.vendorRoot, rel);
-      if (this.isInside(abs, this.vendorRoot)) {
-        return await this.serveFile(abs, res);
-      }
-      res.statusCode = 403;
-      return void res.end("forbidden");
-    }
-
     // index.html은 shim 자동 주입
     if (pathname === "/index.html" || pathname === "/ui.html") {
       const main = this.session.manifest.entry.main ?? "ui.html";

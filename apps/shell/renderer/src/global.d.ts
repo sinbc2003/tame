@@ -16,11 +16,24 @@ interface TameShellAPI {
     version(): Promise<string>;
     openDataDir(id: string): Promise<void>;
   };
+  tunnel: {
+    start(id: string): Promise<TunnelInfo>;
+    stop(): Promise<void>;
+    status(): Promise<TunnelInfo | null>;
+  };
 }
 
 declare global {
   interface Window {
     tameShell: TameShellAPI;
+  }
+  interface TunnelInfo {
+    url: string;
+    lanUrl: string;
+    token: string;
+    port: number;
+    expiresAt: number;
+    appId?: string;
   }
 }
 

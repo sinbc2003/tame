@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.survivorship-bias",
+  "name": "생존자 편향 — 보이지 않는 데이터",
+  "shortDescription": "2차대전 폭격기 일화로 본 생존자 편향. 돌아온 비행기만 본 결론과, 추락기 데이터를 더했을 때 뒤집히는 결론을 5단계로 시각화한다.",
+  "description": "Abraham Wald(1943, 미국 SRG)가 발견한 생존자 편향(survivorship bias)을 폭격기 평면도 위에서 직접 보여준다. 1단계: 돌아온 비행기의 총탄 자국(날개·꼬리에 집중) 관찰. 2단계: 자국 많은 곳을 보강하자는 처음 결론(빨간 화살표). 3단계: '돌아오지 못한 비행기는 어디 맞았는가?' 비판적 질문. 4단계: 추락기 데이터 추가 — 회색 점이 엔진·조종석에 집중. 5단계: 올바른 결론으로 빨간 화살표가 반대 부위로 이동.\n\n슬라이더로 표본 비행기 수(10~200)를 조절하며, 키보드(←/→ 단계, ↑/↓ 표본수, R 리셋, Space 자동 진행)로 시연. 다른 사례 카드 5종(성공자 인터뷰·살아남은 펀드 등)으로 일반화. KaTeX로 표본·모집단·관측확률·정의를 명시.\n\n적용 단원: 고등 확률과 통계 / 표본의 함정 / 생존자 편향. 동기유발·비판적 사고 도입.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "확률과 통계",
+    "표본",
+    "생존자 편향",
+    "오개념",
+    "비판적 사고",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "표본의 함정",
+    "minorUnit": "생존자 편향"
+  }
+}

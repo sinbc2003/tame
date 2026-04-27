@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>상관 ≠ 인과 — 아이스크림과 익사</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FCF8EB;
+      --paper-2: #F3EBD2;
+      --ink: #2D2317;
+      --ink-soft: #4A3A28;
+      --muted: #7A6A52;
+      --grid: rgba(45, 35, 23, 0.08);
+      --grid-strong: rgba(45, 35, 23, 0.16);
+      --accent: #B85A2C;
+      --accent-soft: #D4A35C;
+      --sage: #6B7E4E;
+      --hot: #C75D2C;
+      --cool: #4A6B8A;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      color: var(--ink);
+      font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(var(--grid-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+    }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ea-title {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.6;
+      text-align: right;
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 0 4px;
+      background: var(--paper-2);
+      border: 1px solid var(--ink);
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--ink);
+      margin: 0 1px;
+    }
+
+    /* === MAIN === */
+    .ea-main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 10px;
+      min-height: 0;
+    }
+    .ea-stage {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      gap: 6px;
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 6px;
+    }
+    .stage-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .stage-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .ea-stage canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+
+    /* === RIGHT PANEL === */
+    .right-col {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .ea-controls,
+    .ea-formula,
+    .vigen-card {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 4px;
+      margin: 0;
+    }
+
+    /* 사례 라디오 */
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .case-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .ea-btn {
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      transition: all 0.12s;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .ea-btn:hover { background: var(--paper-2); }
+    .ea-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .ea-btn:active { transform: translate(1px, 1px); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: var(--paper);
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+
+    .ea-slider {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ea-slider .vrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+    }
+    .ea-slider .label { color: var(--ink-soft); }
+    .ea-slider .v { color: var(--accent); font-weight: 700; }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ea-toggle input[type=checkbox] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+    }
+
+    /* 수식 카드 */
+    .ea-formula-block {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin: 2px 0;
+    }
+    .formula-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--grid-strong);
+    }
+    .formula-row:last-child { border-bottom: 0; }
+    .formula-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .formula-eq { font-size: 12px; }
+    .formula-warn {
+      font-size: 10px;
+      color: var(--accent);
+      line-height: 1.5;
+      padding: 6px 8px;
+      background: var(--paper-2);
+      border-left: 3px solid var(--accent);
+      margin-top: 4px;
+    }
+
+    /* Tyler Vigen 카드 */
+    .vigen-card {
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .vigen-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vigen-list li {
+      font-size: 11px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      padding: 5px 8px;
+      background: var(--paper);
+      border: 1px solid var(--grid-strong);
+      border-left: 3px solid var(--sage);
+    }
+    .vigen-list li .vr {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* === FOOTER (status) === */
+    .ea-status {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-card .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stat-card .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: inherit;
+    }
+    .stat-card .stat-sub {
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+
+    .katex { font-size: 1em; }
+    .katex-display { margin: 4px 0; }
+
+    /* legend (혼란변수 색칠) */
+    .legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+    .legend .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--ink);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .legend .swatch.hot { background: var(--hot); }
+    .legend .swatch.cool { background: var(--cool); }
+    .legend .swatch.gray { background: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <!-- HEADER -->
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">상관 ≠ 인과 — 아이스크림과 익사</h1>
+        <p class="ea-subtitle">두 변수의 상관계수가 크다고 인과가 있지는 않다. 혼란변수·우연·역인과 가능성.</p>
+      </div>
+      <div class="hint">
+        <kbd>1</kbd>~<kbd>4</kbd> 사례 ·
+        <kbd>C</kbd> 색칠 ·
+        <kbd>D</kbd> 분리 ·
+        <kbd>S</kbd> 시드 ·
+        <kbd>←</kbd>/<kbd>→</kbd> 표본 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="ea-main">
+      <!-- STAGE: 산점도 -->
+      <section class="ea-stage">
+        <div class="stage-header">
+          <span class="stage-title" id="stageTitle">사례 1 — 아이스크림 판매 ↔ 익사 사고</span>
+          <span class="stage-meta" id="stageMeta">—</span>
+        </div>
+        <canvas id="scatter"></canvas>
+        <div class="legend" id="legend">
+          <span><span class="swatch gray"></span>전체</span>
+          <span><span class="swatch hot"></span>여름(고온)</span>
+          <span><span class="swatch cool"></span>겨울(저온)</span>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <aside class="right-col">
+        <!-- CONTROLS -->
+        <div class="ea-controls">
+          <h3 class="panel-label">사례 선택</h3>
+          <div class="ea-control-group">
+            <div class="case-row">
+              <button class="ea-btn case-btn active" data-case="0">1. 아이스크림 ↔ 익사</button>
+              <button class="ea-btn case-btn" data-case="1">2. 신발 크기 ↔ 독해력</button>
+              <button class="ea-btn case-btn" data-case="2">3. TV ↔ 시력 저하</button>
+              <button class="ea-btn case-btn" data-case="3">4. 우연의 가짜 상관</button>
+            </div>
+          </div>
+
+          <h3 class="panel-label">시각 토글</h3>
+          <div class="ea-control-group">
+            <label class="ea-toggle">
+              <input type="checkbox" id="colorToggle" checked />
+              혼란변수로 색칠 (그룹 구분)
+            </label>
+            <label class="ea-toggle">
+              <input type="checkbox" id="splitToggle" />
+              혼란변수로 분리 (그룹 내 r 표시)
+            </label>
+            <label class="ea-toggle">
+              <input type="checkbox" id="regressionToggle" checked />
+              회귀선 표시
+            </label>
+          </div>
+
+          <h3 class="panel-label">표본·시드</h3>
+          <div class="ea-control-group">
+            <div class="ea-slider">
+              <div class="vrow"><span class="label">표본 크기 n</span><span class="v" id="sampleVal">200</span></div>
+              <input type="range" id="sampleSlider" min="0" max="2" step="1" value="1" />
+            </div>
+            <div class="ea-slider">
+              <div class="vrow"><span class="label">시드 (랜덤)</span><span class="v" id="seedVal">42</span></div>
+              <input type="range" id="seedSlider" min="1" max="100" step="1" value="42" />
+            </div>
+            <button class="ea-btn primary" id="newSeedBtn">새 시드</button>
+          </div>
+        </div>
+
+        <!-- FORMULA -->
+        <div class="ea-formula">
+          <h3 class="panel-label">수식 정리</h3>
+          <div class="formula-row">
+            <span class="formula-label">공분산</span>
+            <span class="formula-eq" id="eqCov"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">상관계수</span>
+            <span class="formula-eq" id="eqR"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">회귀계수 b</span>
+            <span class="formula-eq" id="eqB"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">회귀선</span>
+            <span class="formula-eq" id="eqLine"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">결정계수</span>
+            <span class="formula-eq" id="eqR2"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">현재 사례 r (관측)</span>
+            <span class="formula-eq" id="eqRobs"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">분리 후 그룹별 r</span>
+            <span class="formula-eq" id="eqRgrp"></span>
+          </div>
+          <div class="formula-warn" id="causalWarn">
+            상관 → 인과 결론은 RCT(무작위 통제 실험) 등 추가 조건 필요.
+          </div>
+        </div>
+
+        <!-- TYLER VIGEN -->
+        <div class="vigen-card">
+          <h3 class="panel-label">Tyler Vigen 우스꽝스러운 가짜 상관</h3>
+          <ul class="vigen-list">
+            <li>수영장 익사 수 ↔ 니콜라스 케이지 영화 출연 수 <span class="vr">r ≈ 0.67</span></li>
+            <li>미국 마가린 소비량 ↔ 메인주 이혼율 <span class="vr">r ≈ 0.99</span></li>
+            <li>치즈 1인당 소비 ↔ 침대 시트에 엉켜 사망 <span class="vr">r ≈ 0.95</span></li>
+            <li>미국 우유 소비 ↔ 박사학위 수여 수 <span class="vr">r ≈ 0.95</span></li>
+            <li>1인당 닭고기 소비 ↔ 미국 원유 수입 <span class="vr">r ≈ 0.89</span></li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- STATUS -->
+    <footer class="ea-status">
+      <div class="stat-card">
+        <span class="stat-label">사례</span>
+        <span class="stat-val" id="vCase" style="font-size:13px;">—</span>
+        <span class="stat-sub" id="vCaseSub">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">표본 수 n</span>
+        <span class="stat-val" id="vN">—</span>
+        <span class="stat-sub">관측치</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">상관계수 r</span>
+        <span class="stat-val" id="vR">—</span>
+        <span class="stat-sub" id="vRsub">전체</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">결정계수 r²</span>
+        <span class="stat-val" id="vR2">—</span>
+        <span class="stat-sub">설명력</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">실제 인과 여부</span>
+        <span class="stat-val" id="vCausal" style="font-size:13px;">—</span>
+        <span class="stat-sub" id="vCausalSub">—</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

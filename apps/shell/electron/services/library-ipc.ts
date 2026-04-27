@@ -2,13 +2,20 @@ import { dialog, IpcMain, shell as electronShell, app } from "electron";
 import type { Registry } from "../packages/registry";
 import type { Installer } from "../packages/installer";
 import type { Tier1Runner } from "../runtime/tier1";
+import type { StudentServer } from "./student-server";
 
 /**
  * Shell 라이브러리 UI ↔ 메인 프로세스 IPC.
  * .eduapp 자체와는 무관 (그쪽은 preload-tier1을 거친 tame:* 채널 사용).
  */
 export const LibraryHandlers = {
-  register(ipc: IpcMain, registry: Registry, installer: Installer, tier1: Tier1Runner): void {
+  register(
+    ipc: IpcMain,
+    registry: Registry,
+    installer: Installer,
+    tier1: Tier1Runner,
+    tunnel: StudentServer
+  ): void {
     ipc.handle("library:list", () => registry.list());
 
     ipc.handle("library:install", async (_e, eduappPath: string) => {
@@ -48,6 +55,20 @@ export const LibraryHandlers = {
     ipc.handle("shell:openDataDir", async (_e, id: string) => {
       const entry = registry.get(id);
       if (entry) await electronShell.openPath(entry.dataDir);
+    });
+
+    // P9 단계 2 — 학생 접속 터널
+    ipc.handle("tunnel:start", async (_e, id: string) => {
+      const entry = registry.get(id);
+      if (!entry) throw new Error(`app not found: ${id}`);
+      const r = await tunnel.start({ manifest: entry.manifest, installDir: entry.installDir });
+      return r;
+    });
+    ipc.handle("tunnel:stop", async () => {
+      await tunnel.stop();
+    });
+    ipc.handle("tunnel:status", () => {
+      return tunnel.status();
     });
   },
 };

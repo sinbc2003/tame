@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>분포 탐험기 — 6가지 분포 한눈에</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype D — Mono Grid */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FCF8EB;
+      --paper-2: #F3EBD2;
+      --ink: #2D2317;
+      --ink-soft: #4A3A28;
+      --muted: #7A6A52;
+      --grid: rgba(45, 35, 23, 0.08);
+      --grid-strong: rgba(45, 35, 23, 0.16);
+      --accent: #B85A2C;
+      --accent-soft: #D4A35C;
+      --sage: #6B7E4E;
+      --primary-curve: #B85A2C;
+      --secondary-curve: #6B7E4E;
+      --bar-fill: #D4A35C;
+      --bar-edge: #2D2317;
+      --cdf: #4A3A28;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      color: var(--ink);
+      font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(var(--grid-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+      overflow: hidden;
+    }
+    .sans {
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    }
+    .katex { font-size: 1.0em; }
+    .katex-display { margin: 4px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      padding: 12px;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* ===== HEADER ===== */
+    .ea-header {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .badge-block {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 10px;
+      letter-spacing: 0.10em;
+      padding: 4px 8px;
+      font-weight: 700;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .header-hint {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+
+    /* ===== MAIN ===== */
+    .ea-main {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .ea-stage {
+      display: grid;
+      grid-template-rows: 1.55fr 1fr;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+    }
+    .canvas-card {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      position: relative;
+      min-height: 0; min-width: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    .canvas-label {
+      position: absolute;
+      top: 6px; left: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      color: var(--muted);
+      text-transform: uppercase;
+      pointer-events: none;
+      background: rgba(252, 248, 235, 0.85);
+      padding: 2px 6px;
+      border: 1px solid var(--grid-strong);
+      z-index: 2;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ===== CONTROLS ===== */
+    .ea-controls {
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr;
+      gap: 8px;
+      min-height: 0; min-width: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .panel {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px 12px;
+    }
+    .panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 4px;
+    }
+
+    .dist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .dist-btn {
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 6px;
+      cursor: pointer;
+      transition: all 0.10s;
+      text-align: center;
+      letter-spacing: 0.02em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .dist-btn:hover { background: var(--paper-2); }
+    .dist-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .dist-btn.secondary.active {
+      background: var(--sage);
+      color: var(--paper);
+      border-color: var(--sage);
+    }
+    .dist-btn .num {
+      font-size: 9px;
+      opacity: 0.7;
+    }
+    .dist-btn.active .num { opacity: 1; }
+    .dist-btn .kind {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+    }
+    .dist-btn.active .kind { opacity: 0.9; }
+
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .ea-control-group:last-child { margin-bottom: 0; }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+    .ea-control-group .val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--paper-2);
+      border: 1px solid var(--ink);
+      outline: none;
+      margin: 4px 0 2px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      background: var(--accent);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      border-radius: 0;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 14px; height: 14px;
+      background: var(--accent);
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      border-radius: 0;
+    }
+    input[type=range]:disabled {
+      opacity: 0.35;
+    }
+
+    .ea-toggle {
+      display: flex; gap: 4px; flex-wrap: wrap;
+    }
+    .toggle-btn {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 5px 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.10s;
+    }
+    .toggle-btn:hover { background: var(--paper-2); }
+    .toggle-btn.on {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .toggle-btn.on.sage-on {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .stat {
+      border: 1px solid var(--ink);
+      padding: 5px 6px;
+      background: var(--paper);
+    }
+    .stat .lhs {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1px;
+    }
+    .stat .num {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .stat.full {
+      grid-column: span 2;
+    }
+
+    .formula-block {
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .formula-block h3 {
+      margin: 6px 0 2px 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .formula-block .row { margin-bottom: 4px; }
+    .formula-block .katex-display { margin: 2px 0; }
+
+    /* ===== STATUS / FOOTER ===== */
+    .ea-status {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: stretch;
+      min-height: 0; min-width: 0;
+    }
+    .ea-status .panel { padding: 8px 12px; }
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 11px;
+    }
+    .legend .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend .swatch {
+      width: 16px; height: 8px;
+      border: 1px solid var(--ink);
+    }
+    .legend .swatch.line {
+      height: 3px; background: var(--primary-curve) !important;
+      border: none;
+    }
+    .legend .swatch.line2 {
+      height: 3px; background: var(--secondary-curve) !important;
+      border: none;
+    }
+    .legend .swatch.dashed {
+      height: 3px;
+      background: repeating-linear-gradient(90deg, var(--cdf) 0 4px, transparent 4px 8px) !important;
+      border: none;
+    }
+    .live-formula {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      text-align: right;
+    }
+
+    /* scrollbars */
+    .ea-controls::-webkit-scrollbar { width: 6px; }
+    .ea-controls::-webkit-scrollbar-thumb { background: var(--grid-strong); }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <div class="badge-block">
+        <span class="badge">EDUSHIN · TIER1</span>
+      </div>
+      <div>
+        <h1 class="ea-title sans">분포 탐험기 — 6가지 분포 한눈에</h1>
+        <p class="ea-subtitle">분포는 종 모양 하나가 아니다 · 이산↔연속 / 대칭↔비대칭 / 유한↔무한</p>
+      </div>
+      <div class="header-hint">
+        1~6 분포 선택 · ←/→ 매개변수1 · ↑/↓ 매개변수2 · C 비교 · S 표준화 · D 이산↔연속 · R 리셋
+      </div>
+    </header>
+
+    <div class="ea-main">
+      <main class="ea-stage">
+        <div class="canvas-card">
+          <span class="canvas-label" id="mainLabel">PMF / PDF</span>
+          <canvas id="canvasMain"></canvas>
+        </div>
+        <div class="canvas-card">
+          <span class="canvas-label">CDF (누적분포함수)</span>
+          <canvas id="canvasCdf"></canvas>
+        </div>
+      </main>
+
+      <aside class="ea-controls">
+        <div class="panel">
+          <h2>분포 선택 (주)</h2>
+          <div class="dist-grid" id="distGridPrimary">
+            <button class="dist-btn" data-dist="binomial"><span class="num">[1]</span><span>이항 B(n,p)</span><span class="kind">이산</span></button>
+            <button class="dist-btn" data-dist="normal"><span class="num">[2]</span><span>정규 N(μ,σ²)</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="poisson"><span class="num">[3]</span><span>포아송 Poi(λ)</span><span class="kind">이산</span></button>
+            <button class="dist-btn" data-dist="uniform"><span class="num">[4]</span><span>균등 U(a,b)</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="exponential"><span class="num">[5]</span><span>지수 Exp(λ)</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="t"><span class="num">[6]</span><span>t-분포 t(ν)</span><span class="kind">연속</span></button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>매개변수</h2>
+          <div id="paramArea">
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" id="param1Label">매개변수 1</span>
+                <span class="val" id="param1Val">—</span>
+              </div>
+              <input type="range" id="param1" min="0" max="1000" value="500" step="1" />
+            </div>
+            <div class="ea-control-group">
+              <div class="row">
+                <span class="label" id="param2Label">매개변수 2</span>
+                <span class="val" id="param2Val">—</span>
+              </div>
+              <input type="range" id="param2" min="0" max="1000" value="500" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>모드</h2>
+          <div class="ea-toggle" style="margin-bottom: 6px">
+            <button class="toggle-btn" id="compareToggle">[C] 다중 비교: OFF</button>
+          </div>
+          <div id="secondarySection" style="display:none; margin-top:6px">
+            <h2 style="margin-top: 6px">분포 선택 (보조)</h2>
+            <div class="dist-grid" id="distGridSecondary">
+              <button class="dist-btn secondary" data-dist2="binomial">이항 B</button>
+              <button class="dist-btn secondary" data-dist2="normal">정규 N</button>
+              <button class="dist-btn secondary" data-dist2="poisson">포아송</button>
+              <button class="dist-btn secondary" data-dist2="uniform">균등 U</button>
+              <button class="dist-btn secondary" data-dist2="exponential">지수 Exp</button>
+              <button class="dist-btn secondary" data-dist2="t">t-분포</button>
+            </div>
+          </div>
+          <div class="ea-toggle" style="margin-top: 8px">
+            <button class="toggle-btn" id="stdToggle">[S] 표준화/정규수렴: OFF</button>
+            <button class="toggle-btn on sage-on" id="discreteToggle">[D] 이산: 막대</button>
+            <button class="toggle-btn" id="resetBtn" style="margin-left:auto">[R] 리셋</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>현재 통계</h2>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="lhs">평균 E(X)</div>
+              <div class="num" id="meanVal">—</div>
+            </div>
+            <div class="stat">
+              <div class="lhs">분산 V(X)</div>
+              <div class="num" id="varVal">—</div>
+            </div>
+            <div class="stat">
+              <div class="lhs">표준편차 σ</div>
+              <div class="num" id="sdVal">—</div>
+            </div>
+            <div class="stat">
+              <div class="lhs">최빈/모드</div>
+              <div class="num" id="modeVal">—</div>
+            </div>
+            <div class="stat full">
+              <div class="lhs">중앙값 (수치근사)</div>
+              <div class="num" id="medianVal">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="overflow-y:auto; min-height: 0">
+          <h2>공식 (KaTeX)</h2>
+          <div class="formula-block" id="formulaBlock"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="ea-status">
+      <div class="panel">
+        <div class="legend">
+          <div class="item"><span class="swatch" style="background:var(--bar-fill)"></span><span>이산 막대 PMF</span></div>
+          <div class="item"><span class="swatch line"></span><span>연속 곡선 PDF (주)</span></div>
+          <div class="item"><span class="swatch line2"></span><span>비교 분포 (보조)</span></div>
+          <div class="item"><span class="swatch dashed"></span><span>CDF</span></div>
+          <div class="item"><span class="swatch" style="background:var(--accent); height:14px"></span><span>평균 μ</span></div>
+        </div>
+      </div>
+      <div class="panel" style="min-width: 320px">
+        <div class="live-formula" id="liveFormula">분포를 선택하세요</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

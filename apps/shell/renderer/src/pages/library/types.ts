@@ -26,6 +26,8 @@ export interface AppManifestSummary {
   subjects?: string[];
   gradeLevels?: string[];
   curriculum?: Curriculum;
+  audience?: "teacher" | "students" | "shared";
+  requires?: string[];
   author?: { name: string; email?: string; url?: string };
   ui?: { mode?: "auto" | "custom"; preferredWindow?: string };
   permissions?: string[];

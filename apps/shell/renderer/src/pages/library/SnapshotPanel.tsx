@@ -1,13 +1,15 @@
-import { useState, memo } from "react";
+import { useState, useEffect, memo } from "react";
 import type { RegistryEntry } from "./types";
 import { CATEGORY_LABEL, formatGrade } from "./types";
 import { BrandLogo } from "./BrandLogo";
+import { TunnelModal } from "./TunnelModal";
 
 interface Props {
   entry: RegistryEntry | null;
   onLaunch: (id: string) => void;
   onUninstall: (id: string) => void;
   onOpenDataDir: (id: string) => void;
+  onToast: (kind: "ok" | "error", text: string) => void;
 }
 
 type Tab = "snap" | "info" | "manifest";
@@ -17,8 +19,46 @@ export const SnapshotPanel = memo(function SnapshotPanel({
   onLaunch,
   onUninstall,
   onOpenDataDir,
+  onToast,
 }: Props): React.ReactElement {
   const [tab, setTab] = useState<Tab>("snap");
+  const [tunnel, setTunnel] = useState<TunnelInfo | null>(null);
+  const [showModal, setShowModal] = useState(false);
+
+  // 다른 앱으로 전환되면 터널 상태 갱신 (현재 실행 중인지 확인)
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const s = await window.tameShell.tunnel.status();
+      if (alive) setTunnel(s);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [entry?.manifest.id]);
+
+  async function startTunnel(): Promise<void> {
+    if (!entry) return;
+    try {
+      const info = await window.tameShell.tunnel.start(entry.manifest.id);
+      setTunnel(info);
+      setShowModal(true);
+      onToast("ok", `터널 시작: ${info.lanUrl}`);
+    } catch (e) {
+      onToast("error", `터널 시작 실패: ${(e as Error).message}`);
+    }
+  }
+
+  async function stopTunnel(): Promise<void> {
+    try {
+      await window.tameShell.tunnel.stop();
+      setTunnel(null);
+      setShowModal(false);
+      onToast("ok", "터널 종료됨");
+    } catch (e) {
+      onToast("error", `터널 종료 실패: ${(e as Error).message}`);
+    }
+  }
 
   if (!entry) {
     return (
@@ -31,6 +71,9 @@ export const SnapshotPanel = memo(function SnapshotPanel({
 
   const m = entry.manifest;
   const c = m.curriculum;
+  const audience = m.audience ?? "teacher";
+  const tunnelable = audience !== "teacher" && m.tier === 1;
+  const isTunnelForThisApp = tunnel !== null && tunnel.appId === m.id;
 
   return (
     <aside className="snap">
@@ -130,7 +173,36 @@ export const SnapshotPanel = memo(function SnapshotPanel({
         </button>
       </div>
 
+      {tunnelable && (
+        <div className="snap-tunnel">
+          {isTunnelForThisApp ? (
+            <>
+              <button className="btn primary tunnel-active" onClick={() => setShowModal(true)}>
+                🟢 터널 실행 중 — URL 보기
+              </button>
+              <button className="btn dangerish" onClick={() => void stopTunnel()}>
+                종료
+              </button>
+            </>
+          ) : (
+            <button className="btn tunnel-start" onClick={() => void startTunnel()}>
+              📡 학생 접속 터널 시작
+            </button>
+          )}
+          <div className="tunnel-hint">audience: {audience}</div>
+        </div>
+      )}
+
       <BrandLogo />
+
+      {showModal && (
+        <TunnelModal
+          info={isTunnelForThisApp ? tunnel : null}
+          appName={m.name}
+          onClose={() => setShowModal(false)}
+          onStop={() => void stopTunnel()}
+        />
+      )}
     </aside>
   );
 });
