@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.derivative-tangent",
+  "name": "미분계수에서 도함수로 — 접선의 기울기",
+  "shortDescription": "할선이 접선으로 수렴하는 과정과 f'이 또 하나의 함수임을 시각으로 보여주는 시연 데모",
+  "description": "교사 시연용. 세 가지 모드로 미분의 핵심을 다룬다. (1) 할선→접선: h를 0으로 줄이며 평균변화율이 미분계수로 수렴하는 과정을 직접 본다. 줌인 버튼은 곡선의 국소 선형성(미분가능 = 확대하면 직선)을 보여준다. (2) 접선 슬라이더: 접점 a를 움직이면 접선이 따라 변하는 모습. (3) 도함수 그래프: 좌측 f와 우측 f'을 동시 표시하여 'f'이 또 하나의 함수'임을 가시화. f'(x)=0인 자리가 f의 극값과 일치함도 함께 본다.\n\n학생들이 가장 어려워하는 두 지점 — '평균변화율→순간변화율의 극한 도약'과 '도함수도 함수다' — 을 모두 시각으로 풀어준다.\n\n적용 단원: 고등 미적분 I / 미분 / 미분계수와 도함수.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "미분",
+    "미분계수",
+    "도함수",
+    "접선",
+    "할선",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분I",
+    "majorUnit": "미분",
+    "minorUnit": "미분계수와 도함수"
+  }
+}

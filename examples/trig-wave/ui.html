@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>삼각함수 그래프 — y = A sin(B(x−C)) + D</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FCF8EB;
+      --paper-2: #F3EBD2;
+      --ink: #2D2317;
+      --ink-soft: #4A3A28;
+      --muted: #7A6A52;
+      --grid: rgba(45, 35, 23, 0.08);
+      --grid-strong: rgba(45, 35, 23, 0.16);
+      --accent: #B85A2C;
+      --accent-soft: #D4A35C;
+      --sage: #6B7E4E;
+      --base-curve: rgba(122, 106, 82, 0.45);
+      --A-color: #B85A2C;
+      --B-color: #6B7E4E;
+      --C-color: #A57F4C;
+      --D-color: #8B5A8C;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      color: var(--ink);
+      font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(var(--grid-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+      overflow: hidden;
+    }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      height: 100vh;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      font-family: 'Pretendard', -apple-system, sans-serif;
+    }
+    .ea-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .header-formula {
+      padding: 6px 14px;
+      border: 1px solid var(--ink);
+      background: var(--paper-2);
+      font-size: 13px;
+    }
+
+    /* === STAGE === */
+    .ea-stage {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      gap: 6px;
+    }
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 6px;
+    }
+    .stage-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .stage-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    canvas#canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+
+    /* === CONTROLS === */
+    .ea-controls {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 2.4fr 1fr 1fr;
+      gap: 14px;
+    }
+    .ctl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 3px;
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+    }
+    .ea-slider {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ea-slider .vrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+    }
+    .ea-slider .lbl {
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+    .ea-slider .lbl .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      vertical-align: middle;
+      margin-right: 4px;
+      border: 1px solid var(--ink);
+    }
+    .ea-slider .v {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .ea-slider.active .lbl { color: var(--accent); }
+    .ea-slider.active input[type=range] { accent-color: var(--ink); }
+    .ea-slider.active {
+      background: var(--paper-2);
+      padding: 4px 6px;
+      margin: -4px -6px;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--ink);
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .seg button {
+      flex: 1;
+      padding: 5px 10px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--ink);
+      font-family: inherit;
+      border-right: 1px solid var(--ink);
+    }
+    .seg button:last-child { border-right: 0; }
+    .seg button.on {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .seg.fn button.on { background: var(--accent); border-color: var(--accent); }
+
+    .ea-btn {
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .ea-btn:hover { background: var(--paper-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: var(--paper);
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+    .ea-btn:active { transform: translate(1px, 1px); }
+    .ea-btn.primary.active { background: var(--ink); border-color: var(--ink); }
+
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .ea-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ea-toggle input { accent-color: var(--accent); }
+
+    .jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .jumps .ea-btn {
+      padding: 4px 7px;
+      font-size: 10px;
+    }
+
+    .formulas {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .formula-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--grid-strong);
+    }
+    .formula-row:last-child { border-bottom: 0; }
+    .formula-row .fname {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      width: 64px;
+      flex-shrink: 0;
+    }
+    .formula-row .fbody { flex: 1; min-width: 0; }
+
+    /* === STATUS === */
+    .ea-status {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 8px 14px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) 1.4fr;
+      gap: 12px;
+      font-size: 11px;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat .stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stat .stat-eq { font-size: 11px; min-height: 16px; color: var(--ink-soft); }
+    .stat .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-hint {
+      grid-column: 6;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+      align-self: center;
+    }
+    .stat-hint kbd {
+      display: inline-block;
+      padding: 0 4px;
+      background: var(--paper-2);
+      border: 1px solid var(--ink);
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    .katex { font-size: 1em; }
+    .katex-display { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+
+    <!-- HEADER -->
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">삼각함수 그래프 — y = A sin(B(x−C)) + D</h1>
+        <p class="ea-subtitle">진폭 A · 각진동수 B · 위상이동 C · 평행이동 D를 슬라이더로 변형하며 효과를 분리해 관찰한다. tan의 점근선은 자동으로 끊어 그린다.</p>
+      </div>
+      <div class="header-formula" id="fHeader"></div>
+    </header>
+
+    <!-- STAGE -->
+    <main class="ea-stage">
+      <div class="stage-head">
+        <span class="stage-title">y = f(x) · x ∈ [−2π, 4π]</span>
+        <span class="stage-meta" id="stageMeta">기준 y = sin x (회색)</span>
+      </div>
+      <canvas id="canvas"></canvas>
+    </main>
+
+    <!-- CONTROLS -->
+    <aside class="ea-controls">
+      <!-- 슬라이더 4개 -->
+      <div class="ctl-block">
+        <div class="group-label">매개변수 A · B · C · D</div>
+        <div class="sliders">
+          <div class="ea-slider" id="slotA" data-key="A">
+            <div class="vrow">
+              <span class="lbl"><span class="swatch" style="background:var(--A-color)"></span>A · 진폭</span>
+              <span class="v" id="vA">1.00</span>
+            </div>
+            <input type="range" id="A" min="-3" max="3" step="0.05" value="1" />
+          </div>
+          <div class="ea-slider" id="slotB" data-key="B">
+            <div class="vrow">
+              <span class="lbl"><span class="swatch" style="background:var(--B-color)"></span>B · 각진동수</span>
+              <span class="v" id="vB">1.00</span>
+            </div>
+            <input type="range" id="B" min="0.25" max="4" step="0.05" value="1" />
+          </div>
+          <div class="ea-slider" id="slotC" data-key="C">
+            <div class="vrow">
+              <span class="lbl"><span class="swatch" style="background:var(--C-color)"></span>C · 위상이동</span>
+              <span class="v" id="vC">0.00</span>
+            </div>
+            <input type="range" id="C" min="-3.1416" max="3.1416" step="0.05" value="0" />
+          </div>
+          <div class="ea-slider" id="slotD" data-key="D">
+            <div class="vrow">
+              <span class="lbl"><span class="swatch" style="background:var(--D-color)"></span>D · 평행이동</span>
+              <span class="v" id="vD">0.00</span>
+            </div>
+            <input type="range" id="D" min="-3" max="3" step="0.05" value="0" />
+          </div>
+        </div>
+
+        <div class="group-label">특수각 점프 · 위상 C</div>
+        <div class="jumps" id="jumps">
+          <button class="ea-btn" data-c="0">C = 0</button>
+          <button class="ea-btn" data-c="0.7853981633974483">π/4</button>
+          <button class="ea-btn" data-c="1.5707963267948966">π/2</button>
+          <button class="ea-btn" data-c="3.141592653589793">π</button>
+          <button class="ea-btn" data-c="-0.7853981633974483">−π/4</button>
+          <button class="ea-btn" data-c="-1.5707963267948966">−π/2</button>
+          <button class="ea-btn" data-c="-3.141592653589793">−π</button>
+        </div>
+      </div>
+
+      <!-- 함수·단위·옵션 -->
+      <div class="ctl-block">
+        <div class="group-label">함수</div>
+        <div class="seg fn" id="fnSeg">
+          <button data-fn="sin" class="on">sin</button>
+          <button data-fn="cos">cos</button>
+          <button data-fn="tan">tan</button>
+        </div>
+
+        <div class="group-label">x축 단위</div>
+        <div class="seg" id="unitSeg">
+          <button data-unit="rad" class="on">라디안</button>
+          <button data-unit="deg">도(°)</button>
+        </div>
+
+        <div class="group-label">옵션</div>
+        <label class="ea-toggle"><input type="checkbox" id="optBase" checked /> 기준 y = sin x 회색 표시</label>
+        <label class="ea-toggle"><input type="checkbox" id="optAmpBand" checked /> 진폭 영역 띠 (±|A|)</label>
+        <label class="ea-toggle"><input type="checkbox" id="optD" checked /> 평형선 y = D 점선</label>
+        <label class="ea-toggle"><input type="checkbox" id="optShift" checked /> 위상 이동 화살표</label>
+
+        <button class="ea-btn primary" id="isolateBtn">효과 분리 모드</button>
+        <button class="ea-btn" id="resetBtn">리셋 (R)</button>
+      </div>
+
+      <!-- 수식 카드 -->
+      <div class="ctl-block">
+        <div class="group-label">관련 수식</div>
+        <div class="formulas">
+          <div class="formula-row">
+            <span class="fname">현재</span>
+            <span class="fbody" id="fNow"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">주기 T</span>
+            <span class="fbody" id="fPeriod"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">항등식</span>
+            <span class="fbody" id="fIdent"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">주기성</span>
+            <span class="fbody" id="fPeriodic"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">tan 정의</span>
+            <span class="fbody" id="fTan"></span>
+          </div>
+          <div class="formula-row">
+            <span class="fname">호도법</span>
+            <span class="fbody" id="fDeg2Rad"></span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- STATUS -->
+    <footer class="ea-status">
+      <div class="stat">
+        <span class="stat-label">함수</span>
+        <span class="stat-eq" id="sFn">sin</span>
+        <span class="stat-val" id="sFnV">y = A sin …</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">주기 T</span>
+        <span class="stat-eq">T = 2π / |B|</span>
+        <span class="stat-val" id="sT">6.2832</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">진폭 |A|</span>
+        <span class="stat-eq">amplitude</span>
+        <span class="stat-val" id="sAmp">1.00</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">평형선</span>
+        <span class="stat-eq">y = D</span>
+        <span class="stat-val" id="sD">0.00</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">위상이동 C</span>
+        <span class="stat-eq">x → x − C</span>
+        <span class="stat-val" id="sC">0.0000</span>
+      </div>
+      <div class="stat-hint">
+        <kbd>←</kbd>/<kbd>→</kbd> C 미세 ·
+        <kbd>↑</kbd>/<kbd>↓</kbd> A 미세 ·
+        <kbd>Space</kbd> 함수 순환 ·
+        <kbd>1</kbd>~<kbd>4</kbd> A·B·C·D 활성 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </footer>
+
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

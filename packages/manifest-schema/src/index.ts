@@ -119,6 +119,16 @@ const SignatureSchema = z.object({
 });
 
 /**
+ * 청중·동시 사용 모델. P9 터널 서버 도입 후 의미가 커진다.
+ *   - "teacher": 교사 화면 시연 전용. 학생 접속 불가 (셸이 터널 라우팅 거부).
+ *   - "students": 학생이 각자 자기 기기로 접속. 인스턴스마다 독립 상태.
+ *   - "shared": 한 인스턴스 상태를 다수가 공유 (협업 캔버스·실시간 응답).
+ * 미선언 시 "teacher".
+ */
+export const AudienceEnum = z.enum(["teacher", "students", "shared"]);
+export type Audience = z.infer<typeof AudienceEnum>;
+
+/**
  * 교육과정 메타데이터 (선택). 셸이 단원별 트리·필터를 그릴 때 사용.
  * 비어있으면 "기타"로 분류. 한 앱이 여러 단원에 걸쳐있으면 가장 핵심적인
  * 단원 1개를 majorUnit으로, 세부 주제를 minorUnit으로.
@@ -190,6 +200,7 @@ export const ManifestV1Schema = z
     repository: z.string().optional(),
 
     curriculum: CurriculumSchema.optional(),
+    audience: AudienceEnum.optional(),
 
     signature: SignatureSchema.optional(),
 

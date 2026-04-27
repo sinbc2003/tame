@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.log-graph",
+  "name": "로그함수와 지수함수의 대칭",
+  "shortDescription": "y = a^x 와 y = log_a x 가 직선 y = x 에 대해 대칭임을 보여주는 시연",
+  "description": "지수함수와 로그함수가 서로 역함수임을 한 화면에서 시각적으로 보여준다. 같은 좌표평면에 y = a^x 와 y = log_a x 를 동시에 그리고 y = x 점선을 함께 표시한다. 사용자가 지수곡선 위의 점 P = (x, a^x) 를 드래그하면 좌표를 바꾼 점 (a^x, x) 가 로그곡선 위에서 깜빡인다 → 학생들이 가장 어려워하는 '로그함수는 지수함수의 역' 이라는 정의를 직관으로 풀어준다. 슬라이더로 밑 a 를 바꾸고, e ≈ 2.718, 10, 2 점프 버튼을 제공한다. 로그법칙·밑변환·흔한 오류는 KaTeX로 항상 보인다.\n\n적용 단원: 고1 대수 / 지수함수와 로그함수 / 로그함수 — 시연용.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "로그함수",
+    "지수함수",
+    "역함수",
+    "대칭",
+    "그래프",
+    "수학"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "majorUnit": "지수함수와 로그함수",
+    "minorUnit": "로그함수",
+    "grade": 1
+  }
+}

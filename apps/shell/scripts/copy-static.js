@@ -9,6 +9,7 @@ const pairs = [
   ["electron/prompt/prompt.js", "dist/electron/prompt/prompt.js"],
   ["electron/auto-form/auto-form.html", "dist/electron/auto-form/auto-form.html"],
   ["electron/auto-form/auto-form.js", "dist/electron/auto-form/auto-form.js"],
+  ["electron/student-shim/tame-browser.js", "dist/electron/student-shim/tame-browser.js"],
 ];
 
 for (const [src, dst] of pairs) {

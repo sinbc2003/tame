@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>함수의 극한 — ε-δ로 만나는 lim</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --accent: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --muted: #8B7355;
+      --eps-band: rgba(199, 93, 44, 0.12);
+      --eps-line: #C75D2C;
+      --delta-band: rgba(107, 126, 78, 0.14);
+      --delta-line: #6B7E4E;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.05em; color: var(--line); }
+    .katex-display { margin: 8px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: 1fr 320px;
+      grid-template-areas:
+        "header  header"
+        "stage   controls"
+        "status  status";
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* Header */
+    .ea-header {
+      grid-area: header;
+      padding: 18px 28px 12px 28px;
+      border-bottom: 1px dashed var(--hint);
+      background: var(--board);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.4px;
+    }
+    .ea-title .eq { color: var(--accent); font-family: 'D2Coding', monospace; }
+    .ea-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-header .head-formula {
+      font-family: inherit;
+      color: var(--line);
+      padding: 4px 10px;
+      border: 1px solid var(--hint-soft);
+      background: #FFFCF1;
+      border-radius: 4px;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    /* Stage */
+    .ea-stage {
+      grid-area: stage;
+      background: var(--board);
+      border-right: 1px solid var(--hint-soft);
+      position: relative;
+      overflow: hidden;
+    }
+    .ea-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-overlay {
+      position: absolute;
+      top: 14px; left: 18px;
+      pointer-events: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      line-height: 1.55;
+      background: rgba(255, 252, 241, 0.85);
+      padding: 6px 10px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 3px;
+    }
+    .stage-overlay b { color: var(--line); }
+
+    /* Controls */
+    .ea-controls {
+      grid-area: controls;
+      background: var(--board);
+      border-left: 1px solid var(--hint-soft);
+      padding: 18px 18px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ea-controls h2 {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    /* Function picker */
+    .fn-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .fn-btn {
+      padding: 9px 8px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+      line-height: 1.35;
+    }
+    .fn-btn .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      color: var(--hint);
+      letter-spacing: 0.5px;
+    }
+    .fn-btn .ttl { font-weight: 700; color: var(--line); font-size: 12px; }
+    .fn-btn:hover { background: #FBF6E8; }
+    .fn-btn.active {
+      background: #FFFCF1;
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .fn-btn.active .num { color: var(--accent); }
+
+    /* Sliders */
+    .ea-control-group {
+      display: flex; flex-direction: column; gap: 5px;
+      font-size: 12.5px;
+    }
+    .ea-control-group .vrow {
+      display: flex; justify-content: space-between; align-items: baseline;
+      color: var(--chalk);
+    }
+    .ea-control-group .v {
+      font-family: 'D2Coding', monospace;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-control-group input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    /* Mode toggle */
+    .ea-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: #FBF6E8;
+      border: 1px solid var(--hint-soft);
+      border-radius: 4px;
+    }
+    .ea-tab {
+      padding: 7px 6px;
+      background: transparent;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--chalk);
+      transition: background 0.12s ease;
+    }
+    .ea-tab:hover { background: #FFFCF1; }
+    .ea-tab.active {
+      background: var(--board);
+      color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(42, 37, 32, 0.06);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+    }
+    .ea-btn {
+      padding: 8px 6px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      transition: background 0.12s ease;
+    }
+    .ea-btn:hover { background: #FBF6E8; }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { background: #B04F22; }
+
+    /* Formula card */
+    .formula-card {
+      border: 1px solid var(--hint-soft);
+      background: #FFFCF1;
+      border-radius: 4px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .formula-card .lbl {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .formula-card .eq-block {
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    /* Status (footer) */
+    .ea-status {
+      grid-area: status;
+      background: var(--board);
+      border-top: 1px dashed var(--hint);
+      padding: 12px 28px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+    }
+    .stat .lbl {
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+    }
+    .stat .val {
+      color: var(--line);
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .stat .val.warn { color: var(--mustard); }
+    .stat .val.ok { color: var(--sage); }
+    .stat .val.err { color: var(--accent); }
+    .stat .verdict {
+      font-family: 'Pretendard', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      display: inline-block;
+      width: fit-content;
+    }
+    .stat .verdict.exists { background: #E8EFD9; color: var(--sage); }
+    .stat .verdict.dne { background: #F8DECF; color: var(--accent); }
+
+    .kbd-hint {
+      font-size: 11px;
+      color: var(--hint);
+      font-family: 'D2Coding', monospace;
+      line-height: 1.5;
+      text-align: right;
+    }
+    .kbd-hint b { color: var(--chalk); }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">함수의 극한 <span class="eq">—</span> ε-δ로 만나는 lim</h1>
+        <p class="ea-subtitle">$x$가 $a$에 한없이 가까워지면 $f(x)$는 무엇에 가까워지는가?</p>
+      </div>
+      <div class="head-formula" id="head-formula"></div>
+    </header>
+
+    <main class="ea-stage">
+      <canvas id="canvas"></canvas>
+      <div class="stage-overlay" id="overlay">
+        <div><b>좌측에서 →</b> · <b>← 우측에서</b> 진동하며 접근</div>
+        <div>가로 띠 = ε(허용오차) · 세로 띠 = δ</div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <h2>함수 선택</h2>
+      <div class="fn-picker" id="fn-picker"></div>
+
+      <h2>접근하는 점 a</h2>
+      <div class="ea-control-group">
+        <div class="vrow"><span>$a$ 값</span><span class="v" id="aVal">1.00</span></div>
+        <input type="range" id="aSlider" />
+      </div>
+
+      <h2>허용오차 ε</h2>
+      <div class="ea-control-group">
+        <div class="vrow"><span>$\varepsilon$ (가로 띠 폭)</span><span class="v" id="epsVal">0.50</span></div>
+        <input type="range" id="epsSlider" min="0.05" max="2" step="0.01" value="0.5" />
+        <div class="vrow"><span>$\delta$ (자동 계산)</span><span class="v" id="deltaVal">—</span></div>
+      </div>
+
+      <h2>모드</h2>
+      <div class="ea-tabs" id="mode-tabs">
+        <button class="ea-tab" data-mode="left">좌극한</button>
+        <button class="ea-tab active" data-mode="both">극한</button>
+        <button class="ea-tab" data-mode="right">우극한</button>
+      </div>
+
+      <h2>액션</h2>
+      <div class="btn-row">
+        <button class="ea-btn primary" id="playBtn">재생</button>
+        <button class="ea-btn" id="zoomBtn">줌인</button>
+        <button class="ea-btn" id="resetBtn">리셋</button>
+      </div>
+
+      <div class="formula-card">
+        <span class="lbl">ε-δ 정의</span>
+        <div class="eq-block" id="eq-epsdelta"></div>
+      </div>
+
+      <div class="formula-card">
+        <span class="lbl">현재 함수</span>
+        <div class="eq-block" id="eq-fn"></div>
+      </div>
+
+      <div class="formula-card">
+        <span class="lbl">0/0 변형</span>
+        <div class="eq-block" id="eq-trans"></div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat">
+        <span class="lbl">좌극한 $\lim_{x \to a^-}$</span>
+        <span class="val" id="stat-left">—</span>
+      </div>
+      <div class="stat">
+        <span class="lbl">우극한 $\lim_{x \to a^+}$</span>
+        <span class="val" id="stat-right">—</span>
+      </div>
+      <div class="stat">
+        <span class="lbl">함숫값 $f(a)$</span>
+        <span class="val" id="stat-fa">—</span>
+      </div>
+      <div class="stat">
+        <span class="lbl">결론</span>
+        <span class="verdict exists" id="stat-verdict">극한 존재</span>
+      </div>
+      <div class="kbd-hint">
+        <b>←/→</b> ε · <b>↑/↓</b> a · <b>1~4</b> 함수 · <b>Space</b> 재생 · <b>R</b> 리셋
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

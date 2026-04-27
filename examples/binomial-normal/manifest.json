@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.binomial-normal",
+  "name": "이항분포 → 정규분포 — n이 커지면",
+  "shortDescription": "n과 p를 조절하며 이항분포 막대가 정규분포 곡선에 어떻게 감싸지는지, 표준화로 어떻게 표준정규에 수렴하는지 보여준다",
+  "description": "이항분포 B(n, p)의 확률질량함수를 막대 그래프로, 동일 평균·분산을 가진 정규분포 N(np, np(1-p))를 곡선으로 동시에 그린다. n 슬라이더(5→500)와 p 슬라이더(0.05→0.95)로 두 분포의 일치 정도를 즉각 관찰할 수 있고, '표준화 토글'을 누르면 X 척도가 Z = (X - np)/√(np(1-p)) 척도로 부드럽게 전환되어 표준정규분포 N(0, 1)로 통일된다. 자동 재생(T)은 n을 점진적으로 키워 종모양 출현을 시연한다.\n\n적용 단원: 고등 확률과 통계 / 통계 / 이항분포·정규분포. 단원 도입 동기유발용 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "이항분포",
+    "정규분포",
+    "표준화",
+    "중심극한정리",
+    "확률과통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "통계",
+    "minorUnit": "이항분포·정규분포"
+  }
+}

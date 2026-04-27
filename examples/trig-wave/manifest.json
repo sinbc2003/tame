@@ -1,0 +1,66 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.trig-wave",
+  "name": "삼각함수 그래프 — y = A sin(B(x−C)) + D",
+  "shortDescription": "A·B·C·D 슬라이더로 sin·cos·tan 그래프의 진폭·주기·위상이동·평행이동을 실시간 변형하며 효과를 분리해 보여주는 시연 도구",
+  "description": "기본 곡선 y = sin x를 회색으로 함께 표시한 채, 진폭 A, 각진동수 B, 위상이동 C, 평행이동 D 네 개의 슬라이더로 일반형 y = A sin(B(x−C)) + D를 실시간으로 변형해 본다. 주기 T = 2π/|B|는 라이브로 갱신되며, '효과 분리 모드'를 켜면 한 슬라이더만 0이 아닌 값을 가지게 자동 리셋되어 각 매개변수의 역할을 분리해 관찰할 수 있다. sin/cos/tan 함수 토글, 도/라디안 단위 토글, 특수각 점프 버튼, 진폭 영역 띠와 위상 이동 화살표 시각화를 포함한다. tan은 점근선 근처에서 자동으로 끊어 그린다.\n\n적용 단원: 고등학교 공통수학(대수) — 삼각함수의 그래프. 학생들이 어려워하는 호도법 적응, A·B·C·D 효과 분리, tan의 점근선, 위상이동의 부호를 모두 시각으로 풀어준다.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "삼각함수",
+    "그래프",
+    "진폭",
+    "주기",
+    "위상이동",
+    "평행이동",
+    "sin",
+    "cos",
+    "tan",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "majorUnit": "삼각함수",
+    "minorUnit": "삼각함수의 그래프"
+  }
+}

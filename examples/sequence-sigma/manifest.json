@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.sequence-sigma",
+  "name": "등차·등비수열과 시그마",
+  "shortDescription": "등차·등비수열의 항과 부분합, 시그마 표기를 시각으로 잇는 동기유발 시뮬레이터",
+  "description": "수열 단원 도입용 시연 앱. 등차수열(첫째항 a, 공차 d), 등비수열(첫째항 a, 공비 r), 시그마(합) 세 모드를 탭으로 전환한다. 항 위치 n 슬라이더를 움직이면 항이 점으로 등장하고, 부분합 토글을 켜면 막대가 누적된다. 시그마 모드에서는 ∑ 표기를 펼친 형태로 토글하여 학생들이 표기에서 받는 거부감을 풀어주고, ∑k, ∑k² 공식 카드와 슬라이더 값에 대한 실시간 합을 함께 보여준다. 가우스 일화 카드(1+100, 2+99, ..., 50+51 짝짓기 10초 애니메이션)로 합 공식 유도의 직관을 시각화한다.\n\n적용 단원: 고등 공통수학·대수 — 수열 / 등차·등비수열, 시그마. 단원 도입 동기유발 및 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "수열",
+    "등차수열",
+    "등비수열",
+    "시그마",
+    "합",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "majorUnit": "수열",
+    "minorUnit": "등차·등비수열, 시그마"
+  }
+}

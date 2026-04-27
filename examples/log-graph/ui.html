@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>로그함수와 지수함수의 대칭</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --accent: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --muted: #8B7355;
+      --exp: #6B7E4E;        /* 지수함수 색 (세이지) */
+      --log: #C75D2C;        /* 로그함수 색 (테라코타) */
+      --axis: #2A2520;
+      --sym: #B89A6F;        /* y = x 대칭선 */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .katex { font-size: 1.05em; color: var(--line); }
+    .katex-display { margin: 8px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr 320px;
+      grid-template-areas:
+        "header header"
+        "stage controls"
+        "status status";
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* Header */
+    .ea-header {
+      grid-area: header;
+      padding: 18px 28px 14px 28px;
+      background: var(--board);
+      border-bottom: 1px dashed var(--hint);
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.3px;
+    }
+    .ea-title .eq {
+      color: var(--accent);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      margin: 0 4px;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-header .meta {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--hint);
+    }
+
+    /* Stage */
+    .ea-stage {
+      grid-area: stage;
+      padding: 18px 22px;
+      overflow: hidden;
+      position: relative;
+    }
+    .stage-frame {
+      width: 100%;
+      height: 100%;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    #canvas.dragging { cursor: grabbing; }
+
+    .stage-overlay {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      pointer-events: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .stage-overlay .legend {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+    .stage-overlay .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stage-overlay .legend .swatch {
+      width: 14px;
+      height: 2.5px;
+      display: inline-block;
+    }
+    .stage-overlay .legend .exp { background: var(--exp); }
+    .stage-overlay .legend .log { background: var(--log); }
+    .stage-overlay .legend .sym { background: var(--sym); }
+
+    /* Controls */
+    .ea-controls {
+      grid-area: controls;
+      padding: 18px 22px 18px 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wb-card {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wb-card h3 {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ea-control-group label {
+      font-size: 13px;
+      color: var(--line);
+      font-weight: 600;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-slider input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .jump-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 6px 11px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      transition: background 0.12s ease;
+    }
+    .ea-btn:hover { background: #FBF6E8; }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { background: #B04F22; }
+    .ea-btn.active {
+      background: #FFFCF1;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--line);
+    }
+    .ea-toggle input { accent-color: var(--accent); }
+
+    /* Formulas section */
+    .formulas {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .formula-row {
+      padding: 6px 8px;
+      border-radius: 3px;
+      background: #FBF6E8;
+      border-left: 2px solid var(--hint);
+    }
+    .formula-row.warn {
+      border-left-color: var(--accent);
+      background: #FFF3EA;
+    }
+    .formula-row.warn .label {
+      color: var(--accent);
+    }
+    .formula-row .label {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+    .formula-row .eq {
+      color: var(--line);
+    }
+
+    /* Status footer */
+    .ea-status {
+      grid-area: status;
+      padding: 10px 28px;
+      background: var(--board);
+      border-top: 1px dashed var(--hint);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--chalk);
+      flex-wrap: wrap;
+    }
+    .ea-status .map {
+      font-family: 'D2Coding', monospace;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-status .hint {
+      margin-left: auto;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+
+    /* Definition modal */
+    .def-modal {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: 320px;
+      background: var(--board);
+      border: 1px solid var(--accent);
+      box-shadow: 4px 4px 0 rgba(199, 93, 44, 0.18);
+      border-radius: 4px;
+      padding: 16px 18px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .def-modal.hidden { display: none; }
+    .def-modal h4 {
+      margin: 0;
+      font-size: 13px;
+      color: var(--accent);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.6px;
+    }
+    .def-modal .body {
+      font-size: 13px;
+      color: var(--chalk);
+      line-height: 1.6;
+    }
+    .def-modal .close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">y <span class="eq">=</span> a<sup>x</sup> 와 y <span class="eq">=</span> log<sub>a</sub> x 의 대칭</h1>
+      <p class="ea-subtitle">지수함수의 역함수가 로그함수 — 직선 y = x 에 대해 거울처럼 마주본다</p>
+      <span class="meta">대수 · 지수함수와 로그함수 · 로그함수</span>
+    </header>
+
+    <main class="ea-stage">
+      <div class="stage-frame">
+        <canvas id="canvas"></canvas>
+        <div class="stage-overlay">
+          <div class="legend">
+            <span><span class="swatch exp"></span> y = a<sup>x</sup></span>
+            <span><span class="swatch log"></span> y = log<sub>a</sub> x</span>
+            <span id="sym-legend"><span class="swatch sym"></span> y = x</span>
+          </div>
+          <div id="hint-overlay">곡선 위 점을 드래그해 보세요 — 대칭점이 깜빡입니다.</div>
+        </div>
+
+        <div class="def-modal hidden" id="def-modal">
+          <button class="close" id="def-close" aria-label="닫기">×</button>
+          <h4>로그의 정의</h4>
+          <div class="body">
+            <div id="def-eq-1"></div>
+            <p style="margin: 8px 0 0 0; font-size: 12.5px; color: var(--muted);">
+              "<i>a 의 몇 제곱이 x 인가?</i>" 에 대한 답이 <b>log<sub>a</sub> x</b> 다.
+              지수의 역연산이라는 뜻.
+            </p>
+            <div id="def-eq-2" style="margin-top: 6px;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="wb-card">
+        <h3>밑 a 조절</h3>
+        <div class="ea-control-group ea-slider">
+          <div class="row">
+            <label for="a-slider">a (밑)</label>
+            <span class="val" id="a-val">2.00</span>
+          </div>
+          <input type="range" id="a-slider" min="1.10" max="5.00" step="0.05" value="2.00" />
+        </div>
+        <div class="ea-toggle">
+          <input type="checkbox" id="a-lt-1" />
+          <label for="a-lt-1">a &lt; 1 모드 (0.1 ~ 0.9)</label>
+        </div>
+        <div class="jump-row">
+          <button class="ea-btn" data-jump="2">a = 2</button>
+          <button class="ea-btn" data-jump="e">a = e ≈ 2.718</button>
+          <button class="ea-btn" data-jump="10">a = 10</button>
+        </div>
+      </div>
+
+      <div class="wb-card">
+        <h3>표시 옵션</h3>
+        <div class="ea-toggle">
+          <input type="checkbox" id="show-sym" checked />
+          <label for="show-sym">y = x 대칭선 (Space)</label>
+        </div>
+        <div class="ea-toggle">
+          <input type="checkbox" id="show-def" />
+          <label for="show-def">로그 정의 카드</label>
+        </div>
+      </div>
+
+      <div class="wb-card formulas" id="formulas">
+        <h3>공식 모음</h3>
+        <div class="formula-row">
+          <div class="label">정의</div>
+          <div class="eq" id="eq-def"></div>
+        </div>
+        <div class="formula-row">
+          <div class="label">곱 → 합</div>
+          <div class="eq" id="eq-prod"></div>
+        </div>
+        <div class="formula-row">
+          <div class="label">거듭제곱 → 곱</div>
+          <div class="eq" id="eq-pow"></div>
+        </div>
+        <div class="formula-row">
+          <div class="label">밑 변환</div>
+          <div class="eq" id="eq-base"></div>
+        </div>
+        <div class="formula-row">
+          <div class="label">항등</div>
+          <div class="eq" id="eq-id"></div>
+        </div>
+        <div class="formula-row warn">
+          <div class="label">⚠ 흔한 오류</div>
+          <div class="eq" id="eq-warn"></div>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <span>현재 점:</span>
+      <span class="map" id="point-map">(x, a^x) ↦ (a^x, x)</span>
+      <span class="hint">키보드: ← →  a 미세 / Shift+← → 큰 폭 / Space 대칭선 / R 리셋 / 1·2·3 점프</span>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

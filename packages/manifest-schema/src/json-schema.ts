@@ -109,6 +109,7 @@ export const eduappManifestJsonSchema = {
         minorUnit: { type: "string" },
       },
     },
+    audience: { enum: ["teacher", "students", "shared"] },
     engines: {
       type: "object",
       required: ["tame"],

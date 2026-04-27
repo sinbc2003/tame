@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>미분계수에서 도함수로 — 접선의 기울기</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 8px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header header"
+        "stage controls"
+        "status controls";
+      height: 100vh;
+      gap: 0;
+    }
+
+    .ea-header {
+      grid-area: header;
+      padding: 14px 20px 10px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 18px;
+      color: var(--curve);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .ea-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .ea-stage {
+      grid-area: stage;
+      padding: 14px 14px 8px 14px;
+      display: flex;
+      gap: 12px;
+      min-height: 0;
+    }
+    .canvas-card {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.06);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .canvas-card .label {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 6px 4px 6px;
+      font-weight: 600;
+    }
+    canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: 4px;
+      display: block;
+    }
+
+    .ea-controls {
+      grid-area: controls;
+      padding: 16px 18px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .ea-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .ea-tab {
+      flex: 1;
+      padding: 8px 6px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .ea-tab.active {
+      background: var(--surface);
+      color: var(--curve);
+      box-shadow: 0 1px 2px rgba(62, 44, 27, 0.08);
+    }
+
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .ea-slider input[type=range] { width: 100%; accent-color: var(--accent); }
+
+    .func-toggle {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 6px;
+    }
+    .func-toggle button {
+      flex: 1;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: 'D2Coding', monospace;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .func-toggle button.active {
+      background: var(--surface);
+      color: var(--curve);
+      font-weight: 700;
+    }
+
+    .ea-btn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { background: var(--curve); border-color: var(--curve); }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-row .ea-btn { flex: 1; }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .formula-block {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .formula-block .caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .ea-status {
+      grid-area: status;
+      padding: 8px 24px 12px 24px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .ea-status .stat strong {
+      color: var(--curve);
+      font-family: 'D2Coding', monospace;
+      margin-left: 4px;
+    }
+    .ea-status .stat .em {
+      color: var(--accent);
+      font-family: 'D2Coding', monospace;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .key {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      margin: 0 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">미분계수에서 도함수로 — 접선의 기울기</h1>
+      <p class="ea-subtitle">할선이 접선으로 수렴하는 과정과 도함수가 또 하나의 함수임을 시각으로 본다</p>
+    </header>
+
+    <main class="ea-stage" id="stage">
+      <div class="canvas-card">
+        <div class="label" id="leftLabel">함수 f(x)</div>
+        <canvas id="canvasF"></canvas>
+      </div>
+      <div class="canvas-card hidden" id="rightCard">
+        <div class="label">도함수 f'(x)</div>
+        <canvas id="canvasD"></canvas>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="ea-tabs" role="tablist">
+        <button class="ea-tab active" data-mode="1">할선 → 접선</button>
+        <button class="ea-tab" data-mode="2">접선 슬라이더</button>
+        <button class="ea-tab" data-mode="3">도함수 그래프</button>
+      </div>
+
+      <div class="ea-control-group">
+        <span class="label">함수 선택</span>
+        <div class="func-toggle" id="funcToggle">
+          <button data-fn="square" class="active">f(x) = x²</button>
+          <button data-fn="cube">f(x) = x³</button>
+          <button data-fn="sin">f(x) = sin x</button>
+        </div>
+      </div>
+
+      <div class="ea-control-group">
+        <div class="row">
+          <span class="label">접점 a</span>
+          <span class="val" id="aVal">1.00</span>
+        </div>
+        <div class="ea-slider"><input type="range" id="aSlider" min="-3" max="3" step="0.01" value="1" /></div>
+      </div>
+
+      <div class="ea-control-group" id="hGroup">
+        <div class="row">
+          <span class="label">증분 h</span>
+          <span class="val" id="hVal">1.00</span>
+        </div>
+        <div class="ea-slider"><input type="range" id="hSlider" min="-2" max="2" step="0.01" value="1" /></div>
+        <div class="btn-row">
+          <button class="ea-btn primary" id="playBtn">자동 감소 ▶</button>
+          <button class="ea-btn" id="zoomBtn">줌인</button>
+        </div>
+        <div class="hint">h를 줄여보면 두 점 사이 할선이 점점 접선과 같아진다. <span class="key">Space</span>로 자동 감소.</div>
+      </div>
+
+      <div class="ea-control-group" id="derivToggleGroup">
+        <label class="ea-toggle">
+          <input type="checkbox" id="showDeriv" />
+          도함수 그래프 함께 표시
+        </label>
+        <label class="ea-toggle">
+          <input type="checkbox" id="showCritical" checked />
+          f'(x) = 0 자리에 점선 (극값)
+        </label>
+      </div>
+
+      <div class="formula-block">
+        <div class="caption">평균변화율</div>
+        <div id="eqAvg"></div>
+      </div>
+      <div class="formula-block">
+        <div class="caption">미분계수의 정의</div>
+        <div id="eqDef"></div>
+      </div>
+      <div class="formula-block" id="tangentEqBox">
+        <div class="caption">접선의 방정식</div>
+        <div id="eqTangent"></div>
+      </div>
+
+      <div class="hint">
+        키 <span class="key">1</span><span class="key">2</span><span class="key">3</span> 모드 전환 ·
+        <span class="key">←</span><span class="key">→</span> 미세조정 ·
+        <span class="key">Space</span> 재생 ·
+        <span class="key">R</span> 리셋
+      </div>
+
+      <button class="ea-btn" id="resetBtn">기본값으로 리셋</button>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat">현재 모드<strong id="modeStat">1 · 할선→접선</strong></div>
+      <div class="stat">평균변화율<span class="em" id="avgStat">2.00</span></div>
+      <div class="stat">f'(a)<span class="em" id="dStat">2.00</span></div>
+      <div class="stat">a<strong id="aStat">1.00</strong></div>
+      <div class="stat">h<strong id="hStat">1.00</strong></div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

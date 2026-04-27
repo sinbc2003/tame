@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>리만합과 정적분 — 분할 수가 늘어나면</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FCF8EB;
+      --paper-2: #F3EBD2;
+      --ink: #2D2317;
+      --ink-soft: #4A3A28;
+      --muted: #7A6A52;
+      --grid: rgba(45, 35, 23, 0.08);
+      --grid-strong: rgba(45, 35, 23, 0.16);
+      --accent: #B85A2C;
+      --accent-soft: #D4A35C;
+      --sage: #6B7E4E;
+      --bar: #D4A35C;
+      --bar-neg: #6B7E4E;
+      --bar-edge: #2D2317;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      color: var(--ink);
+      font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(var(--grid-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+    }
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    /* === HEADER === */
+    .ea-header {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1.6fr 1.1fr 1.1fr 1.4fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .ea-header h1.ea-title {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .ea-header .ea-subtitle {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 3px;
+    }
+
+    .row-btn {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 6px 10px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.12s;
+      border-radius: 0;
+    }
+    .ea-btn:hover { background: var(--paper-2); }
+    .ea-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .ea-btn:active { transform: translate(1px, 1px); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: var(--paper);
+      border-color: var(--accent);
+      font-weight: 700;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+
+    .ea-slider {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ea-slider .vrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+    }
+    .ea-slider .label { color: var(--ink-soft); }
+    .ea-slider .v { color: var(--accent); font-weight: 700; }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ea-toggle input[type=checkbox] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    /* === STAGE === */
+    .ea-stage {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--grid-strong);
+      padding-bottom: 6px;
+    }
+    .stage-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .stage-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .ea-stage canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: block;
+    }
+
+    /* === STATUS / FOOTER === */
+    .ea-status {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) 1.2fr;
+      gap: 10px;
+    }
+    .stat-card {
+      background: rgba(252, 248, 235, 0.92);
+      border: 1px solid var(--ink);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .stat-card .stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stat-card .stat-eq {
+      font-size: 10px;
+      color: var(--ink-soft);
+      min-height: 16px;
+      overflow-x: auto;
+    }
+    .stat-card .stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: inherit;
+      overflow-x: auto;
+    }
+    .stat-card.wide {
+      grid-column: span 1;
+    }
+    .stat-card.note .stat-val {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .ea-formula-block { margin: 4px 0; }
+    .katex { font-size: 1em; }
+    .katex-display { margin: 4px 0; }
+
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .hint kbd {
+      display: inline-block;
+      padding: 0 4px;
+      background: var(--paper-2);
+      border: 1px solid var(--ink);
+      font-family: inherit;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    /* 정의 패널 (스테이지 위 KaTeX) */
+    .defs-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding: 6px 10px;
+      background: var(--paper);
+      border: 1px solid var(--grid-strong);
+      font-size: 11px;
+    }
+    .defs-panel .def-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    .defs-panel .def-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* 모드 토글 그룹 */
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+
+    <!-- HEADER -->
+    <header class="ea-header">
+      <div class="group">
+        <div>
+          <h1 class="ea-title">리만합과 정적분 — 분할 수가 늘어나면</h1>
+          <p class="ea-subtitle">분할 수 n을 키우면 막대의 합이 곡선 아래 넓이로 수렴한다. 좌·우·중점·사다리꼴 4종 비교 + 자동 증가 재생.</p>
+        </div>
+        <div class="hint" style="margin-top:auto;">
+          <kbd>1</kbd>~<kbd>4</kbd> 리만합 종류 ·
+          <kbd>↑</kbd>/<kbd>↓</kbd> 함수 ·
+          <kbd>←</kbd>/<kbd>→</kbd> n ·
+          <kbd>Shift</kbd>+화살표 큰 단위 ·
+          <kbd>Space</kbd> 자동 증가 ·
+          <kbd>R</kbd> 리셋
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">함수 f(x)</div>
+        <div class="row-btn" id="funcRow">
+          <button class="ea-btn active" data-fn="sq">x²</button>
+          <button class="ea-btn" data-fn="sin">sin x</button>
+          <button class="ea-btn" data-fn="sqrt">√x</button>
+          <button class="ea-btn" data-fn="inv">1/x</button>
+          <button class="ea-btn" data-fn="parab">−x²+4</button>
+        </div>
+        <div class="ea-slider">
+          <div class="vrow"><span class="label">구간 a</span><span class="v" id="aVal">0.00</span></div>
+          <input type="range" id="aSlider" min="-2" max="6" step="0.1" value="0" />
+        </div>
+        <div class="ea-slider">
+          <div class="vrow"><span class="label">구간 b</span><span class="v" id="bVal">2.00</span></div>
+          <input type="range" id="bSlider" min="-2" max="6" step="0.1" value="2" />
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">분할 수 n</div>
+        <div class="ea-slider">
+          <div class="vrow"><span class="label">n (log scale)</span><span class="v" id="nVal">10</span></div>
+          <input type="range" id="nSlider" min="0" max="1000" step="1" value="500" />
+        </div>
+        <div class="group-label" style="margin-top:6px;">리만합 종류</div>
+        <div class="mode-row" id="modeRow">
+          <button class="ea-btn active" data-mode="left">좌끝점</button>
+          <button class="ea-btn" data-mode="right">우끝점</button>
+          <button class="ea-btn" data-mode="mid">중점</button>
+          <button class="ea-btn" data-mode="trap">사다리꼴</button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="ea-btn primary" id="playBtn">▶ n 자동 증가 (4 → 1000)</button>
+        <label class="ea-toggle">
+          <input type="checkbox" id="signToggle" checked />
+          음수 영역 부호 표시 (f &lt; 0)
+        </label>
+        <label class="ea-toggle">
+          <input type="checkbox" id="exactToggle" checked />
+          정확값(곡선 아래) 음영
+        </label>
+        <label class="ea-toggle">
+          <input type="checkbox" id="compareToggle" />
+          4종 동시 비교 (얇은 윤곽)
+        </label>
+      </div>
+    </header>
+
+    <!-- STAGE -->
+    <main class="ea-stage">
+      <div class="stage-header">
+        <span class="stage-title">좌표평면 + f(x) + 리만 막대</span>
+        <span class="stage-meta" id="stageMeta">—</span>
+      </div>
+      <div class="defs-panel">
+        <div class="def-cell">
+          <span class="def-label">함수</span>
+          <div id="eqFunc"></div>
+        </div>
+        <div class="def-cell">
+          <span class="def-label">리만합 (정의)</span>
+          <div id="eqRiemann"></div>
+        </div>
+        <div class="def-cell">
+          <span class="def-label">정적분 (극한)</span>
+          <div id="eqInt"></div>
+        </div>
+      </div>
+      <canvas id="canvas"></canvas>
+    </main>
+
+    <!-- STATUS -->
+    <footer class="ea-status">
+      <div class="stat-card">
+        <span class="stat-label">분할 수 n</span>
+        <div class="stat-eq" id="eqN"></div>
+        <span class="stat-val" id="valN">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">분할 폭 Δx</span>
+        <div class="stat-eq" id="eqDx"></div>
+        <span class="stat-val" id="valDx">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">리만합 (현재)</span>
+        <div class="stat-eq" id="eqMode"></div>
+        <span class="stat-val" id="valSum">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">정확값 ∫</span>
+        <div class="stat-eq" id="eqFTC"></div>
+        <span class="stat-val" id="valExact">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">오차 |S − ∫|</span>
+        <div class="stat-eq" id="eqProp"></div>
+        <span class="stat-val" id="valErr">—</span>
+      </div>
+      <div class="stat-card note">
+        <span class="stat-label">n → ∞ 안내</span>
+        <div class="stat-eq" id="eqLim"></div>
+        <span class="stat-val" id="hintConv">분할을 늘릴수록 리만합은 정적분으로 수렴합니다.</span>
+      </div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

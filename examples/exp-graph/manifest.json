@@ -1,0 +1,62 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.exp-graph",
+  "name": "지수함수 — y = a·b^x 변환",
+  "shortDescription": "y = a·b^(x−p) + q의 a·b·p·q를 슬라이더로 조작하며 지수함수의 형태·점근선·대칭을 시연",
+  "description": "교사가 수업 중에 띄워놓고 a, b, p, q 네 변수를 직접 움직이며 지수함수의 그래프 변환을 시연하기 위한 도구다. 기준 곡선 y = b^x를 회색으로 함께 띄워 비교하고, b ↔ 1/b 버튼으로 y축 대칭이 어떻게 일어나는지 즉시 보여준다. 점근선 y = q를 빨간 점선으로 표시해 평행이동 q의 의미를 가시화한다.\n\n적용 단원: 고교 대수 / 지수함수와 로그함수 / 지수함수 — 그래프의 형태와 평행이동 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "지수함수",
+    "그래프",
+    "점근선",
+    "평행이동",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "majorUnit": "지수함수와 로그함수",
+    "minorUnit": "지수함수"
+  }
+}
