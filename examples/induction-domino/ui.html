@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>수학적 귀납법 — 도미노로 보는 무한 증명</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype B — Neo-Brutalist */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FFFCF5;
+      --paper-2: #EFE7D2;
+      --ink: #1A1A1A;
+      --hot: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --soft: #B89A6F;
+      --line: #1A1A1A;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 8px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      height: 100vh;
+      gap: 18px;
+      padding: 18px;
+    }
+    .ea-stage {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 14px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .ea-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 3px solid var(--ink);
+    }
+    .ea-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      opacity: 0.7;
+    }
+    .step-pill {
+      display: inline-block;
+      background: var(--sage);
+      color: var(--paper);
+      padding: 4px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid var(--line);
+    }
+
+    /* scenario tabs */
+    .ea-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .ea-tab {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 6px 6px 0 var(--line);
+      padding: 10px 8px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 80ms ease, box-shadow 80ms ease;
+      font-family: inherit;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ea-tab:hover { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 var(--line); }
+    .ea-tab:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--line); }
+    .ea-tab.active {
+      background: var(--mustard);
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    .ea-tab .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      opacity: 0.7;
+    }
+    .ea-tab .frm { font-weight: 700; font-size: 13px; }
+
+    /* Canvas */
+    .canvas-wrap {
+      position: relative;
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      min-height: 0;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Status bar */
+    .ea-status {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 6px 6px 0 var(--line);
+      padding: 10px 14px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+    }
+    .ea-status .chip {
+      background: var(--paper-2);
+      border: 2px solid var(--line);
+      padding: 4px 8px;
+    }
+    .ea-status .chip strong { color: var(--hot); margin-left: 4px; }
+    .ea-status .verdict {
+      background: var(--sage);
+      color: var(--paper);
+      border: 2px solid var(--line);
+      padding: 4px 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ea-status .verdict.fail { background: var(--hot); }
+
+    /* Controls panel */
+    .ea-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .panel {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 16px;
+    }
+    .panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .panel .formula-display {
+      font-size: 16px;
+      line-height: 1.6;
+      padding: 6px 0;
+    }
+
+    .ea-control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .ea-control-group:last-child { margin-bottom: 0; }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      outline: none;
+      margin: 6px 0 4px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px; height: 22px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 22px; height: 22px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    /* Radio group */
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 3px solid var(--line);
+      background: var(--paper-2);
+      cursor: pointer;
+      user-select: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .radio-item.on { background: var(--mustard); }
+    .radio-item .dot {
+      width: 16px; height: 16px;
+      border: 3px solid var(--line);
+      background: var(--paper);
+      flex-shrink: 0;
+      position: relative;
+      border-radius: 50%;
+    }
+    .radio-item.on .dot::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: var(--ink);
+      border-radius: 50%;
+    }
+    .radio-item .ex-frm {
+      flex: 1;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 3px solid var(--line);
+      background: var(--paper-2);
+      cursor: pointer;
+      user-select: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ea-toggle.on { background: var(--mustard); }
+    .ea-toggle .box {
+      width: 18px; height: 18px;
+      border: 3px solid var(--line);
+      background: var(--paper);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .ea-toggle.on .box::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: var(--ink);
+    }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ea-btn {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--line);
+      box-shadow: 5px 5px 0 var(--line);
+      border-radius: 0;
+      padding: 10px 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      transition: transform 60ms ease, box-shadow 60ms ease;
+    }
+    .ea-btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--line); }
+    .ea-btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--line); }
+    .ea-btn.primary { background: var(--hot); color: var(--paper); }
+    .ea-btn.full { grid-column: span 2; }
+
+    .ea-formula-block {
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .substituted {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      padding: 10px 12px;
+    }
+    .substituted .lhs { color: var(--ink); font-weight: 700; }
+    .substituted .rhs { color: var(--hot); font-weight: 700; }
+
+    .hint {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      opacity: 0.7;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+    }
+    .legend .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid var(--line);
+      padding: 6px 8px;
+    }
+    .legend .swatch {
+      width: 14px; height: 14px;
+      border: 2px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .proof-card {
+      border: 4px dashed var(--line);
+      padding: 12px;
+      margin-top: 8px;
+      background: var(--paper);
+    }
+    .proof-card .step-title {
+      font-family: 'D2Coding', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+      color: var(--hot);
+    }
+    .proof-card .step-block {
+      margin-bottom: 10px;
+    }
+    .proof-card .step-block:last-child { margin-bottom: 0; }
+    .proof-card .desc {
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0 0 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <div class="ea-stage">
+      <header class="ea-header">
+        <span class="badge">EDUSHIN · TIER1</span>
+        <h1 class="ea-title">수학적 귀납법 — 도미노로 보는 무한 증명</h1>
+        <p class="ea-subtitle">수열 단원 동기유발 시연</p>
+        <span class="step-pill" id="scenarioPill">SCN 1 / 4 · 둘 다 만족</span>
+      </header>
+
+      <div class="ea-tabs" id="scenarioTabs">
+        <button class="ea-tab" data-scn="0">
+          <span class="num">SCN 01</span>
+          <span class="frm">둘 다 만족 ✓</span>
+        </button>
+        <button class="ea-tab" data-scn="1">
+          <span class="num">SCN 02</span>
+          <span class="frm">기초 누락 ✗</span>
+        </button>
+        <button class="ea-tab" data-scn="2">
+          <span class="num">SCN 03</span>
+          <span class="frm">귀납 누락 ✗</span>
+        </button>
+        <button class="ea-tab" data-scn="3">
+          <span class="num">SCN 04</span>
+          <span class="frm">간격 변동 ⚠</span>
+        </button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <footer class="ea-status">
+        <span class="chip" id="statusFallen">쓰러진 도미노: <strong>0 / 0</strong></span>
+        <span class="chip" id="statusProp">P(n): -</span>
+        <span class="verdict" id="statusVerdict">대기 중</span>
+      </footer>
+    </div>
+
+    <aside class="ea-controls">
+      <div class="panel">
+        <h2>현재 명제</h2>
+        <div class="formula-display" id="currentProp"></div>
+        <div class="substituted" id="substituted"></div>
+      </div>
+
+      <div class="panel">
+        <h2>예제 명제</h2>
+        <div class="radio-group" id="exampleRadio">
+          <div class="radio-item on" data-ex="0">
+            <span class="dot"></span>
+            <span class="ex-frm" id="exLbl0">P(n): 1+2+⋯+n = n(n+1)/2</span>
+          </div>
+          <div class="radio-item" data-ex="1">
+            <span class="dot"></span>
+            <span class="ex-frm" id="exLbl1">P(n): 1+3+⋯+(2n−1) = n²</span>
+          </div>
+          <div class="radio-item" data-ex="2">
+            <span class="dot"></span>
+            <span class="ex-frm" id="exLbl2">P(n): 1²+2²+⋯+n² = n(n+1)(2n+1)/6</span>
+          </div>
+          <div class="radio-item" data-ex="3">
+            <span class="dot"></span>
+            <span class="ex-frm" id="exLbl3">P(n): 2ⁿ &gt; n  (n ≥ 1)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>도미노 개수</h2>
+        <div class="ea-control-group">
+          <div class="row">
+            <span class="label">N</span>
+            <span class="val" id="nVal">40</span>
+          </div>
+          <input type="range" id="nSlider" min="10" max="80" step="1" value="40" />
+        </div>
+        <div class="btn-row">
+          <button class="ea-btn primary full" id="knockBtn">▶ 첫 도미노 쓰러뜨리기</button>
+          <button class="ea-btn" id="resetBtn">재배치</button>
+          <button class="ea-btn" id="restartBtn">처음부터</button>
+        </div>
+        <div class="hint" style="margin-top:10px">
+          1~4 시나리오 · ←/→ 예제 · Space 쓰러뜨리기 · R 재배치
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>증명 단계 보기</h2>
+        <div class="ea-toggle on" id="proofToggle">
+          <span class="box"></span>
+          <span>기초·귀납 단계 펼치기</span>
+        </div>
+        <div class="proof-card" id="proofCard">
+          <div class="step-block">
+            <div class="step-title">▌ 기초 (Basis)</div>
+            <p class="desc">n = 1일 때 명제가 참임을 직접 확인.</p>
+            <div id="proofBasis"></div>
+          </div>
+          <div class="step-block">
+            <div class="step-title">▌ 귀납 (Inductive Step)</div>
+            <p class="desc">P(k) 참 가정 → P(k+1) 참을 식 변형으로 보임.</p>
+            <div id="proofInductive"></div>
+          </div>
+          <div class="step-block">
+            <div class="step-title">▌ 결론</div>
+            <div id="proofConclusion"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>색 영역</h2>
+        <div class="legend">
+          <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>서있는 도미노</span></div>
+          <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>쓰러진 도미노</span></div>
+          <div class="item"><span class="swatch" style="background:var(--sage)"></span><span>결론 라벨</span></div>
+          <div class="item"><span class="swatch" style="background:var(--soft)"></span><span>바닥선</span></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

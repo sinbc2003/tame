@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>만델브로 집합 — 자기유사성과 무한</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  /* Archetype D — 모노 그리드 */
+  :root {
+    --bg: #F5EFE0;
+    --paper: #FCF8EB;
+    --paper-soft: rgba(252, 248, 235, 0.92);
+    --ink: #2D2317;
+    --ink-soft: #5A4A35;
+    --muted: #8B7355;
+    --grid: rgba(45, 35, 23, 0.08);
+    --grid-strong: rgba(45, 35, 23, 0.16);
+    --accent: #B85A2C;
+    --curve: #6B4F2E;
+    --highlight: #D4A35C;
+    --soft: #B89A6F;
+    --sage: #6B7E4E;
+    --line: #2D2317;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+    background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+  }
+  .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+  .katex { font-size: 1.0em; }
+  .katex-display { margin: 6px 0; }
+
+  .root {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+  }
+
+  /* 헤더 */
+  .ea-header {
+    padding: 10px 18px 8px 18px;
+    border-bottom: 1px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: var(--paper-soft);
+  }
+  .ea-title {
+    margin: 0;
+    font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    text-transform: uppercase;
+  }
+  .ea-subtitle {
+    margin: 0;
+    font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* 본문 */
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 14px;
+    padding: 14px;
+    min-height: 0;
+  }
+
+  /* 스테이지 */
+  .ea-stage {
+    background: var(--paper-soft);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .stage-head {
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--ink);
+    background: rgba(45, 35, 23, 0.04);
+  }
+  .stage-title {
+    font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stage-sub {
+    font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  canvas.grabbing { cursor: grabbing; }
+
+  /* 진행 표시 */
+  .progress-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: rgba(45, 35, 23, 0.08);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.06s linear;
+  }
+
+  /* 컨트롤 */
+  .ea-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .panel {
+    background: var(--paper-soft);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+  }
+  .panel-head {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--ink);
+    background: rgba(45, 35, 23, 0.04);
+  }
+  .panel-title {
+    font-family: 'D2Coding', 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .panel-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* 슬라이더 */
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px;
+  }
+  .field-label {
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .field-val {
+    font-family: 'D2Coding', monospace;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--ink);
+    border-radius: 0;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 0;
+    background: var(--accent);
+    border: 1px solid var(--ink);
+    cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    border-radius: 0;
+    background: var(--accent);
+    border: 1px solid var(--ink);
+    cursor: pointer;
+  }
+
+  /* 버튼 */
+  .row { display: flex; gap: 6px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn {
+    padding: 8px 6px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+    font-family: 'D2Coding', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    border-radius: 0;
+    transition: background 0.12s;
+    flex: 1;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg); }
+  .btn.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--ink);
+  }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .fav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+  .fav-btn {
+    padding: 7px 5px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    color: var(--ink);
+    text-align: left;
+    border-radius: 0;
+    transition: background 0.1s;
+  }
+  .fav-btn:hover { background: var(--bg); }
+  .fav-btn .key {
+    display: inline-block;
+    width: 14px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .fav-btn small {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 2px;
+    margin-left: 18px;
+  }
+
+  /* 정의 */
+  .def-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .def-item {
+    padding: 8px 10px;
+    border-left: 2px solid var(--ink);
+    background: rgba(45, 35, 23, 0.03);
+  }
+  .def-name {
+    font-family: 'D2Coding', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .def-eq { color: var(--ink); }
+
+  /* 상태 (footer) */
+  .ea-status {
+    padding: 8px 18px;
+    border-top: 1px solid var(--ink);
+    background: var(--paper-soft);
+    font-family: 'D2Coding', monospace;
+    font-size: 11px;
+    color: var(--ink);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .status-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .status-key {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .status-val {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .hint {
+    padding: 8px 10px;
+    background: rgba(212, 163, 92, 0.10);
+    border-left: 2px solid var(--highlight);
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    font-family: 'D2Coding', monospace;
+    font-size: 10px;
+    color: var(--ink);
+  }
+
+  .ea-controls::-webkit-scrollbar { width: 6px; }
+  .ea-controls::-webkit-scrollbar-thumb { background: var(--soft); border-radius: 0; }
+
+  /* 클릭 점 표시 */
+  .click-marker {
+    position: absolute;
+    width: 12px; height: 12px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 1px var(--paper);
+  }
+</style>
+</head>
+<body>
+<div class="root ea-root ea-layout-quad">
+
+  <header class="ea-header">
+    <h1 class="ea-title">만델브로 집합 · z² + c</h1>
+    <p class="ea-subtitle" id="headerSub">자기유사성·복소수·반복 — 줌하며 무한 복잡성을 체감</p>
+  </header>
+
+  <div class="body">
+
+    <!-- 스테이지 -->
+    <main class="ea-stage">
+      <div class="stage-head">
+        <span class="stage-title" id="stageTitle">복소평면 · 만델브로 집합</span>
+        <span class="stage-sub" id="stageSub">휠/+− 줌 · 클릭 줌인 · Shift+클릭 궤적</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="canvas"></canvas>
+        <div class="click-marker" id="clickMarker" style="display:none"></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </main>
+
+    <!-- 컨트롤 -->
+    <aside class="ea-controls">
+
+      <!-- 줌·반복 -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">[1] 줌 · 반복</span></div>
+        <div class="panel-body">
+          <div class="row">
+            <button class="btn" id="zoomInBtn">＋ 줌인</button>
+            <button class="btn" id="zoomOutBtn">－ 줌아웃</button>
+            <button class="btn" id="resetBtn">처음으로</button>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">반복 횟수 N</span>
+              <span class="field-val" id="iterVal">120</span>
+            </div>
+            <input id="iterSlider" type="range" min="50" max="500" step="10" value="120"/>
+          </div>
+          <div class="hint">
+            깊이 줌인할수록 발산이 늦은 점들의 차이가 미세해집니다.
+            반복 횟수를 늘리면 더 많은 디테일이 드러납니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 즐겨찾기 -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">[2] 위치 즐겨찾기</span></div>
+        <div class="panel-body">
+          <div class="fav-grid" id="favGrid">
+            <button class="fav-btn" data-fav="0"><span class="key">1</span>해마 골짜기<small>Seahorse Valley</small></button>
+            <button class="fav-btn" data-fav="1"><span class="key">2</span>코끼리 골짜기<small>Elephant Valley</small></button>
+            <button class="fav-btn" data-fav="2"><span class="key">3</span>미니 만델브로<small>Mini-Mandelbrot</small></button>
+            <button class="fav-btn" data-fav="3"><span class="key">4</span>나선<small>Spiral</small></button>
+            <button class="fav-btn" data-fav="4"><span class="key">5</span>삼중 나선<small>Triple Spiral</small></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 정의 -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">[3] 정의 · 핵심 식</span></div>
+        <div class="panel-body">
+          <div class="def-list">
+            <div class="def-item">
+              <div class="def-name">반복식</div>
+              <div class="def-eq" id="defIter"></div>
+            </div>
+            <div class="def-item">
+              <div class="def-name">발산 판정</div>
+              <div class="def-eq" id="defDiv"></div>
+            </div>
+            <div class="def-item">
+              <div class="def-name">복소수 거듭제곱</div>
+              <div class="def-eq" id="defPow"></div>
+            </div>
+            <div class="def-item">
+              <div class="def-name">집합 멤버십</div>
+              <div class="def-eq" id="defMem"></div>
+            </div>
+            <div class="def-item">
+              <div class="def-name">초기값</div>
+              <div class="def-eq" id="defInit"></div>
+            </div>
+            <div class="def-item">
+              <div class="def-name">자기유사성</div>
+              <div class="def-eq" style="font-size:12px;color:var(--ink-soft);line-height:1.5">
+                만델브로 경계는 어떤 스케일로 줌해도 새로운 미니 복제와 끝없는 복잡한 구조가 드러납니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 클릭한 점 c -->
+      <div class="panel" id="orbitPanel" style="display:none">
+        <div class="panel-head"><span class="panel-title">[4] 클릭한 점 c · 반복 궤적</span></div>
+        <div class="panel-body">
+          <div class="def-item">
+            <div class="def-name">현재 c</div>
+            <div class="def-eq" id="orbitC"></div>
+          </div>
+          <div class="def-item">
+            <div class="def-name">결과</div>
+            <div class="def-eq" id="orbitResult"></div>
+          </div>
+          <div class="def-item" id="orbitTraceItem">
+            <div class="def-name">처음 6항</div>
+            <div class="def-eq mono" id="orbitTrace" style="font-size:11px;line-height:1.7"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint">
+        <strong>키보드</strong>:
+        <span class="kbd">+</span><span class="kbd">−</span> 줌 ·
+        <span class="kbd">←↑→↓</span> 이동 ·
+        <span class="kbd">1</span>~<span class="kbd">5</span> 즐겨찾기 ·
+        <span class="kbd">R</span> 리셋 ·
+        <span class="kbd">[</span><span class="kbd">]</span> 반복 횟수
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- 상태 -->
+  <footer class="ea-status">
+    <div class="status-cell">
+      <span class="status-key">중심</span>
+      <span class="status-val" id="stCenter">−0.5 + 0i</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-key">반경</span>
+      <span class="status-val" id="stRange">2.000</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-key">줌 배율</span>
+      <span class="status-val" id="stZoom">×1</span>
+    </div>
+    <div class="status-cell">
+      <span class="status-key">반복 N</span>
+      <span class="status-val" id="stIter">120</span>
+    </div>
+  </footer>
+
+</div>
+<script src="main.js"></script>
+</body>
+</html>

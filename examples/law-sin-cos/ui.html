@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>사인법칙·코사인법칙 — 일반 삼각형 풀기</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --accent: #C75D2C;        /* 테라코타 */
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --muted: #8B7355;
+      --ink: #2A2520;
+
+      --c-side-a: #C75D2C;       /* 변 a (BC) — 테라코타 */
+      --c-side-b: #6B7E4E;       /* 변 b (CA) — 세이지 */
+      --c-side-c: #A57F4C;       /* 변 c (AB) — 카멜 */
+      --c-circ:   #8B7355;       /* 외접원 — 베이지 */
+      --c-foot:   #6B4F2E;       /* 수선 */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .katex { font-size: 1.05em; color: var(--line); }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr 340px;
+      grid-template-areas:
+        "header header"
+        "stage controls"
+        "status status";
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* Header */
+    .ea-header {
+      grid-area: header;
+      padding: 16px 28px 12px 28px;
+      background: var(--board);
+      border-bottom: 1px dashed var(--hint);
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.2px;
+    }
+    .ea-title .eq {
+      color: var(--accent);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      margin: 0 4px;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-header .meta {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--hint);
+    }
+
+    /* Stage */
+    .ea-stage {
+      grid-area: stage;
+      padding: 16px 22px;
+      overflow: hidden;
+      position: relative;
+    }
+    .stage-frame {
+      width: 100%;
+      height: 100%;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #canvas.dragging { cursor: grabbing; }
+
+    .stage-overlay {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      pointer-events: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+    .stage-overlay .legend {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .stage-overlay .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stage-overlay .legend .swatch {
+      width: 14px;
+      height: 2.5px;
+      display: inline-block;
+    }
+    .stage-overlay .legend .a { background: var(--c-side-a); }
+    .stage-overlay .legend .b { background: var(--c-side-b); }
+    .stage-overlay .legend .c { background: var(--c-side-c); }
+    .stage-overlay .legend .o { background: var(--c-circ); }
+    .stage-overlay .mode-tag {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 8px;
+      background: #FFF3EA;
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .stage-overlay .sel-tag {
+      margin-left: 8px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Controls */
+    .ea-controls {
+      grid-area: controls;
+      padding: 16px 22px 16px 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wb-card {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wb-card h3 {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    /* Mode tabs */
+    .ea-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ea-tabs label {
+      display: flex;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .ea-tabs label:hover { background: #FBF6E8; }
+    .ea-tabs label.active {
+      background: #FFFCF1;
+      border-color: var(--accent);
+    }
+    .ea-tabs label.active .mode-num { color: var(--accent); }
+    .ea-tabs input[type="radio"] {
+      display: none;
+    }
+    .ea-tabs .mode-num {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      color: var(--hint);
+      letter-spacing: 0.5px;
+      flex: 0 0 auto;
+      width: 24px;
+      padding-top: 1px;
+    }
+    .ea-tabs .mode-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .ea-tabs .mode-ttl {
+      font-weight: 700;
+      color: var(--line);
+      font-size: 13px;
+    }
+    .ea-tabs .mode-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--line);
+    }
+    .ea-toggle input { accent-color: var(--accent); }
+    .ea-toggle .key {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      background: #FBF6E8;
+      padding: 1px 5px;
+      border-radius: 2px;
+      border: 1px solid var(--hint-soft);
+    }
+
+    .ea-btn {
+      padding: 6px 11px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      transition: background 0.12s ease;
+    }
+    .ea-btn:hover:not(:disabled) { background: #FBF6E8; }
+    .ea-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover:not(:disabled) { background: #B04F22; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Numeric input fields */
+    .num-grid {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 6px 8px;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .num-grid label.k {
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+    .num-grid input[type="number"] {
+      padding: 4px 7px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 3px;
+      background: var(--bg);
+      color: var(--line);
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      width: 100%;
+    }
+    .num-grid input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--board);
+    }
+    .input-hint {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      margin-top: 2px;
+    }
+
+    /* Formulas */
+    .formulas {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .formula-row {
+      padding: 5px 10px;
+      border-radius: 3px;
+      background: #FBF6E8;
+      border-left: 2px solid var(--hint);
+      font-size: 12px;
+    }
+    .formula-row.active {
+      border-left-color: var(--accent);
+      background: #FFF3EA;
+    }
+    .formula-row.active .label { color: var(--accent); }
+    .formula-row .label {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.4px;
+      margin-bottom: 1px;
+    }
+    .formula-row .eq { color: var(--line); }
+
+    /* Status */
+    .ea-status {
+      grid-area: status;
+      padding: 8px 28px 10px 28px;
+      background: var(--board);
+      border-top: 1px dashed var(--hint);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--chalk);
+    }
+    .meas-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+    }
+    .meas-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 3px 8px;
+      background: #FBF6E8;
+      border-left: 2px solid var(--hint);
+      border-radius: 0 3px 3px 0;
+    }
+    .meas-item.a { border-left-color: var(--c-side-a); }
+    .meas-item.b { border-left-color: var(--c-side-b); }
+    .meas-item.c { border-left-color: var(--c-side-c); }
+    .meas-item.r { border-left-color: var(--c-circ); }
+    .meas-item.s { border-left-color: var(--accent); }
+    .meas-item .name { color: var(--muted); font-size: 10px; }
+    .meas-item .val { color: var(--line); font-weight: 700; font-size: 12.5px; }
+    .triangle-type {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 13px;
+      padding: 4px 10px;
+      background: #FFF3EA;
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+    }
+    .hint {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">사인법칙 <span class="eq">·</span> 코사인법칙 <span class="eq">—</span> 일반 삼각형 풀기</h1>
+      <p class="ea-subtitle">꼭짓점을 드래그 / 키보드로 이동 — 변·각·외접원·넓이가 동시에 갱신됩니다</p>
+      <span class="meta">고1 · 대수 · 삼각함수의 활용</span>
+    </header>
+
+    <main class="ea-stage">
+      <div class="stage-frame">
+        <canvas id="canvas" tabindex="0" aria-label="일반 삼각형 시각화 캔버스"></canvas>
+        <div class="stage-overlay">
+          <div class="legend">
+            <span><span class="swatch a"></span> 변 a (BC) / 각 A</span>
+            <span><span class="swatch b"></span> 변 b (CA) / 각 B</span>
+            <span><span class="swatch c"></span> 변 c (AB) / 각 C</span>
+            <span><span class="swatch o"></span> 외접원 (반지름 R)</span>
+          </div>
+          <div>
+            <span class="mode-tag" id="mode-tag">모드 1 — 사인법칙 (변과 외접원)</span>
+            <span class="sel-tag">활성 꼭짓점: <span id="sel-vertex">A</span></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="wb-card">
+        <h3>모드 (1·2·3·4)</h3>
+        <div class="ea-tabs" id="mode-list">
+          <label data-mode="1">
+            <input type="radio" name="mode" value="1" checked />
+            <div class="mode-num">M1</div>
+            <div class="mode-body">
+              <div class="mode-ttl">사인법칙 (변과 외접원)</div>
+              <div class="mode-desc">a/sinA = b/sinB = c/sinC = 2R</div>
+            </div>
+          </label>
+          <label data-mode="2">
+            <input type="radio" name="mode" value="2" />
+            <div class="mode-num">M2</div>
+            <div class="mode-body">
+              <div class="mode-ttl">코사인법칙 (SAS · SSS)</div>
+              <div class="mode-desc">a² = b² + c² − 2bc·cosA</div>
+            </div>
+          </label>
+          <label data-mode="3">
+            <input type="radio" name="mode" value="3" />
+            <div class="mode-num">M3</div>
+            <div class="mode-body">
+              <div class="mode-ttl">넓이 공식 3종</div>
+              <div class="mode-desc">½ ab sinC = abc/(4R) = 헤론</div>
+            </div>
+          </label>
+          <label data-mode="4">
+            <input type="radio" name="mode" value="4" />
+            <div class="mode-num">M4</div>
+            <div class="mode-body">
+              <div class="mode-ttl">피타고라스 환원</div>
+              <div class="mode-desc">A=90° 토글 → cos A=0 대입</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="wb-card">
+        <h3>표시 옵션</h3>
+        <label class="ea-toggle">
+          <input type="checkbox" id="t-circle" checked />
+          <span>외접원·중심 O 표시</span>
+          <span class="key">O</span>
+        </label>
+        <label class="ea-toggle">
+          <input type="checkbox" id="t-altitude" />
+          <span>수선·높이 h 표시</span>
+          <span class="key">H</span>
+        </label>
+        <label class="ea-toggle" id="t-rightA-row">
+          <input type="checkbox" id="t-rightA" />
+          <span>각 A를 90°로 (모드 4)</span>
+          <span class="key">P</span>
+        </label>
+      </div>
+
+      <div class="wb-card" id="input-card">
+        <h3>직접 입력 (b, c, A → a)</h3>
+        <div class="num-grid">
+          <label class="k">b =</label>
+          <input type="number" id="in-b" step="0.1" min="0.5" max="14" />
+          <label class="k">c =</label>
+          <input type="number" id="in-c" step="0.1" min="0.5" max="14" />
+          <label class="k">A° =</label>
+          <input type="number" id="in-A" step="1" min="10" max="170" />
+        </div>
+        <div class="btn-row">
+          <button class="ea-btn primary" id="btn-apply">적용 (SAS)</button>
+          <button class="ea-btn" id="btn-fill">현재값 채우기</button>
+        </div>
+        <div class="input-hint">두 변 b, c와 끼인각 A → 코사인법칙으로 a 계산 → 삼각형 그리기</div>
+      </div>
+
+      <div class="wb-card">
+        <h3>프리셋</h3>
+        <div class="btn-row">
+          <button class="ea-btn" data-preset="acute">예각</button>
+          <button class="ea-btn" data-preset="right">직각</button>
+          <button class="ea-btn" data-preset="obtuse">둔각</button>
+          <button class="ea-btn" data-preset="iso">이등변</button>
+        </div>
+        <button class="ea-btn" id="btn-reset" style="margin-top:4px">처음부터 (R)</button>
+      </div>
+
+      <div class="wb-card formulas">
+        <h3>핵심 정리</h3>
+        <div class="formula-row" id="row-sin">
+          <div class="label">사인법칙</div>
+          <div class="eq" id="eq-sin"></div>
+        </div>
+        <div class="formula-row" id="row-cos">
+          <div class="label">코사인법칙 (a² = ...)</div>
+          <div class="eq" id="eq-cos"></div>
+        </div>
+        <div class="formula-row" id="row-area">
+          <div class="label">넓이 3종</div>
+          <div class="eq" id="eq-area"></div>
+        </div>
+        <div class="formula-row" id="row-pyth">
+          <div class="label">피타고라스 환원</div>
+          <div class="eq" id="eq-pyth"></div>
+        </div>
+        <div class="formula-row" id="row-now">
+          <div class="label">지금 이 순간</div>
+          <div class="eq" id="eq-now"></div>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="triangle-type" id="tri-type">예각삼각형</div>
+      <div class="meas-grid">
+        <div class="meas-item a"><span class="name">a (BC)</span><span class="val" id="m-a">—</span></div>
+        <div class="meas-item b"><span class="name">b (CA)</span><span class="val" id="m-b">—</span></div>
+        <div class="meas-item c"><span class="name">c (AB)</span><span class="val" id="m-c">—</span></div>
+        <div class="meas-item a"><span class="name">∠A</span><span class="val" id="m-A">—</span></div>
+        <div class="meas-item b"><span class="name">∠B</span><span class="val" id="m-B">—</span></div>
+        <div class="meas-item c"><span class="name">∠C</span><span class="val" id="m-C">—</span></div>
+        <div class="meas-item r"><span class="name">2R (외접원 지름)</span><span class="val" id="m-2R">—</span></div>
+        <div class="meas-item s"><span class="name">½ab·sinC</span><span class="val" id="m-S1">—</span></div>
+        <div class="meas-item s"><span class="name">abc/(4R)</span><span class="val" id="m-S2">—</span></div>
+        <div class="meas-item s"><span class="name">헤론 √s(s-a)…</span><span class="val" id="m-S3">—</span></div>
+        <div class="meas-item r"><span class="name">R (외접원 반지름)</span><span class="val" id="m-R">—</span></div>
+        <div class="meas-item r"><span class="name">a/sinA</span><span class="val" id="m-asinA">—</span></div>
+      </div>
+      <div class="hint" id="kb-hint">
+        키보드: <b>1·2·3·4</b> 모드 / <b>Tab</b> 활성 꼭짓점 / <b>←→↑↓</b> 이동 / <b>O·H·P</b> 토글 / <b>R</b> 리셋
+      </div>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

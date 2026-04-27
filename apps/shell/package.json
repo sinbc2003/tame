@@ -68,7 +68,10 @@
           ]
         }
       ],
-      "signAndEditExecutable": false
+      "publisherName": "신병철 (edu-shin.com)",
+      "verifyUpdateCodeSignature": true,
+      "signAndEditExecutable": false,
+      "rfc3161TimeStampServer": "http://timestamp.digicert.com"
     },
     "mac": {
       "target": "dmg",

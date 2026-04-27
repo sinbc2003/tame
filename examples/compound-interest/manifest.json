@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.compound-interest",
+  "name": "단리·복리 — 시간이 만드는 차이",
+  "shortDescription": "원금·이자율·기간을 슬라이더로 조작하며 단리(직선)와 복리(지수) 잔액 곡선을 비교하고, 연속복리·72의 법칙까지 시연",
+  "description": "교사가 수업 중에 띄워놓고 단리와 복리의 차이를 시연하기 위한 도구다. 원금 P, 연이율 r, 기간 n을 직접 조작하면 같은 화면에서 단리(직선)·복리(지수)·연속복리(점선) 세 곡선이 동시에 갱신된다. 복리 주기를 연 1회 → 월 1회 → 일 1회 → 연속으로 토글하면 잔액이 점차 e^{rt}로 수렴함을 보일 수 있다. 72의 법칙 토글로 두 배 시점을 자동 마킹해 직관과 실제값을 비교한다.\n\n적용 단원: 고교 경제수학 / 수와 경제 / 수열과 금융 — 등비수열·지수함수와 복리의 연결, 동기유발 시연.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "복리",
+    "단리",
+    "등비수열",
+    "지수함수",
+    "경제수학",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "경제수학",
+    "majorUnit": "수와 경제",
+    "minorUnit": "수열과 금융"
+  }
+}

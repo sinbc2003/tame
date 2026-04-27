@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>순열·조합 — 트리로 보는 경우의 수</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+
+      /* 모드 컬러 */
+      --c-sum: #6B7E4E;     /* 합의 법칙 */
+      --c-prod: #C75D2C;    /* 곱의 법칙 */
+      --c-perm: #A57F4C;    /* 순열 */
+      --c-comb: #D4A35C;    /* 조합 */
+      --c-rep: #6B4F2E;     /* 중복 */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.0em; color: var(--ink); }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "tabs    controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    /* HEADER */
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.05);
+      flex-wrap: wrap;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--curve);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-formula-block {
+      margin-left: auto;
+      padding: 6px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* TABS */
+    .ea-tabs {
+      grid-area: tabs;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .ea-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background 0.12s, border-color 0.12s;
+      box-shadow: 0 1px 2px rgba(62, 44, 27, 0.04);
+    }
+    .ea-tab:hover { background: var(--surface-2); }
+    .ea-tab.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+    .ea-tab .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .ea-tab .frm { font-weight: 700; font-size: 13px; color: var(--curve); }
+    .ea-tab .desc { font-size: 11px; color: var(--muted); }
+    .ea-tab.active .frm { color: var(--accent); }
+
+    /* STAGE */
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .stage-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .legend {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      background: rgba(255, 252, 245, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+      max-width: 50%;
+    }
+    .legend .row { display: flex; align-items: center; gap: 6px; }
+    .legend .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid var(--ink);
+    }
+    .legend .seg {
+      display: inline-block;
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+    }
+    .stage-overlay {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--curve);
+      pointer-events: none;
+    }
+    .stage-overlay strong {
+      color: var(--accent);
+      font-size: 14px;
+      margin-left: 4px;
+    }
+
+    /* CONTROLS */
+    .ea-controls {
+      grid-area: controls;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ea-controls h2 .keys {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--curve);
+    }
+    .ea-control-group .label .desc {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-left: 4px;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    /* segment switcher (sum/prod sub-mode) */
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+      width: 100%;
+    }
+    .seg button {
+      flex: 1;
+      padding: 7px 10px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .seg button.on {
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+    }
+
+    /* labels input */
+    .labels-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      color: var(--curve);
+    }
+    .labels-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+      color: var(--curve);
+    }
+    .ea-toggle input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    .ea-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+    .ea-btn.full { width: 100%; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .formulas {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .formulas-title {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .formula-row {
+      padding: 4px 0;
+      font-size: 13px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .formula-row:last-child { border-bottom: 0; }
+    .formula-row .fname {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .formula-row.live .fname { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* STATUS */
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr 1.6fr;
+      gap: 14px;
+      align-items: center;
+      font-size: 12.5px;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.04);
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      padding: 4px 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .stat .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stat .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat .stat-eq {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .keys {
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .keys kbd {
+      display: inline-block;
+      padding: 0 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--curve);
+    }
+
+    /* SVG tree styling helper classes */
+    .tree-edge { stroke: var(--soft); stroke-width: 1.5; fill: none; }
+    .tree-edge.active { stroke: var(--accent); stroke-width: 2.5; }
+    .tree-edge.dim { stroke: var(--border); stroke-width: 1; }
+    .tree-node circle { stroke: var(--ink); stroke-width: 1.2; }
+    .tree-node text {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 11px;
+      fill: var(--ink);
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+    }
+    .leaf-text {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 11px;
+      fill: var(--curve);
+      text-anchor: middle;
+      dominant-baseline: hanging;
+    }
+    .tree-axis-label {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 11px;
+      fill: var(--muted);
+      text-anchor: end;
+    }
+    .tree-step-pill {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      fill: var(--muted);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">순열·조합 — 트리로 보는 경우의 수</h1>
+        <p class="ea-subtitle">합·곱 법칙 → 순열 → 조합 → 중복까지, 가지치기로 직관 확보</p>
+      </div>
+      <div class="ea-formula-block" id="formula-main"></div>
+    </header>
+
+    <div class="ea-tabs" id="modeTabs">
+      <button class="ea-tab active" data-mode="0">
+        <span class="num">MODE 1</span>
+        <span class="frm">합·곱 법칙</span>
+        <span class="desc">A 또는 B / A 그리고 B</span>
+      </button>
+      <button class="ea-tab" data-mode="1">
+        <span class="num">MODE 2</span>
+        <span class="frm">순열 P(n,r)</span>
+        <span class="desc">순서 있음</span>
+      </button>
+      <button class="ea-tab" data-mode="2">
+        <span class="num">MODE 3</span>
+        <span class="frm">조합 C(n,r)</span>
+        <span class="desc">순서 없음 = P / r!</span>
+      </button>
+      <button class="ea-tab" data-mode="3">
+        <span class="num">MODE 4</span>
+        <span class="frm">중복</span>
+        <span class="desc">재사용 가능</span>
+      </button>
+    </div>
+
+    <main class="ea-stage">
+      <svg class="stage-svg" id="treeSvg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="stage-overlay" id="overlay"></div>
+    </main>
+
+    <aside class="ea-controls">
+      <h2>변수 <span class="keys">←/→ n  ·  ↑/↓ r</span></h2>
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">n <span class="desc">전체 항목 수</span></span>
+          <span class="val" id="nVal">3</span>
+        </div>
+        <input type="range" id="nSlider" min="2" max="6" step="1" value="3" />
+      </div>
+      <div class="ea-control-group ea-slider" id="rGroup">
+        <div class="row">
+          <span class="label">r <span class="desc">뽑는 개수</span></span>
+          <span class="val" id="rVal">2</span>
+        </div>
+        <input type="range" id="rSlider" min="1" max="4" step="1" value="2" />
+      </div>
+
+      <div id="sumProdGroup" style="display:none">
+        <h2>법칙 선택</h2>
+        <div class="seg" id="sumProdSeg">
+          <button data-sp="sum" class="on">합의 법칙 (또는)</button>
+          <button data-sp="prod">곱의 법칙 (그리고)</button>
+        </div>
+        <div class="ea-control-group ea-slider" style="margin-top:10px">
+          <div class="row">
+            <span class="label">|A|</span>
+            <span class="val" id="naVal">3</span>
+          </div>
+          <input type="range" id="naSlider" min="1" max="5" step="1" value="3" />
+        </div>
+        <div class="ea-control-group ea-slider">
+          <div class="row">
+            <span class="label">|B|</span>
+            <span class="val" id="nbVal">2</span>
+          </div>
+          <input type="range" id="nbSlider" min="1" max="5" step="1" value="2" />
+        </div>
+      </div>
+
+      <h2>항목 라벨</h2>
+      <input type="text" class="labels-input" id="labelsInput"
+             value="A,B,C,D,E,F" maxlength="40"
+             placeholder="A,B,C,D,E,F" />
+
+      <div class="divider"></div>
+
+      <h2>표시 옵션 <span class="keys">SPACE 자동</span></h2>
+      <label class="ea-toggle">
+        <input type="checkbox" id="tHighlight" checked />
+        결과 노드(잎) 강조
+      </label>
+      <label class="ea-toggle">
+        <input type="checkbox" id="tCombGroup" checked />
+        조합: 같은 집합 경로 묶음 색
+      </label>
+      <label class="ea-toggle" id="tRepeatToggleWrap" style="display:none">
+        <input type="checkbox" id="tRepeat" />
+        중복 허용 (같은 항목 재사용)
+      </label>
+
+      <div class="btn-row">
+        <button class="ea-btn primary" id="playBtn">▶ 단계별 자동</button>
+        <button class="ea-btn" id="resetBtn">리셋 (R)</button>
+      </div>
+
+      <div class="formulas">
+        <div class="formulas-title">공식 · 정의 (KaTeX)</div>
+        <div class="formula-row"><span class="fname">합의 법칙</span><span id="f-sum"></span></div>
+        <div class="formula-row"><span class="fname">곱의 법칙</span><span id="f-prod"></span></div>
+        <div class="formula-row"><span class="fname">순열 정의</span><span id="f-perm"></span></div>
+        <div class="formula-row"><span class="fname">조합 정의</span><span id="f-comb"></span></div>
+        <div class="formula-row"><span class="fname">대칭성 nCr = nC(n-r)</span><span id="f-symm"></span></div>
+        <div class="formula-row"><span class="fname">중복순열</span><span id="f-rperm"></span></div>
+        <div class="formula-row"><span class="fname">중복조합</span><span id="f-rcomb"></span></div>
+        <div class="formula-row live"><span class="fname">현재 대입</span><span id="f-now"></span></div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat" id="statFormula">
+        <span class="stat-label">현재 식</span>
+        <span class="stat-eq" id="statEq">P(3,2) = 3 × 2</span>
+        <span class="stat-val" id="statVal">6</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">트리 잎(경로) 수</span>
+        <span class="stat-eq">계산값과 일치 검증</span>
+        <span class="stat-val" id="leafCount">6</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">대표 결과 (조합 묶음)</span>
+        <span class="stat-eq" id="repEq">서로 다른 결과</span>
+        <span class="stat-val" id="repVal">6</span>
+      </div>
+      <div class="keys">
+        <kbd>1</kbd>~<kbd>4</kbd> 모드 ·
+        <kbd>←</kbd>/<kbd>→</kbd> n ·
+        <kbd>↑</kbd>/<kbd>↓</kbd> r ·
+        <kbd>Space</kbd> 자동 재생 ·
+        <kbd>R</kbd> 리셋
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

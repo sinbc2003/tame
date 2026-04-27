@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>단리·복리 — 시간이 만드는 차이</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype A — Soft Card */
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --soft: #B89A6F;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
+    .katex { font-size: 1.05em; color: var(--ink); }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header  controls"
+        "stage   controls"
+        "status  controls";
+      height: 100vh;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .ea-header {
+      grid-area: header;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.05);
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--curve);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+    .ea-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-formula-block {
+      margin-left: auto;
+      padding: 6px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .ea-stage {
+      grid-area: stage;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .legend {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      background: rgba(255, 252, 245, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+      min-width: 158px;
+    }
+    .legend .row { display: flex; align-items: center; gap: 8px; }
+    .legend .swatch {
+      display: inline-block;
+      width: 22px;
+      height: 3px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .legend .swatch.dashed {
+      border-top: 2px dashed var(--accent);
+      height: 0;
+      width: 22px;
+    }
+    .legend .swatch.thick {
+      height: 4px;
+    }
+    .legend .lbl-soft { color: var(--muted); font-size: 11px; margin-left: 4px; font-family: 'D2Coding', monospace; }
+
+    .ea-controls {
+      grid-area: controls;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
+    }
+    .ea-controls h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .ea-control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--curve);
+    }
+    .ea-control-group .label .desc {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-left: 4px;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13.5px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .ea-slider input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .seg button {
+      background: transparent;
+      border: 0;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--curve);
+      transition: background 0.12s;
+      border-right: 1px solid var(--border);
+    }
+    .seg button:last-child { border-right: 0; }
+    .seg button:hover { background: var(--surface-2); }
+    .seg button.active {
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+
+    .display-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .display-seg button {
+      background: transparent;
+      border: 0;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--curve);
+      border-right: 1px solid var(--border);
+    }
+    .display-seg button:last-child { border-right: 0; }
+    .display-seg button:hover { background: var(--surface-2); }
+    .display-seg button.active {
+      background: var(--curve);
+      color: white;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ea-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--curve);
+      font-family: inherit;
+      transition: background 0.12s;
+      flex: 1;
+      min-width: 0;
+    }
+    .ea-btn:hover { background: var(--surface-2); }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover { filter: brightness(1.05); }
+
+    .ea-toggle {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .ea-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--curve);
+    }
+    .ea-toggle input[type=checkbox] { accent-color: var(--accent); }
+
+    .scenario-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .scenario-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--ink);
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.12s;
+      line-height: 1.5;
+    }
+    .scenario-card:hover { background: var(--highlight); color: var(--surface); }
+    .scenario-card .cap {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+    .scenario-card:hover .cap { color: var(--surface-2); }
+    .scenario-card strong { color: var(--accent); }
+    .scenario-card:hover strong { color: var(--surface); }
+
+    .laws {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .laws .laws-title {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .laws .law-row {
+      padding: 2px 0;
+    }
+
+    .ea-status {
+      grid-area: status;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 14px;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.04);
+    }
+    .ea-status .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .ea-status .stat .cap {
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .ea-status .stat .val {
+      font-size: 13.5px;
+      color: var(--ink);
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ea-status .stat.simple .val { color: var(--success); }
+    .ea-status .stat.compound .val { color: var(--curve); }
+    .ea-status .stat.gap .val { color: var(--accent); }
+    .ea-status .stat.rule72 .val { color: var(--primary); font-size: 12.5px; }
+
+    .keys-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-split">
+    <header class="ea-header">
+      <div>
+        <h1 class="ea-title">단리·복리 — 시간이 만드는 차이</h1>
+        <p class="ea-subtitle" id="subtitle">원금·이율·기간을 움직이며 격차의 폭발을 시연</p>
+      </div>
+      <div class="ea-formula-block" id="formula-main"></div>
+    </header>
+
+    <main class="ea-stage">
+      <canvas id="canvas"></canvas>
+      <div class="legend">
+        <div class="row"><span class="swatch thick" style="background: var(--success)"></span> 단리 <span class="lbl-soft">(직선)</span></div>
+        <div class="row"><span class="swatch thick" style="background: var(--curve)"></span> 복리 <span class="lbl-soft">(지수)</span></div>
+        <div class="row" id="legend-cont"><span class="swatch dashed"></span> 연속복리 <span class="lbl-soft">e<sup>rt</sup></span></div>
+        <div class="row"><span class="swatch" style="background: var(--highlight); height: 1px; border-top: 1px solid var(--highlight)"></span> 두 배 시점 <span class="lbl-soft">2P</span></div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <h2>슬라이더</h2>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">원금 P</span>
+          <span class="val" id="pVal">1,000,000원</span>
+        </div>
+        <input type="range" id="p" min="0" max="60" step="1" value="20" />
+      </div>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">연이율 r <span class="desc">(연 단위)</span></span>
+          <span class="val" id="rVal">5.0%</span>
+        </div>
+        <input type="range" id="r" min="0.5" max="20" step="0.1" value="5" />
+      </div>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">기간 n <span class="desc">(현재 시점)</span></span>
+          <span class="val" id="nVal">30년</span>
+        </div>
+        <input type="range" id="n" min="1" max="50" step="1" value="30" />
+      </div>
+
+      <div class="ea-control-group">
+        <div class="row">
+          <span class="label">복리 주기</span>
+          <span class="val mono" id="mVal">연 1회</span>
+        </div>
+        <div class="seg" id="periodSeg">
+          <button data-m="1" class="active">연</button>
+          <button data-m="12">월</button>
+          <button data-m="365">일</button>
+          <button data-m="0">연속</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>표시</h2>
+      <div class="display-seg" id="displaySeg">
+        <button data-d="all" class="active">세 곡선</button>
+        <button data-d="simple">단리만</button>
+        <button data-d="compound">복리만</button>
+      </div>
+
+      <div class="ea-toggle">
+        <label><input type="checkbox" id="show72" checked /> 72의 법칙: 두 배 되는 시점 마커</label>
+        <label><input type="checkbox" id="showGuide" checked /> 현재 시점 가이드라인</label>
+      </div>
+
+      <div class="btn-row">
+        <button class="ea-btn" id="resetBtn" title="초기값 복원">리셋</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>예시 시나리오</h2>
+      <div class="scenario-row">
+        <button class="scenario-card" data-scn="basic">
+          <div class="cap">기본</div>
+          <strong>10만원</strong> · 5% · 30년
+        </button>
+        <button class="scenario-card" data-scn="explosive">
+          <div class="cap">폭발</div>
+          <strong>100만원</strong> · 10% · 50년
+        </button>
+        <button class="scenario-card" data-scn="rule72">
+          <div class="cap">72법칙</div>
+          <strong>임의</strong> · 6% · 12년
+        </button>
+        <button class="scenario-card" data-scn="continuous">
+          <div class="cap">연속수렴</div>
+          <strong>100만원</strong> · 8% · 30년
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="laws">
+        <div class="laws-title">핵심 공식</div>
+        <div class="law-row" id="law-1"></div>
+        <div class="law-row" id="law-2"></div>
+        <div class="law-row" id="law-3"></div>
+        <div class="law-row" id="law-4"></div>
+        <div class="law-row" id="law-5"></div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat simple">
+        <span class="cap">단리 잔액 (n=<span id="nLabel1">30</span>)</span>
+        <span class="val" id="simpleAmt">—</span>
+      </div>
+      <div class="stat compound">
+        <span class="cap">복리 잔액 (n=<span id="nLabel2">30</span>)</span>
+        <span class="val" id="compoundAmt">—</span>
+      </div>
+      <div class="stat gap">
+        <span class="cap">차이</span>
+        <span class="val" id="gapAmt">—</span>
+      </div>
+      <div class="stat rule72">
+        <span class="cap">72의 법칙</span>
+        <span class="val" id="rule72Val">—</span>
+      </div>
+      <div class="keys-row">
+        <span class="mono" style="color: var(--muted)">←/→ 기간 · ↑/↓ 이자율 · P 원금 변경 · M 주기 토글 · R 리셋</span>
+        <span class="mono" id="captionExtra" style="color: var(--muted)"></span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

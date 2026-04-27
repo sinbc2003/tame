@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.polynomial-divide",
+  "name": "다항식 나눗셈 — 조립제법과 나머지정리",
+  "shortDescription": "조립제법을 격자 표 위에서 단계별로 진행하며 나머지정리·인수정리를 시연",
+  "description": "다항식 $f(x)$를 $x-a$로 나누는 조립제법을 격자 노트북 분위기의 표 위에서 단계별로 보여준다. '가져오기 → 곱하기 → 더하기' 한 칸씩 채워지는 과정을 화살표로 시각화하여 학생이 절차를 외우는 것이 아니라 이해하도록 돕는다.\n\n3가지 모드: ① 조립제법 단계별 — 사용자가 입력한 다항식과 $a$로 진행, 마지막 칸이 나머지=$f(a)$임을 강조. ② 나머지정리 검증 — 직접 $f(a)$ 대입 결과와 조립제법 나머지를 좌·우 동시 표시. ③ 인수정리로 인수분해 — $\\pm p/q$(정수 근의 정리) 후보를 자동 나열·검사하고, 영이 되는 후보를 발견하면 조립제법으로 인수를 추출, 몫 다항식에서 반복하여 점진적으로 인수분해 완성.\n\n적용 단원: 공통수학1 다항식 — 나머지정리·인수정리·조립제법.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "다항식",
+    "조립제법",
+    "나머지정리",
+    "인수정리",
+    "공통수학1",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 740,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학1",
+    "majorUnit": "다항식",
+    "minorUnit": "나머지정리·조립제법"
+  }
+}

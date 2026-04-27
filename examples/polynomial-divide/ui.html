@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>다항식 나눗셈 — 조립제법과 나머지정리</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  /* === Archetype D — Mono Grid === */
+  :root {
+    --bg: #F5EFE0;
+    --paper: #FCF8EB;
+    --paper-2: #F3EBD2;
+    --paper-3: #EFE7D2;
+    --ink: #2D2317;
+    --ink-soft: #4A3A28;
+    --muted: #7A6A52;
+    --grid: rgba(45, 35, 23, 0.08);
+    --grid-strong: rgba(45, 35, 23, 0.16);
+    --accent: #B85A2C;
+    --accent-soft: #D4A35C;
+    --sage: #6B7E4E;
+    --warn: #C75D2C;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    color: var(--ink);
+    font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+    background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+  }
+  .root {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  /* === HEADER === */
+  .header {
+    background: rgba(252, 248, 235, 0.92);
+    border: 1px solid var(--ink);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+  }
+  .header h1 {
+    margin: 0 0 4px 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .header .sub {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .badge {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--ink);
+  }
+  .header-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .mode-btn {
+    padding: 8px 12px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .mode-btn .mb-num {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .mode-btn .mb-label {
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .mode-btn:hover { background: var(--paper-2); }
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .mode-btn.active .mb-num { color: var(--paper-2); }
+
+  /* === MAIN GRID === */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 12px;
+    min-height: 0;
+  }
+  .stage {
+    background: rgba(252, 248, 235, 0.92);
+    border: 1px solid var(--ink);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+  }
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--grid-strong);
+    padding-bottom: 6px;
+  }
+  .stage-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .stage-meta {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* === Synthetic table === */
+  .synthetic {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 6px;
+  }
+  .syn-row {
+    display: grid;
+    grid-template-columns: 60px repeat(var(--cols, 5), 1fr);
+    gap: 6px;
+    align-items: center;
+  }
+  .syn-cell {
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'D2Coding', monospace;
+    transition: background 0.18s, color 0.18s, transform 0.18s;
+    position: relative;
+  }
+  .syn-cell.empty {
+    border-style: dashed;
+    color: var(--muted);
+    font-size: 14px;
+    background: transparent;
+  }
+  .syn-cell.divisor {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .syn-cell.coef {
+    background: var(--paper-3);
+  }
+  .syn-cell.product {
+    color: var(--accent);
+    background: var(--paper);
+  }
+  .syn-cell.bring {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+  .syn-cell.sum {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+  .syn-cell.remainder {
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(184, 90, 44, 0.18);
+  }
+  .syn-cell.highlight {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 3px rgba(184, 90, 44, 0.3);
+  }
+  .syn-row.bar-row {
+    border-top: 2px solid var(--ink);
+    margin-top: 0;
+    padding-top: 4px;
+    height: 6px;
+    grid-template-columns: 60px 1fr;
+  }
+  .row-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    padding-right: 6px;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+  }
+
+  .syn-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 10px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--ink);
+  }
+  .syn-banner .item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .syn-banner .item .lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .syn-banner .item .val {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* === Verify mode (mode 2) === */
+  .verify-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .verify-card {
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .verify-card h3 {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--grid-strong);
+  }
+  .verify-card .expand-line {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .verify-card .result {
+    margin-top: auto;
+    background: var(--accent-soft);
+    border: 1px solid var(--ink);
+    padding: 6px 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* === Factorize mode (mode 3) === */
+  .factor-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .candidates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .cand {
+    padding: 4px 8px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'D2Coding', monospace;
+  }
+  .cand.tested-zero {
+    background: var(--sage);
+    color: var(--paper);
+  }
+  .cand.tested-nonzero {
+    background: var(--paper-3);
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .factor-step {
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .factor-result {
+    border: 2px solid var(--accent);
+    background: var(--paper);
+    padding: 10px 12px;
+    margin-top: 4px;
+  }
+  .factor-result .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  /* === CONTROLS === */
+  .controls {
+    background: rgba(252, 248, 235, 0.92);
+    border: 1px solid var(--ink);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    overflow-y: auto;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ctrl-group .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--grid-strong);
+    padding-bottom: 3px;
+    font-weight: 700;
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slider-row .vrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11px;
+  }
+  .slider-row .label { color: var(--ink-soft); }
+  .slider-row .v {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  /* coefficient inputs */
+  .coef-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+    gap: 4px;
+  }
+  .coef-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: stretch;
+  }
+  .coef-cell .term {
+    font-size: 9px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .coef-cell input {
+    width: 100%;
+    padding: 6px 4px;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coef-cell input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .btn {
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    transition: all 0.12s;
+  }
+  .btn:hover { background: var(--paper-2); }
+  .btn.primary {
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { filter: brightness(1.05); }
+  .btn:active { transform: translate(1px, 1px); }
+  .btn.full { grid-column: span 2; }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: var(--paper);
+    transform: none;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .preset-btn {
+    padding: 4px 7px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .preset-btn:hover { background: var(--paper-2); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-row input[type=checkbox] {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+  }
+
+  /* === STATUS (footer KaTeX) === */
+  .status {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .status-card {
+    background: rgba(252, 248, 235, 0.92);
+    border: 1px solid var(--ink);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+  }
+  .status-card .lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .status-card .eq {
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .status-card .val {
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .katex { font-size: 1em; }
+  .katex-display { margin: 4px 0; }
+
+  .hint {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .hint kbd {
+    display: inline-block;
+    padding: 0 4px;
+    background: var(--paper-2);
+    border: 1px solid var(--ink);
+    font-family: inherit;
+    font-size: 10px;
+    color: var(--ink);
+  }
+
+  .formula-block {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .formula-block .lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+
+<!-- HEADER -->
+<header class="header ea-header">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="badge">EDUSHIN · TIER1</span>
+      <h1 class="ea-title">다항식 나눗셈 — 조립제법과 나머지정리</h1>
+    </div>
+    <div class="sub ea-subtitle">$f(x) \div (x-a)$의 절차를 격자 위에서 단계별로. 마지막 칸이 곧 $f(a)$임을 눈으로 확인한다.</div>
+  </div>
+  <div class="header-tabs ea-tabs" id="modeTabs">
+    <button class="mode-btn active" data-mode="0">
+      <span class="mb-num">MODE 1</span>
+      <span class="mb-label">조립제법 단계별</span>
+    </button>
+    <button class="mode-btn" data-mode="1">
+      <span class="mb-num">MODE 2</span>
+      <span class="mb-label">나머지정리 검증</span>
+    </button>
+    <button class="mode-btn" data-mode="2">
+      <span class="mb-num">MODE 3</span>
+      <span class="mb-label">인수정리로 인수분해</span>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+  <section class="stage ea-stage" id="stage">
+    <div class="stage-header">
+      <span class="stage-title" id="stageTitle">조립제법 단계별</span>
+      <span class="stage-meta" id="stageMeta">단계 0 / 0</span>
+    </div>
+    <div id="stageContent"></div>
+
+    <div class="syn-banner" id="synBanner" style="display:none;">
+      <div class="item"><span class="lbl">f(x)</span><span class="val mono" id="curFx">—</span></div>
+      <div class="item"><span class="lbl">나누는 식</span><span class="val mono" id="curDivisor">x − a</span></div>
+      <div class="item"><span class="lbl">몫 Q(x)</span><span class="val mono" id="curQuot">—</span></div>
+      <div class="item"><span class="lbl">나머지 R</span><span class="val mono" id="curRem">—</span></div>
+    </div>
+  </section>
+
+  <aside class="controls ea-controls" id="controls">
+    <div class="ctrl-group">
+      <span class="lbl">차수 (n)</span>
+      <div class="slider-row">
+        <div class="vrow">
+          <span class="label">deg f(x)</span>
+          <span class="v" id="degVal">3</span>
+        </div>
+        <input id="degSlider" type="range" min="2" max="5" step="1" value="3" />
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="lbl">계수 입력 (높은 차수→상수항)</span>
+      <div class="coef-grid" id="coefGrid"></div>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="lbl">나누는 식의 a (x − a)</span>
+      <div class="slider-row">
+        <div class="vrow">
+          <span class="label">a</span>
+          <span class="v" id="aVal">2</span>
+        </div>
+        <input id="aSlider" type="range" min="-10" max="10" step="0.5" value="2" />
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="lbl">예시 다항식</span>
+      <div class="preset-row" id="presetRow">
+        <button class="preset-btn" data-preset="0">x³−6x²+11x−6</button>
+        <button class="preset-btn" data-preset="1">x³−7x+6</button>
+        <button class="preset-btn" data-preset="2">2x³+3x²−8x+3</button>
+        <button class="preset-btn" data-preset="3">x⁴−10x²+9</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group" id="modeCtrls">
+      <span class="lbl">진행</span>
+      <div class="btn-row">
+        <button class="btn primary full" id="stepBtn">다음 단계 (Enter)</button>
+        <button class="btn" id="autoBtn">자동 재생</button>
+        <button class="btn" id="resetBtn">처음부터 (R)</button>
+      </div>
+      <label class="toggle-row" id="candidateToggleWrap" style="display:none;">
+        <input type="checkbox" id="candidateToggle" checked />
+        정수 근 후보 표시
+      </label>
+    </div>
+
+    <div class="hint">
+      <kbd>1</kbd>~<kbd>3</kbd> 모드 ·
+      <kbd>←</kbd>/<kbd>→</kbd> a 미세 ·
+      <kbd>↑</kbd>/<kbd>↓</kbd> 차수 ·
+      <kbd>Space</kbd> 자동재생 ·
+      <kbd>Enter</kbd> 단계 ·
+      <kbd>R</kbd> 리셋
+    </div>
+  </aside>
+</main>
+
+<!-- FOOTER (KaTeX 정리) -->
+<footer class="status ea-status">
+  <div class="status-card">
+    <span class="lbl">나머지정리</span>
+    <div class="eq" id="eqRem"></div>
+  </div>
+  <div class="status-card">
+    <span class="lbl">인수정리</span>
+    <div class="eq" id="eqFactor"></div>
+  </div>
+  <div class="status-card">
+    <span class="lbl">정수 근 후보</span>
+    <div class="eq" id="eqRational"></div>
+  </div>
+  <div class="status-card">
+    <span class="lbl">검산식</span>
+    <div class="eq" id="eqVerify"></div>
+  </div>
+</footer>
+
+</div>
+<script src="main.js"></script>
+</body>
+</html>
