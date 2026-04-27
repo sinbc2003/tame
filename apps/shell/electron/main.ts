@@ -11,6 +11,7 @@ import { SharedManager } from "./services/shared-state";
 import { ExternalTunnel } from "./services/external-tunnel";
 import { ConsentStore } from "./services/consent";
 import { SettingsStore } from "./services/settings";
+import { AutoUpdater } from "./services/auto-updater";
 
 const isDev = process.env.TAME_DEV === "1";
 const RENDERER_URL = "http://localhost:5173";
@@ -77,6 +78,15 @@ app.whenReady().then(async () => {
   tier2Handlers(ipcMain, registry, consent);
 
   shellWindow = await createShellWindow();
+
+  // 자동 업데이트 검사 (publish 채널 미설정 시 무해히 실패)
+  if (!isDev) {
+    const updater = new AutoUpdater({
+      shellWindow: () => shellWindow,
+      settings,
+    });
+    void updater.startupCheck();
+  }
 
   app.on("activate", async () => {
     if (BrowserWindow.getAllWindows().length === 0) {

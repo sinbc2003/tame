@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./styles.css";
 import type { RegistryEntry, FilterState } from "./types";
 import { emptyFilter } from "./types";
-import { useFilteredApps } from "./useFilteredApps";
+import { useFilteredApps, type SortState, type SortKey } from "./useFilteredApps";
 import { CategoryTree } from "./CategoryTree";
 import { AppTable } from "./AppTable";
 import { SnapshotPanel } from "./SnapshotPanel";
@@ -37,9 +37,27 @@ export function Library({ onToast }: Props): React.ReactElement {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [installConsent, setInstallConsent] = useState<{ req: ConsentRequest; perms: string[]; appId: string } | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [sort, setSort] = useState<SortState>({ key: "recent", dir: "asc" });
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const { filtered, buckets, total } = useFilteredApps(entries, filter, search);
+  // 사용자 설정 → 초기 정렬 키
+  useEffect(() => {
+    void (async () => {
+      try {
+        const s = await window.tameShell.settings.get();
+        setSort({ key: s.librarySort as SortKey, dir: "asc" });
+      } catch { /* ignore */ }
+    })();
+  }, []);
+
+  const handleSortChange = useCallback((next: SortState) => {
+    setSort(next);
+    if (next.key === "recent" || next.key === "name" || next.key === "category") {
+      void window.tameShell.settings.update({ librarySort: next.key });
+    }
+  }, []);
+
+  const { filtered, buckets, total } = useFilteredApps(entries, filter, search, sort);
 
   const selectedEntry = useMemo(() => {
     if (filtered.length === 0) return null;
@@ -269,6 +287,8 @@ export function Library({ onToast }: Props): React.ReactElement {
             selectedId={selectedId}
             onSelect={setSelectedId}
             onLaunch={launch}
+            sort={sort}
+            onSortChange={handleSortChange}
           />
         </div>
         <SnapshotPanel

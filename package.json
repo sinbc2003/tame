@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "cli": "pnpm --filter @tame/cli exec tame"
+    "cli": "pnpm --filter @tame/cli exec tame",
+    "bundle": "node scripts/bundle-release.js"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

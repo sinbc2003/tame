@@ -1,20 +1,56 @@
 import { memo, useEffect, useRef } from "react";
 import type { RegistryEntry } from "./types";
 import { CATEGORY_LABEL, formatGrade } from "./types";
+import type { SortKey, SortState } from "./useFilteredApps";
 
 interface Props {
   entries: RegistryEntry[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   onLaunch: (id: string) => void;
+  sort: SortState;
+  onSortChange: (sort: SortState) => void;
 }
+
+interface ColDef {
+  key: SortKey | "icon" | "id" | "level" | "unit" | "category" | "tier" | "version" | "name";
+  label: string;
+  sortKey?: SortKey;
+  width?: number;
+  className?: string;
+}
+
+const COLS: ColDef[] = [
+  { key: "icon", label: "", width: 22 },
+  { key: "name", label: "이름", sortKey: "name" },
+  { key: "id", label: "ID", sortKey: "id", width: 220 },
+  { key: "level", label: "학년", sortKey: "level", width: 90 },
+  { key: "unit", label: "대단원 / 소단원", width: 200 },
+  { key: "category", label: "카테고리", sortKey: "category", width: 80 },
+  { key: "tier", label: "Tier", sortKey: "tier", width: 60 },
+  { key: "version", label: "버전", sortKey: "version", width: 70 },
+];
 
 export const AppTable = memo(function AppTable({
   entries,
   selectedId,
   onSelect,
   onLaunch,
+  sort,
+  onSortChange,
 }: Props): React.ReactElement {
+  function clickSort(col: ColDef): void {
+    if (!col.sortKey) return;
+    if (sort.key === col.sortKey) {
+      onSortChange({ key: col.sortKey, dir: sort.dir === "asc" ? "desc" : "asc" });
+    } else {
+      onSortChange({ key: col.sortKey, dir: col.sortKey === "version" ? "desc" : "asc" });
+    }
+  }
+  function sortIndicator(col: ColDef): string {
+    if (!col.sortKey || sort.key !== col.sortKey) return "";
+    return sort.dir === "asc" ? " ▲" : " ▼";
+  }
   const rowRefs = useRef<Map<string, HTMLTableRowElement>>(new Map());
 
   useEffect(() => {
@@ -37,14 +73,17 @@ export const AppTable = memo(function AppTable({
       <table className="app-tbl">
         <thead>
           <tr>
-            <th style={{ width: 22 }}></th>
-            <th>이름</th>
-            <th style={{ width: 220 }}>ID</th>
-            <th style={{ width: 90 }}>학년</th>
-            <th style={{ width: 200 }}>대단원 / 소단원</th>
-            <th style={{ width: 80 }}>카테고리</th>
-            <th style={{ width: 60 }}>Tier</th>
-            <th style={{ width: 70 }}>버전</th>
+            {COLS.map((col) => (
+              <th
+                key={col.key}
+                style={{ width: col.width }}
+                className={col.sortKey ? "sortable" : ""}
+                onClick={() => clickSort(col)}
+                title={col.sortKey ? "클릭하여 정렬" : undefined}
+              >
+                {col.label}{sortIndicator(col)}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
