@@ -16,23 +16,42 @@ async function copyDir(src: string, dst: string): Promise<void> {
   }
 }
 
-function resolveKatexDist(): string | null {
+function resolveVendorRoot(pkg: string): string | null {
   try {
-    const pkg = require.resolve("katex/package.json");
-    return path.join(path.dirname(pkg), "dist");
+    const pkgJson = require.resolve(`${pkg}/package.json`);
+    return path.dirname(pkgJson);
   } catch {
     return null;
   }
 }
 
-let katexStaged = false;
 async function stageKatex(installDir: string): Promise<void> {
-  const src = resolveKatexDist();
-  if (!src) return;
+  const root = resolveVendorRoot("katex");
+  if (!root) return;
   const dst = path.join(installDir, ".tame-vendor", "katex");
   if (existsSync(dst)) return;
-  await copyDir(src, dst);
-  katexStaged = true;
+  await copyDir(path.join(root, "dist"), dst);
+}
+
+/**
+ * Three.js + OrbitControls만 선택 staging.
+ * 전체 examples/jsm/은 ~5MB라 단일 파일들만 복사.
+ */
+async function stageThree(installDir: string): Promise<void> {
+  const root = resolveVendorRoot("three");
+  if (!root) return;
+  const dst = path.join(installDir, ".tame-vendor", "three");
+  if (existsSync(dst)) return;
+  await mkdir(dst, { recursive: true });
+  // 핵심 파일만
+  const files = [
+    ["build/three.module.min.js", "three.module.min.js"],
+    ["examples/jsm/controls/OrbitControls.js", "OrbitControls.js"],
+  ];
+  for (const [src, name] of files) {
+    const s = path.join(root, src);
+    if (existsSync(s)) await copyFile(s, path.join(dst, name));
+  }
 }
 
 /**
@@ -103,11 +122,12 @@ export class Tier1Runner {
       },
     });
 
-    // 모든 Tier 1 .eduapp이 KaTeX를 자유롭게 쓸 수 있도록, 설치 디렉토리에
-    // KaTeX 자산을 stage한다 (.tame-vendor/katex/). HTML에서:
-    //   <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-    //   <script defer src=".tame-vendor/katex/katex.min.js"></script>
+    // KaTeX는 항상 stage. Three.js 등은 manifest.requires 선언 시에만.
     await stageKatex(entry.installDir);
+    const requires = entry.manifest.requires ?? [];
+    if (requires.includes("three")) {
+      await stageThree(entry.installDir);
+    }
 
     const isAuto = entry.manifest.ui?.mode === "auto";
     const params = new URLSearchParams({

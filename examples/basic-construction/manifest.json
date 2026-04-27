@@ -1,0 +1,65 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.basic-construction",
+  "name": "작도 시뮬레이터 — 자와 컴퍼스의 약속",
+  "shortDescription": "눈금 없는 자와 컴퍼스로 수직이등분선·각의 이등분선·삼각형(SSS·SAS) 작도를 단계별로 보여주는 시연",
+  "description": "중1 도형과 측정 단원의 작도 학습을 단계별로 시각화한다. 4가지 모드 — ① 수직이등분선, ② 각의 이등분선, ③ 삼각형 작도(SSS), ④ 삼각형 작도(SAS) — 를 한 단계씩 그어 보이며, 각 단계마다 '왜 작동하는가'를 KaTeX 합동(SSS·SAS·ASA·AAS·RHA) 증명 카드로 설명한다.\n\n학생들이 작도를 단순한 그림으로만 보지 않고 합동의 근거 위에 세워진 '이론적 보장된 구성'으로 이해하도록 돕는다.\n\n적용 단원: 중1 / 도형과 측정 / 기본도형·작도 (2022 개정 9수03-XX).\n시연·동기유발용 (audience: teacher).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "작도",
+    "수직이등분선",
+    "각의이등분선",
+    "삼각형",
+    "합동",
+    "기본도형",
+    "수학"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "기본도형",
+    "minorUnit": "작도",
+    "grade": 1
+  }
+}

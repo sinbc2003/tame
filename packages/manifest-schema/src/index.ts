@@ -202,6 +202,14 @@ export const ManifestV1Schema = z
     curriculum: CurriculumSchema.optional(),
     audience: AudienceEnum.optional(),
 
+    /**
+     * 셸이 설치 시 stage해야 할 vendor 자산.
+     * 기본 ["katex"] (모든 .eduapp이 LaTeX 사용 가능).
+     *   - "katex": 항상 stage (선언 없어도)
+     *   - "three": Three.js + OrbitControls (3D 시각화 — 명시 선언 필요, ~1.2MB 추가)
+     */
+    requires: z.array(z.string()).optional(),
+
     signature: SignatureSchema.optional(),
 
     migrations: z

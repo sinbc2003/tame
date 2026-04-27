@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>원주각 정리 — 호에 대한 각의 비밀</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --accent: #C75D2C;        /* 테라코타 — 호 / 원주각 */
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;          /* 중심각 */
+      --muted: #8B7355;
+      --ink: #2A2520;
+      --pt-p: #C75D2C;
+      --pt-ab: #6B4F2E;
+      --pt-o: #8B7355;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .katex { font-size: 1.05em; color: var(--line); }
+    .katex-display { margin: 8px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr 320px;
+      grid-template-areas:
+        "header header"
+        "stage controls"
+        "status status";
+      height: 100vh;
+      gap: 0;
+    }
+
+    /* Header */
+    .ea-header {
+      grid-area: header;
+      padding: 18px 28px 14px 28px;
+      background: var(--board);
+      border-bottom: 1px dashed var(--hint);
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .ea-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.3px;
+    }
+    .ea-title .eq {
+      color: var(--accent);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      margin: 0 4px;
+    }
+    .ea-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ea-header .meta {
+      margin-left: auto;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--hint);
+    }
+
+    /* Stage */
+    .ea-stage {
+      grid-area: stage;
+      padding: 18px 22px;
+      overflow: hidden;
+      position: relative;
+    }
+    .stage-frame {
+      width: 100%;
+      height: 100%;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    #canvas.dragging { cursor: grabbing; }
+
+    .stage-overlay {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      pointer-events: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .stage-overlay .legend {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .stage-overlay .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stage-overlay .legend .swatch {
+      width: 14px;
+      height: 2.5px;
+      display: inline-block;
+    }
+    .stage-overlay .legend .arc { background: var(--accent); }
+    .stage-overlay .legend .insc { background: var(--accent); }
+    .stage-overlay .legend .cent { background: var(--sage); }
+    .stage-overlay .mode-tag {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 8px;
+      background: #FFF3EA;
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Trace mini-graph */
+    .trace-panel {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      width: 240px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .trace-panel.hidden { display: none; }
+    .trace-panel h4 {
+      margin: 0 0 4px 0;
+      font-size: 11px;
+      color: var(--line);
+      letter-spacing: 0.5px;
+    }
+    .trace-panel canvas {
+      width: 100%;
+      height: 80px;
+      display: block;
+    }
+    .trace-panel .legend-row {
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    /* Controls */
+    .ea-controls {
+      grid-area: controls;
+      padding: 18px 22px 18px 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wb-card {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wb-card h3 {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    /* Mode radio cards */
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mode-list label {
+      display: flex;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--hint-soft);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .mode-list label:hover { background: #FBF6E8; }
+    .mode-list label.active {
+      background: #FFFCF1;
+      border-color: var(--accent);
+    }
+    .mode-list label.active .mode-num { color: var(--accent); }
+    .mode-list input[type="radio"] {
+      display: none;
+    }
+    .mode-list .mode-num {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--hint);
+      letter-spacing: 0.5px;
+      flex: 0 0 auto;
+      width: 24px;
+      padding-top: 2px;
+    }
+    .mode-list .mode-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mode-list .mode-ttl {
+      font-weight: 700;
+      color: var(--line);
+      font-size: 13.5px;
+    }
+    .mode-list .mode-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--line);
+    }
+    .ea-toggle input { accent-color: var(--accent); }
+    .ea-toggle.dim { opacity: 0.45; }
+
+    .ea-btn {
+      padding: 7px 12px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      transition: background 0.12s ease;
+    }
+    .ea-btn:hover:not(:disabled) { background: #FBF6E8; }
+    .ea-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover:not(:disabled) { background: #B04F22; }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Formulas section */
+    .formulas {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .formula-row {
+      padding: 6px 10px;
+      border-radius: 3px;
+      background: #FBF6E8;
+      border-left: 2px solid var(--hint);
+    }
+    .formula-row.active {
+      border-left-color: var(--accent);
+      background: #FFF3EA;
+    }
+    .formula-row.active .label {
+      color: var(--accent);
+    }
+    .formula-row .label {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+    .formula-row .eq {
+      color: var(--line);
+    }
+
+    /* Status footer */
+    .ea-status {
+      grid-area: status;
+      padding: 10px 28px;
+      background: var(--board);
+      border-top: 1px dashed var(--hint);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      color: var(--chalk);
+      flex-wrap: wrap;
+    }
+    .ea-status .stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .ea-status .stat .lbl {
+      font-family: 'D2Coding', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .ea-status .stat .val {
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .ea-status .stat.center .val { color: var(--sage); }
+    .ea-status .stat.insc .val { color: var(--accent); }
+    .ea-status .stat.ratio .val { color: var(--ink); }
+    .ea-status .stat.ratio .val.match { color: var(--sage); }
+    .ea-status .hint {
+      margin-left: auto;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">원주각 정리 <span class="eq">—</span> 호에 대한 각의 비밀</h1>
+      <p class="ea-subtitle">호 AB가 결정되면, P가 어디 있어도 <b style="color: var(--accent);">∠APB</b>는 일정하다</p>
+      <span class="meta">중3 · 원의 성질 · 원주각</span>
+    </header>
+
+    <main class="ea-stage">
+      <div class="stage-frame">
+        <canvas id="canvas"></canvas>
+
+        <div class="stage-overlay">
+          <div class="legend">
+            <span><span class="swatch arc"></span> 호 AB</span>
+            <span><span class="swatch insc"></span> 원주각 ∠APB</span>
+            <span><span class="swatch cent"></span> 중심각 ∠AOB</span>
+          </div>
+          <div><span class="mode-tag" id="mode-tag">모드 1 — 원주각의 일정성</span></div>
+        </div>
+
+        <div class="trace-panel hidden" id="trace-panel">
+          <h4>각도 트레이스 (시간 → 각도)</h4>
+          <canvas id="trace-canvas"></canvas>
+          <div class="legend-row" id="trace-legend">∠APB</div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="wb-card">
+        <h3>모드 (1·2·3·4)</h3>
+        <div class="mode-list" id="mode-list">
+          <label data-mode="1">
+            <input type="radio" name="mode" value="1" checked />
+            <div class="mode-num">M1</div>
+            <div class="mode-body">
+              <div class="mode-ttl">원주각의 일정성</div>
+              <div class="mode-desc">P를 호 위에서 드래그 → ∠APB 항상 일정</div>
+            </div>
+          </label>
+          <label data-mode="2">
+            <input type="radio" name="mode" value="2" />
+            <div class="mode-num">M2</div>
+            <div class="mode-body">
+              <div class="mode-ttl">중심각 vs 원주각</div>
+              <div class="mode-desc">같은 호에 대한 두 각, 항상 2 : 1</div>
+            </div>
+          </label>
+          <label data-mode="3">
+            <input type="radio" name="mode" value="3" />
+            <div class="mode-num">M3</div>
+            <div class="mode-body">
+              <div class="mode-ttl">반원 = 직각</div>
+              <div class="mode-desc">AB가 지름이면 ∠APB = 90°</div>
+            </div>
+          </label>
+          <label data-mode="4">
+            <input type="radio" name="mode" value="4" />
+            <div class="mode-num">M4</div>
+            <div class="mode-body">
+              <div class="mode-ttl">내접사각형</div>
+              <div class="mode-desc">마주보는 두 각의 합 = 180°</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="wb-card">
+        <h3>옵션</h3>
+        <label class="ea-toggle" id="multi-toggle-row">
+          <input type="checkbox" id="multi-toggle" />
+          <span>여러 점 동시 표시 (모드 1)</span>
+        </label>
+        <label class="ea-toggle" id="trace-toggle-row">
+          <input type="checkbox" id="trace-toggle" />
+          <span>각도 트레이스 (Space로 재생)</span>
+        </label>
+        <div class="btn-row">
+          <button class="ea-btn" id="reset-btn">처음부터 (R)</button>
+        </div>
+      </div>
+
+      <div class="wb-card formulas" id="formulas">
+        <h3>핵심 정리</h3>
+        <div class="formula-row" id="row-thm">
+          <div class="label">원주각 정리</div>
+          <div class="eq" id="eq-thm"></div>
+        </div>
+        <div class="formula-row" id="row-eq">
+          <div class="label">같은 호의 원주각</div>
+          <div class="eq" id="eq-eq"></div>
+        </div>
+        <div class="formula-row" id="row-semi">
+          <div class="label">반원 = 직각</div>
+          <div class="eq" id="eq-semi"></div>
+        </div>
+        <div class="formula-row" id="row-quad">
+          <div class="label">내접사각형</div>
+          <div class="eq" id="eq-quad"></div>
+        </div>
+        <div class="formula-row" id="row-now">
+          <div class="label">지금 이 순간</div>
+          <div class="eq" id="eq-now"></div>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <span class="stat center">
+        <span class="lbl">∠AOB</span>
+        <span class="val" id="stat-center">120°</span>
+      </span>
+      <span class="stat insc">
+        <span class="lbl">∠APB</span>
+        <span class="val" id="stat-insc">60°</span>
+      </span>
+      <span class="stat ratio">
+        <span class="lbl">비율</span>
+        <span class="val" id="stat-ratio">2 : 1 ✓</span>
+      </span>
+      <span class="hint" id="status-hint">키보드: 1·2·3·4 모드 / ←→ P 이동 / ↑↓ 호 길이 / Space 트레이스 / R 리셋</span>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

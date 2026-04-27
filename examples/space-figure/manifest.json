@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.space-figure",
+  "name": "공간도형 — 직선·평면·정사영",
+  "shortDescription": "공간도형 4모드 3D 시연 — 두 직선·직선과 평면·정사영·공간벡터(합·내적·외적)",
+  "description": "교사 시연용 3D 공간도형 시연 데모. 고2-3 진로선택 기하 — 공간도형과 공간좌표·위치관계·정사영·공간벡터 단원을 한 앱으로 다룬다.\n\n네 가지 모드:\n(1) 두 직선의 위치관계 — 직선 두 개를 각각 두 점으로 정의하고 점을 드래그하면 일치/평행/한 점에서 만남/꼬인 위치를 자동 분류. 꼬인 위치일 때는 두 직선 사이 최단 거리와 공통수선을 화살표로 강조. 학생들이 가장 어려워하는 '꼬인 위치'의 시각화에 초점.\n(2) 직선과 평면의 위치관계 — 평면 + 직선을 자동 분류(평면 위/평행/한 점에서 만남)하고 교점·법선을 함께 시각화.\n(3) 정사영 — 평면 위에 삼각형/사각형이 있고 빛 방향과 평면 사이 각도 θ를 슬라이더로 조절하면 그림자(정사영)의 면적이 S' = S cos θ로 변하는 모습을 실시간으로 본다. 'cos θ' 공식을 외우는 대신 시각적으로 받아들이게 한다.\n(4) 공간벡터 — 두 벡터 a, b의 끝점을 드래그하면 합 a+b를 평행사변형으로, 내적 |a||b|cosθ를 스칼라로, 외적 a×b를 오른손 법칙 방향의 수직 벡터로 동시에 시각화. 외적의 방향을 익히는 데 결정적.\n\n공통: Three.js OrbitControls로 마우스 회전·줌·팬, 베이지 환경광, EdgesGeometry 외곽선, 자동 회전 카메라 토글, 수치 표시 토글. KaTeX 수식 7개(공간 두 점 거리·정사영 면적·벡터 합/내적/외적·꼬인 위치 거리·평면의 방정식)를 단원 핵심 개념으로 명시.\n\n적용 단원: 고2-3 진로선택 기하 / 공간도형과 공간좌표 / 위치관계·정사영·공간벡터. audience: teacher (시연·동기유발·개념 시각화).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "공간도형",
+    "공간벡터",
+    "정사영",
+    "위치관계",
+    "꼬인위치",
+    "외적",
+    "기하",
+    "3D",
+    "고등",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex", "three"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기하",
+    "majorUnit": "공간도형과 공간좌표",
+    "minorUnit": "위치관계·정사영·공간벡터"
+  }
+}

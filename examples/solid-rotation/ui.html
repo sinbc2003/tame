@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>회전체 — 평면도형이 입체로</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./.tame-vendor/three/three.module.min.js"
+    }
+  }
+  </script>
+  <style>
+    /* Archetype B — Neo-Brutalist */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FFFCF5;
+      --paper-2: #EFE7D2;
+      --ink: #1A1A1A;
+      --hot: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --soft: #B89A6F;
+      --line: #1A1A1A;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.0em; }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 320px 1fr 360px;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "header header header"
+        "profile stage controls"
+        "status status status";
+      height: 100vh;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .ea-header {
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 3px solid var(--ink);
+    }
+    .ea-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .ea-subtitle {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      opacity: 0.7;
+      margin: 0;
+    }
+    .step-pill {
+      display: inline-block;
+      background: var(--sage);
+      color: var(--paper);
+      padding: 4px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid var(--line);
+    }
+
+    /* Profile editor (좌) */
+    .profile-pane {
+      grid-area: profile;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .panel {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 6px 6px 0 var(--line);
+      padding: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .profile-canvas-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #profileCanvas {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 220px;
+      display: block;
+      background: var(--paper);
+      cursor: crosshair;
+    }
+
+    /* 3D stage (중) */
+    .ea-stage {
+      grid-area: stage;
+      position: relative;
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      min-width: 0;
+      min-height: 0;
+    }
+    #stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-overlay {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      padding: 6px 10px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      pointer-events: none;
+    }
+    .stage-overlay .hot { color: var(--hot); font-weight: 800; }
+
+    /* Controls (우) */
+    .ea-controls {
+      grid-area: controls;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preset-btn {
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      padding: 8px 6px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink);
+      transition: transform 80ms ease, box-shadow 80ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+    .preset-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+    .preset-btn.active {
+      background: var(--mustard);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    .preset-btn .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      opacity: 0.7;
+    }
+    .preset-btn .nm { font-weight: 700; font-size: 13px; }
+
+    .ea-control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .ea-control-group:last-child { margin-bottom: 0; }
+    .ea-control-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .ea-control-group .label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .ea-control-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      outline: none;
+      margin: 4px 0 2px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+      box-shadow: 2px 2px 0 var(--line);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 20px; height: 20px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ea-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border: 3px solid var(--line);
+      background: var(--paper);
+      box-shadow: 3px 3px 0 var(--line);
+      transition: transform 80ms, box-shadow 80ms;
+    }
+    .ea-toggle:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
+    .ea-toggle.on {
+      background: var(--sage);
+      color: var(--paper);
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--line);
+    }
+    .ea-toggle input { display: none; }
+
+    .formulas-list { display: flex; flex-direction: column; gap: 6px; }
+    .formulas-list .item {
+      border: 2px solid var(--line);
+      padding: 6px 10px;
+      background: var(--paper-2);
+      font-size: 13px;
+    }
+    .formulas-list .item.active {
+      background: var(--mustard);
+    }
+    .formulas-list .item .nm {
+      display: block;
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+
+    .hint {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      opacity: 0.7;
+      line-height: 1.6;
+    }
+
+    /* Status footer */
+    .ea-status {
+      grid-area: status;
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 6px 6px 0 var(--line);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat .lbl {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .stat .v {
+      font-family: 'D2Coding', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .stat.hot .v { color: var(--hot); }
+    .stat.sage .v { color: var(--sage); }
+
+    .formula-display {
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+    <header class="ea-header">
+      <span class="badge">EDUSHIN · TIER1 · 3D</span>
+      <h1 class="ea-title">회전체 — 평면도형이 입체로</h1>
+      <p class="ea-subtitle">중1 입체도형 / 회전체 시연</p>
+      <span class="step-pill" id="modePill">CYLINDER · 0°</span>
+    </header>
+
+    <aside class="profile-pane">
+      <div class="panel">
+        <h2>프리셋</h2>
+        <div class="preset-grid" id="presets">
+          <button class="preset-btn active" data-preset="cyl">
+            <span class="num">[1] PRESET</span>
+            <span class="nm">직사각형 → 원기둥</span>
+          </button>
+          <button class="preset-btn" data-preset="cone">
+            <span class="num">[2] PRESET</span>
+            <span class="nm">직각삼각형 → 원뿔</span>
+          </button>
+          <button class="preset-btn" data-preset="sphere">
+            <span class="num">[3] PRESET</span>
+            <span class="nm">반원 → 구</span>
+          </button>
+          <button class="preset-btn" data-preset="frustum">
+            <span class="num">[4] PRESET</span>
+            <span class="nm">사다리꼴 → 원뿔대</span>
+          </button>
+          <button class="preset-btn" data-preset="free" style="grid-column: span 2;">
+            <span class="num">[5] PRESET</span>
+            <span class="nm">자유 곡선 (점 드래그)</span>
+          </button>
+        </div>
+      </div>
+      <div class="panel profile-canvas-wrap">
+        <h2>모선 편집기 (2D)</h2>
+        <canvas id="profileCanvas"></canvas>
+        <div class="hint" style="margin-top:6px">
+          점을 드래그해 모선 변경 · 빨간 선 = 회전축
+        </div>
+      </div>
+    </aside>
+
+    <main class="ea-stage">
+      <canvas id="stage"></canvas>
+      <div class="stage-overlay">
+        <span class="hot">3D</span> 마우스 드래그 · 휠 줌
+      </div>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="panel">
+        <h2>회전 각도 θ</h2>
+        <div class="ea-control-group">
+          <div class="row">
+            <span class="label">θ (도)</span>
+            <span class="val" id="angleVal">360°</span>
+          </div>
+          <input type="range" id="angle" min="0" max="360" step="1" value="360" />
+        </div>
+        <div class="toggle-row">
+          <label class="ea-toggle on" id="autoToggle">
+            <input type="checkbox" id="autoRotate" />
+            <span>AUTO 회전</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>단면 보기 [Tab]</h2>
+        <div class="toggle-row">
+          <label class="ea-toggle" id="cutAxialToggle">
+            <input type="checkbox" id="cutAxial" />
+            <span>회전축 포함 단면</span>
+          </label>
+          <label class="ea-toggle" id="cutPerpToggle">
+            <input type="checkbox" id="cutPerp" />
+            <span>수직 단면</span>
+          </label>
+        </div>
+        <div class="hint" style="margin-top:8px">
+          학생 어려움: 회전축 포함 단면 vs 수직 단면이 어떻게 다른가?
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>현재 공식</h2>
+        <div class="formula-display" id="currentFormula"></div>
+      </div>
+
+      <div class="panel">
+        <h2>모든 회전체 공식</h2>
+        <div class="formulas-list" id="formulasList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="hint">
+          1~5 프리셋 · ←→ 각도 · SPACE 자동회전 · TAB 단면 · R 리셋
+        </div>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <div class="stat">
+        <span class="lbl">모양</span>
+        <span class="v" id="statShape">원기둥</span>
+      </div>
+      <div class="stat hot">
+        <span class="lbl">부피 V</span>
+        <span class="v" id="statVol">—</span>
+      </div>
+      <div class="stat sage">
+        <span class="lbl">겉넓이 S</span>
+        <span class="v" id="statSurf">—</span>
+      </div>
+      <div class="stat">
+        <span class="lbl">회전 각도</span>
+        <span class="v" id="statAngle">360°</span>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

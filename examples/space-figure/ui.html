@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>공간도형 — 직선·평면·정사영</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./.tame-vendor/three/three.module.min.js"
+    }
+  }
+  </script>
+  <style>
+    /* Archetype B — Neo-Brutalist */
+    :root {
+      --bg: #F5EFE0;
+      --paper: #FFFCF5;
+      --paper-2: #EFE7D2;
+      --ink: #1A1A1A;
+      --hot: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --soft: #B89A6F;
+      --line: #1A1A1A;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 6px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      gap: 12px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .ea-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 3px solid var(--ink);
+    }
+    .ea-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .ea-subtitle {
+      display: none;
+    }
+    .mode-pill {
+      display: inline-block;
+      background: var(--mustard);
+      color: var(--ink);
+      padding: 5px 11px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 3px solid var(--line);
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .hint-inline {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      opacity: 0.7;
+      margin-left: auto;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 12px;
+      min-height: 0;
+      min-width: 0;
+    }
+    .ea-stage {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .axis-legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      padding: 6px 9px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 2px 8px;
+      pointer-events: none;
+    }
+    .axis-legend .sw {
+      width: 14px; height: 4px;
+      align-self: center;
+      border: 2px solid var(--line);
+    }
+    .axis-legend .x { background: var(--mustard); }
+    .axis-legend .y { background: var(--hot); }
+    .axis-legend .z { background: var(--sage); }
+
+    .stage-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      padding: 8px 11px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      pointer-events: none;
+      max-width: 60%;
+    }
+    .stage-overlay b { color: var(--hot); }
+
+    .ea-controls {
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 12px;
+    }
+    .panel h2 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      font-family: 'D2Coding', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mode-btn {
+      background: var(--paper);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 0;
+      padding: 9px 8px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 60ms ease, box-shadow 60ms ease;
+      color: var(--ink);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mode-btn .num {
+      font-size: 9px;
+      opacity: 0.7;
+      letter-spacing: 0.1em;
+    }
+    .mode-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+    .mode-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+    .mode-btn.active {
+      background: var(--mustard);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--line);
+    }
+
+    .slider-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .slider-group:last-child { margin-bottom: 0; }
+    .slider-group .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .slider-group .label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .slider-group .val {
+      font-family: 'D2Coding', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: var(--paper-2);
+      border: 3px solid var(--line);
+      outline: none;
+      margin: 4px 0 2px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 20px; height: 20px;
+      background: var(--hot);
+      border: 3px solid var(--line);
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    .point-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr 1fr;
+      gap: 6px 8px;
+      align-items: center;
+    }
+    .point-grid .pt-label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 4px;
+    }
+    .pt-input {
+      width: 100%;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      padding: 4px 6px;
+      border: 2px solid var(--line);
+      background: var(--paper-2);
+      border-radius: 0;
+      text-align: center;
+    }
+    .pt-input.active { background: var(--mustard); }
+    .pt-row.selected .pt-label { color: var(--hot); }
+
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toggle-btn {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+      border-radius: 0;
+      padding: 6px 10px;
+      font-family: 'D2Coding', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 60ms ease, box-shadow 60ms ease;
+    }
+    .toggle-btn.on { background: var(--sage); color: var(--paper); }
+    .toggle-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
+    .toggle-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+
+    .formula-block {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .formula-block .katex-display { margin: 4px 0; }
+    .formula-block .row {
+      padding: 5px 0;
+      border-top: 2px dashed var(--soft);
+    }
+    .formula-block .row:first-child { border-top: 0; }
+
+    .ea-status {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .status-pill {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 10px 14px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+    .status-pill .lbl {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .status-pill .val {
+      font-size: 15px;
+      color: var(--hot);
+    }
+    .status-eq {
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: 8px 8px 0 var(--line);
+      padding: 10px 14px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .status-eq .item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+    }
+    .status-eq .item .lbl {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .status-eq .katex { font-size: 1.05em; }
+
+    .panel-modes-tip {
+      font-family: 'D2Coding', monospace;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      opacity: 0.75;
+      margin-top: 6px;
+    }
+
+    .ctrl-block { display: none; }
+    .ctrl-block.active { display: block; }
+
+    .vec-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .vec-info .vbox {
+      border: 3px solid var(--line);
+      padding: 6px 8px;
+      background: var(--paper-2);
+    }
+    .vec-info .vbox .lbl {
+      font-family: 'D2Coding', monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+    .vec-info .vbox .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--hot);
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+    <header class="ea-header">
+      <span class="badge">EDUSHIN · TIER1 · 3D</span>
+      <h1 class="ea-title">공간도형 — 직선·평면·정사영</h1>
+      <span class="mode-pill" id="modePill">[1] 두 직선</span>
+      <span class="hint-inline">1~4 모드 · ←/→/↑/↓/PgUp/PgDn 활성 점 이동 · SPACE 자동 회전 · R 리셋</span>
+    </header>
+
+    <section class="main">
+      <div class="ea-stage">
+        <canvas id="stage"></canvas>
+        <div class="stage-overlay" id="stageOverlay"></div>
+        <div class="axis-legend">
+          <span class="sw x"></span><span>x</span>
+          <span class="sw y"></span><span>y</span>
+          <span class="sw z"></span><span>z</span>
+        </div>
+      </div>
+
+      <aside class="ea-controls">
+        <div class="panel">
+          <h2>모드</h2>
+          <div class="mode-grid" id="modeGrid">
+            <button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>두 직선의 위치관계</span></button>
+            <button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>직선·평면 위치관계</span></button>
+            <button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>정사영 (S' = S cos θ)</span></button>
+            <button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>공간벡터 합·내적·외적</span></button>
+          </div>
+          <div class="panel-modes-tip" id="modeTip"></div>
+        </div>
+
+        <div class="panel">
+          <h2>표시 옵션</h2>
+          <div class="toggle-row">
+            <button class="toggle-btn" id="autoRotate">자동 회전: OFF</button>
+            <button class="toggle-btn on" id="showLabels">수치 표시: ON</button>
+            <button class="toggle-btn" id="resetBtn">리셋 (R)</button>
+          </div>
+        </div>
+
+        <!-- 모드별 컨트롤 -->
+        <div class="panel">
+          <h2 id="ctrlTitle">활성 점·파라미터</h2>
+
+          <!-- Mode 0: 두 직선 -->
+          <div class="ctrl-block" id="ctrl-0">
+            <div class="point-grid">
+              <span class="pt-label">L1·A</span>
+              <input class="pt-input" id="pA1x" data-key="A1" data-axis="0" /><input class="pt-input" id="pA1y" data-key="A1" data-axis="1" /><input class="pt-input" id="pA1z" data-key="A1" data-axis="2" />
+              <span class="pt-label">L1·B</span>
+              <input class="pt-input" id="pB1x" data-key="B1" data-axis="0" /><input class="pt-input" id="pB1y" data-key="B1" data-axis="1" /><input class="pt-input" id="pB1z" data-key="B1" data-axis="2" />
+              <span class="pt-label">L2·A</span>
+              <input class="pt-input" id="pA2x" data-key="A2" data-axis="0" /><input class="pt-input" id="pA2y" data-key="A2" data-axis="1" /><input class="pt-input" id="pA2z" data-key="A2" data-axis="2" />
+              <span class="pt-label">L2·B</span>
+              <input class="pt-input" id="pB2x" data-key="B2" data-axis="0" /><input class="pt-input" id="pB2y" data-key="B2" data-axis="1" /><input class="pt-input" id="pB2z" data-key="B2" data-axis="2" />
+            </div>
+            <div class="panel-modes-tip">활성 점 선택: 캔버스에서 점을 클릭하거나 입력칸에 포커스. 방향키로 이동(←→ x, ↑↓ y, PgUp/PgDn z).</div>
+          </div>
+
+          <!-- Mode 1: 직선·평면 -->
+          <div class="ctrl-block" id="ctrl-1">
+            <div class="point-grid">
+              <span class="pt-label">직선·A</span>
+              <input class="pt-input" data-key="LA" data-axis="0" /><input class="pt-input" data-key="LA" data-axis="1" /><input class="pt-input" data-key="LA" data-axis="2" />
+              <span class="pt-label">직선·B</span>
+              <input class="pt-input" data-key="LB" data-axis="0" /><input class="pt-input" data-key="LB" data-axis="1" /><input class="pt-input" data-key="LB" data-axis="2" />
+            </div>
+            <div class="slider-group">
+              <div class="row"><span class="label">평면 기울기 α (°)</span><span class="val" id="planeAlphaVal">0</span></div>
+              <input type="range" id="planeAlpha" min="-60" max="60" step="1" value="0" />
+            </div>
+            <div class="slider-group">
+              <div class="row"><span class="label">평면 높이 h</span><span class="val" id="planeHVal">0</span></div>
+              <input type="range" id="planeH" min="-3" max="3" step="0.1" value="0" />
+            </div>
+          </div>
+
+          <!-- Mode 2: 정사영 -->
+          <div class="ctrl-block" id="ctrl-2">
+            <div class="slider-group">
+              <div class="row"><span class="label">도형과 평면 사이 각 θ (°)</span><span class="val" id="thetaVal">30</span></div>
+              <input type="range" id="theta" min="0" max="89" step="1" value="30" />
+            </div>
+            <div class="slider-group">
+              <div class="row"><span class="label">도형 크기 s</span><span class="val" id="shapeSizeVal">2.0</span></div>
+              <input type="range" id="shapeSize" min="0.5" max="3" step="0.1" value="2.0" />
+            </div>
+            <div class="toggle-row">
+              <button class="toggle-btn on" id="shapeKind">도형: 사각형</button>
+            </div>
+            <div class="vec-info">
+              <div class="vbox"><div class="lbl">원래 면적 S</div><div class="num" id="srcArea">4.00</div></div>
+              <div class="vbox"><div class="lbl">정사영 S'</div><div class="num" id="dstArea">3.46</div></div>
+            </div>
+          </div>
+
+          <!-- Mode 3: 공간벡터 -->
+          <div class="ctrl-block" id="ctrl-3">
+            <div class="point-grid">
+              <span class="pt-label">a 끝점</span>
+              <input class="pt-input" data-key="VA" data-axis="0" /><input class="pt-input" data-key="VA" data-axis="1" /><input class="pt-input" data-key="VA" data-axis="2" />
+              <span class="pt-label">b 끝점</span>
+              <input class="pt-input" data-key="VB" data-axis="0" /><input class="pt-input" data-key="VB" data-axis="1" /><input class="pt-input" data-key="VB" data-axis="2" />
+            </div>
+            <div class="toggle-row" style="margin-top:8px">
+              <button class="toggle-btn on" id="showSum">합 a+b</button>
+              <button class="toggle-btn on" id="showCross">외적 a×b</button>
+            </div>
+            <div class="vec-info">
+              <div class="vbox"><div class="lbl">|a|</div><div class="num" id="vecLenA">—</div></div>
+              <div class="vbox"><div class="lbl">|b|</div><div class="num" id="vecLenB">—</div></div>
+              <div class="vbox"><div class="lbl">a·b (내적)</div><div class="num" id="vecDot">—</div></div>
+              <div class="vbox"><div class="lbl">|a×b|</div><div class="num" id="vecCrossLen">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="overflow-y:auto">
+          <h2>핵심 수식</h2>
+          <div class="formula-block" id="formulaBlock"></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="ea-status">
+      <div class="status-pill">
+        <span class="lbl">상태</span>
+        <span class="val" id="statusMain">—</span>
+      </div>
+      <div class="status-eq" id="statusEq"></div>
+    </footer>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

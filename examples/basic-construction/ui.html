@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>작도 시뮬레이터 — 자와 컴퍼스의 약속</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    /* Archetype C — Whiteboard */
+    :root {
+      --bg: #FBF8F0;
+      --board: #FFFFFF;
+      --line: #2A2520;
+      --chalk: #4A413A;
+      --hint: #B89A6F;
+      --hint-soft: #E6DCC4;
+      --accent: #C75D2C;
+      --mustard: #D4A35C;
+      --sage: #6B7E4E;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --arc: #6B4F2E;
+      --aux: #C75D2C;
+      --given: #2A2520;
+      --result: #C75D2C;
+      --bad: #B83A3A;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+    .katex { font-size: 1.05em; color: var(--line); }
+    .katex-display { margin: 10px 0; }
+
+    .ea-root {
+      display: grid;
+      grid-template-columns: 240px 1fr 320px;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      grid-template-areas:
+        "tabs header header"
+        "tabs stage controls"
+        "tabs status status";
+    }
+
+    /* ---------- Sidebar (mode tabs) ---------- */
+    aside.ea-tabs {
+      grid-area: tabs;
+      background: var(--board);
+      border-right: 1px solid var(--hint-soft);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    aside.ea-tabs .brand {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--line);
+      margin: 0 4px 4px 4px;
+      letter-spacing: -0.3px;
+    }
+    aside.ea-tabs .brand .eq {
+      color: var(--accent);
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+    }
+    aside.ea-tabs .lead {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 4px 12px 4px;
+      line-height: 1.5;
+    }
+    aside.ea-tabs .ea-tab {
+      text-align: left;
+      padding: 12px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--chalk);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    aside.ea-tabs .ea-tab:hover { background: #FBF6E8; }
+    aside.ea-tabs .ea-tab .num {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--hint);
+      letter-spacing: 0.5px;
+    }
+    aside.ea-tabs .ea-tab .ttl {
+      font-weight: 700;
+      color: var(--line);
+    }
+    aside.ea-tabs .ea-tab.active {
+      background: #FFFCF1;
+      border-color: var(--hint);
+    }
+    aside.ea-tabs .ea-tab.active .num { color: var(--accent); }
+    aside.ea-tabs .spacer { flex: 1; min-height: 12px; }
+    aside.ea-tabs .hint {
+      font-size: 11px;
+      color: var(--hint);
+      margin: 4px;
+      font-family: 'D2Coding', monospace;
+      line-height: 1.6;
+    }
+
+    /* ---------- Header ---------- */
+    header.ea-header {
+      grid-area: header;
+      padding: 16px 28px 12px 28px;
+      border-bottom: 1px dashed var(--hint);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg);
+    }
+    header.ea-header .ea-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--line);
+      letter-spacing: -0.5px;
+    }
+    header.ea-header .ea-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'D2Coding', monospace;
+    }
+
+    /* ---------- Stage (canvas area) ---------- */
+    main.ea-stage {
+      grid-area: stage;
+      background: var(--board);
+      border: 1px solid var(--hint-soft);
+      margin: 16px 16px 8px 16px;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    main.ea-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    main.ea-stage .stage-overlay {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    main.ea-stage .stage-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      max-width: 70%;
+    }
+    main.ea-stage .bad-banner {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      padding: 6px 10px;
+      background: var(--bad);
+      color: white;
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      border-radius: 2px;
+      display: none;
+    }
+    main.ea-stage.bad .bad-banner { display: block; }
+
+    /* ---------- Controls (right panel) ---------- */
+    aside.ea-controls {
+      grid-area: controls;
+      padding: 16px 18px 8px 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ea-control-group {
+      background: var(--board);
+      border: 1px solid var(--hint);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+    .ea-control-group .group-title {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .ea-control-group .label {
+      font-weight: 700;
+      color: var(--line);
+      font-size: 14px;
+    }
+    .ea-control-group .narration {
+      font-size: 13px;
+      color: var(--chalk);
+    }
+    .ea-control-group .eq-block {
+      padding: 4px 0;
+      text-align: center;
+    }
+    .ea-control-group .principle {
+      font-size: 12px;
+      color: var(--sage);
+      font-family: 'D2Coding', monospace;
+      padding: 8px 10px;
+      background: #F3F6EE;
+      border-radius: 2px;
+      border-left: 3px solid var(--sage);
+    }
+
+    /* Inputs (SSS / SAS) */
+    .input-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 10px;
+      align-items: center;
+    }
+    .input-grid label {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--chalk);
+    }
+    .input-grid input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--hint);
+      background: var(--board);
+      border-radius: 3px;
+      font-family: 'D2Coding', monospace;
+      font-size: 13px;
+      color: var(--line);
+    }
+    .input-grid input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    .ea-btn {
+      padding: 8px 14px;
+      background: var(--board);
+      border: 1px solid var(--hint);
+      color: var(--chalk);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12.5px;
+      transition: background 0.12s ease;
+    }
+    .ea-btn:hover:not(:disabled) { background: #FBF6E8; }
+    .ea-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ea-btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .ea-btn.primary:hover:not(:disabled) { background: #B04F22; }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Toggle */
+    .ea-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--chalk);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ea-toggle input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    /* ---------- Status (bottom) ---------- */
+    footer.ea-status {
+      grid-area: status;
+      padding: 10px 28px 14px 28px;
+      border-top: 1px dashed var(--hint);
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      background: var(--bg);
+      flex-wrap: wrap;
+    }
+    footer.ea-status .step-info {
+      font-family: 'D2Coding', monospace;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer.ea-status .step-info b { color: var(--accent); }
+    footer.ea-status .principle-line {
+      font-size: 12.5px;
+      color: var(--sage);
+      flex: 1;
+      min-width: 0;
+      font-style: italic;
+    }
+    footer.ea-status .footer-btns {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Definition card list (compact) */
+    .def-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--chalk);
+    }
+    .def-list .def-item {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .def-list .def-key {
+      font-family: 'D2Coding', monospace;
+      color: var(--accent);
+      font-weight: 700;
+      min-width: 38px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ea-root ea-layout-quad">
+    <aside class="ea-tabs" role="tablist">
+      <div class="brand">작도 <span class="eq">시뮬레이터</span></div>
+      <p class="lead">눈금 없는 자와 컴퍼스로 — 한 단계씩.</p>
+
+      <button class="ea-tab" data-mode="0" role="tab">
+        <span class="num">모드 1</span>
+        <span class="ttl">수직이등분선</span>
+      </button>
+      <button class="ea-tab" data-mode="1" role="tab">
+        <span class="num">모드 2</span>
+        <span class="ttl">각의 이등분선</span>
+      </button>
+      <button class="ea-tab" data-mode="2" role="tab">
+        <span class="num">모드 3</span>
+        <span class="ttl">삼각형 (SSS)</span>
+      </button>
+      <button class="ea-tab" data-mode="3" role="tab">
+        <span class="num">모드 4</span>
+        <span class="ttl">삼각형 (SAS)</span>
+      </button>
+
+      <div class="spacer"></div>
+      <div class="hint">
+        키보드:<br>
+        1 · 2 · 3 · 4 — 모드<br>
+        ← / → — 단계<br>
+        R — 처음부터<br>
+        Space — 자동 진행
+      </div>
+    </aside>
+
+    <header class="ea-header">
+      <h1 class="ea-title" id="mode-title">수직이등분선</h1>
+      <p class="ea-subtitle" id="mode-meta">모드 1 / 0단계</p>
+    </header>
+
+    <main class="ea-stage" id="stage">
+      <div class="stage-overlay" id="stage-overlay">CANVAS</div>
+      <div class="bad-banner" id="bad-banner">잘못된 작도 — 컴퍼스 너비 변경</div>
+      <canvas id="canvas"></canvas>
+      <div class="stage-hint" id="stage-hint">캔버스를 클릭해 점을 찍어주세요.</div>
+    </main>
+
+    <aside class="ea-controls">
+      <div class="ea-control-group" id="step-card">
+        <p class="group-title">현재 단계</p>
+        <div class="label" id="step-label">캔버스 위 두 점을 찍으세요.</div>
+        <div class="narration" id="step-narration">두 점 A, B 를 클릭하세요. 자로 선분을 잇고, 컴퍼스로 호를 그립니다.</div>
+        <div class="eq-block" id="step-eq"></div>
+        <div class="principle hidden" id="step-principle"></div>
+      </div>
+
+      <div class="ea-control-group" id="input-card" style="display:none">
+        <p class="group-title">입력</p>
+        <div class="input-grid" id="input-grid"></div>
+        <div class="btn-row">
+          <button class="ea-btn primary" id="apply-input">적용</button>
+        </div>
+      </div>
+
+      <div class="ea-control-group" id="info-card">
+        <p class="group-title">합동 조건</p>
+        <div class="def-list">
+          <div class="def-item"><span class="def-key">SSS</span><span id="def-sss"></span></div>
+          <div class="def-item"><span class="def-key">SAS</span><span id="def-sas"></span></div>
+          <div class="def-item"><span class="def-key">ASA</span><span id="def-asa"></span></div>
+          <div class="def-item"><span class="def-key">AAS</span><span id="def-aas"></span></div>
+          <div class="def-item"><span class="def-key">RHA</span><span id="def-rha"></span></div>
+        </div>
+      </div>
+
+      <div class="ea-control-group" id="opts-card">
+        <p class="group-title">옵션</p>
+        <label class="ea-toggle">
+          <input type="checkbox" id="bad-toggle" />
+          잘못된 작도 시연 (컴퍼스 너비 변경)
+        </label>
+      </div>
+    </aside>
+
+    <footer class="ea-status">
+      <button class="ea-btn" id="prev-step">← 이전</button>
+      <button class="ea-btn primary" id="next-step">다음 단계 →</button>
+      <button class="ea-btn" id="auto-step">자동 진행 (Space)</button>
+      <button class="ea-btn" id="reset-step">처음부터 (R)</button>
+      <span class="step-info">단계 <b id="step-cur">0</b> / <span id="step-total">0</span></span>
+      <span class="principle-line" id="principle-line"></span>
+      <div class="footer-btns">
+        <button class="ea-btn" id="finish-step">끝까지</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

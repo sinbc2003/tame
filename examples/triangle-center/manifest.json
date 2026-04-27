@@ -1,0 +1,68 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.triangle-center",
+  "name": "삼각형의 중심 — 외심·내심·무게중심·수심",
+  "shortDescription": "꼭짓점을 드래그하며 네 가지 삼각형 중심과 외·내접원을 동시 시각화하는 시연",
+  "description": "중2 도형의 성질 단원에서 삼각형의 네 가지 중심 — 외심·내심·무게중심·수심 — 을 한 화면에서 동시에 살펴보는 시연 도구. 세 꼭짓점을 마우스 또는 키보드로 움직이면 보조선(수직이등분선·각의 이등분선·중선·수선)과 네 중심이 실시간으로 따라 이동한다. 외접원·내접원 동시 표시, 예각/직각/둔각/이등변/정삼각형 자동 분류, 프리셋(정삼각형·3-4-5 직각·둔각·이등변)을 제공한다.\n\n학생들이 ① 세 직선이 한 점에서 만난다는 사실 자체에 놀라고, ② 형태별 위치를 외우는 대신 변형하며 관찰하고, ③ 외심=외접원 중심·내심=내접원 중심 관계를 직결시키도록 한다.\n\n적용 단원: 중2 / 도형의 성질 / 외심·내심·무게중심·수심 (2022 개정 9수03-XX). 시연·동기유발용 (audience: teacher).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "삼각형",
+    "외심",
+    "내심",
+    "무게중심",
+    "수심",
+    "외접원",
+    "내접원",
+    "도형의 성질",
+    "시연",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "도형의 성질",
+    "minorUnit": "외심·내심·무게중심",
+    "grade": 2
+  }
+}

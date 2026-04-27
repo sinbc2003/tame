@@ -1,0 +1,67 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.circle-line-eq",
+  "name": "직선과 원의 방정식",
+  "shortDescription": "좌표평면에서 직선·원의 방정식, 평행·대칭이동, 위치관계를 슬라이더와 드래그로 시연",
+  "description": "고1 공통수학2 도형의 방정식 단원의 시연 도구. 모드 1(직선 — 두 점 드래그·기울기·일반형), 모드 2(원 — 중심 드래그·반지름·표준형↔일반형 완전제곱), 모드 3(직선과 원의 위치관계 — 점과 직선 거리 d vs 반지름 r, 만나지 않음/접함/두 점 만남 자동 분류·교점 표시). 평행이동(p, q)과 대칭이동(x축·y축·y=x·원점) 슬라이더·토글로 도형의 이동을 동시에 시연한다. 모든 식은 KaTeX로 실시간 갱신.\n\n학생들이 ① 두 점에서 직선 방정식 구하기, ② 원의 일반형 ↔ 표준형 변환(완전제곱식), ③ 직선과 원의 교점을 대수 풀이가 아닌 시각으로 이해하도록 설계되었다.\n\n적용 단원: 고1 / 공통수학2 / 도형의 방정식 / 직선·원의 방정식 (2022 개정 10공수2-01-XX). 시연·동기유발용 (audience: teacher).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "직선",
+    "원",
+    "방정식",
+    "도형의 방정식",
+    "평행이동",
+    "대칭이동",
+    "위치관계",
+    "공통수학2",
+    "시연",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학2",
+    "majorUnit": "도형의 방정식",
+    "minorUnit": "직선·원의 방정식"
+  }
+}

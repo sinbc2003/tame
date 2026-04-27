@@ -1,0 +1,65 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.solid-rotation",
+  "name": "회전체 — 평면도형이 입체로",
+  "shortDescription": "2D 모선이 회전축을 중심으로 돌아 입체가 되는 과정을 3D로 시연 — 원기둥·원뿔·구·원뿔대·자유 곡선",
+  "description": "중1 입체도형 단원의 회전체 학습을 3D 시각으로 풀어준다. 좌측의 평면 편집기에서 점을 드래그해 모선(profile)을 만들고, 우측 3D 영역에서 회전 각도 슬라이더(0°→360°)를 움직이면 모선이 회전축(y축)을 따라 돌아가며 부분 회전체가 자라나 완전한 입체가 된다.\n\n학생들이 흔히 어려워하는 '평면이 회전해 입체가 된다'는 직관을 정면으로 다루고, '회전축 포함 단면 vs 수직 단면' 토글로 단면 모양 혼동을 해소한다. 5가지 프리셋(직사각형→원기둥, 직각삼각형→원뿔, 반원→구, 사다리꼴→원뿔대, 자유 곡선)과 자동 회전, 마우스 OrbitControls 회전·줌, 부피·겉넓이 실시간 계산, KaTeX 공식 카드(원기둥·원뿔·구·원뿔대·정적분·정의)를 포함한다.\n\n적용 단원: 중1 / 도형과 측정 / 입체도형 / 회전체 (2022 개정 9수03-XX).\n시연·동기유발용 (audience: teacher).",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "회전체",
+    "입체도형",
+    "원기둥",
+    "원뿔",
+    "구",
+    "3D",
+    "수학"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1180,
+    "minHeight": 760,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex", "three"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "입체도형",
+    "minorUnit": "회전체",
+    "grade": 1
+  }
+}

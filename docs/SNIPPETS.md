@@ -46,6 +46,127 @@
 </html>
 ```
 
+### Three.js (3D — manifest.requires에 "three" 선언 필요)
+
+`manifest.json`에 `"requires": ["three"]` 추가하면 셸이 설치 시 자동 stage:
+```
+.tame-vendor/three/three.module.min.js
+.tame-vendor/three/OrbitControls.js
+```
+
+ui.html에서 ES 모듈 + importmap으로 사용:
+
+```html
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>3D 데모</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./.tame-vendor/three/three.module.min.js"
+    }
+  }
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F5EFE0; }
+    #stage { width: 100%; height: 100vh; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "./.tame-vendor/three/OrbitControls.js";
+
+    const canvas = document.getElementById("stage");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xF5EFE0);
+
+    const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    cam.position.set(3, 3, 5);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      cam.aspect = r.width / r.height;
+      cam.updateProjectionMatrix();
+      renderer.setSize(r.width, r.height, false);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // 광원 (베이지 톤 환경)
+    scene.add(new THREE.HemisphereLight(0xFFFCF5, 0x6B4F2E, 0.9));
+    const sun = new THREE.DirectionalLight(0xC75D2C, 0.6);
+    sun.position.set(5, 10, 7);
+    scene.add(sun);
+
+    // 도형 (예: 정육면체)
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xA57F4C, roughness: 0.6 });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+
+    // 외곽선 (브루탈 톤)
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: 0x3E2C1B })
+    );
+    mesh.add(edges);
+
+    // OrbitControls — 학생/교사가 마우스로 회전·줌
+    const controls = new OrbitControls(cam, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    function loop() {
+      controls.update();
+      renderer.render(scene, cam);
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
+```
+
+#### Three.js 사용 시 주의
+
+- **ES 모듈 강제** — `<script type="module">`. importmap 필수
+- 베이지 톤 환경광 사용: `HemisphereLight(0xFFFCF5, 0x6B4F2E, 0.9)`
+- 머티리얼은 `MeshStandardMaterial` 또는 `MeshLambertMaterial` (PBR)
+- 외곽선은 `EdgesGeometry` + `LineSegments`로 도형 윤곽 강조
+- OrbitControls는 enableDamping 켜기 (부드러운 회전)
+- DPR: `renderer.setPixelRatio(window.devicePixelRatio)`
+- 리사이즈 핸들러 필수
+
+#### 회전체 (LatheGeometry)
+
+```js
+const profile = [
+  new THREE.Vector2(0, 0),
+  new THREE.Vector2(1, 0),
+  new THREE.Vector2(1, 2),
+  new THREE.Vector2(0, 3),
+];
+const lathe = new THREE.LatheGeometry(profile, 64);
+const mesh = new THREE.Mesh(lathe, mat);
+```
+
+#### 정다면체 (PolyhedronGeometry, IcosahedronGeometry, ...)
+
+```js
+new THREE.TetrahedronGeometry(r);   // 정사면체
+new THREE.BoxGeometry(s, s, s);     // 정육면체
+new THREE.OctahedronGeometry(r);    // 정팔면체
+new THREE.DodecahedronGeometry(r);  // 정십이면체
+new THREE.IcosahedronGeometry(r);   // 정이십면체
+```
+
 ### KaTeX 사용
 
 ```js
