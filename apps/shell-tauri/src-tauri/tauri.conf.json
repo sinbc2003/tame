@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TAME",
+  "version": "0.1.0",
+  "identifier": "com.edu-shin.tame",
+  "build": {
+    "beforeDevCommand": "pnpm --filter @tame/shell dev:renderer",
+    "beforeBuildCommand": "pnpm --filter @tame/shell build:renderer",
+    "devUrl": "http://localhost:5173",
+    "frontendDist": "../../shell/dist/renderer"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "TAME",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": true
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "publisher": "신병철 (edu-shin.com)",
+    "shortDescription": ".eduapp 통합 실행 셸",
+    "longDescription": "TAME — Teacher's App & Module Emulator. 교사 마이크로앱(.eduapp)의 표준 통합 실행 환경. MAME 컨셉을 교실로."
+  }
+}
