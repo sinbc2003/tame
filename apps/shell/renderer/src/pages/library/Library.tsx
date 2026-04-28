@@ -40,6 +40,38 @@ export function Library({ onToast }: Props): React.ReactElement {
   const [sort, setSort] = useState<SortState>({ key: "recent", dir: "asc" });
   const searchRef = useRef<HTMLInputElement>(null);
 
+  // 3패널 동적 너비 (localStorage 영속)
+  const [leftWidth, setLeftWidth] = useState<number>(() => {
+    const v = Number(localStorage.getItem("tame.lib.leftWidth"));
+    return Number.isFinite(v) && v >= 160 ? v : 230;
+  });
+  const [rightWidth, setRightWidth] = useState<number>(() => {
+    const v = Number(localStorage.getItem("tame.lib.rightWidth"));
+    return Number.isFinite(v) && v >= 200 ? v : 320;
+  });
+  useEffect(() => { localStorage.setItem("tame.lib.leftWidth", String(leftWidth)); }, [leftWidth]);
+  useEffect(() => { localStorage.setItem("tame.lib.rightWidth", String(rightWidth)); }, [rightWidth]);
+
+  const startResize = useCallback((side: "left" | "right") => (e: React.MouseEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const initial = side === "left" ? leftWidth : rightWidth;
+    function onMove(ev: MouseEvent) {
+      const dx = ev.clientX - startX;
+      if (side === "left") {
+        setLeftWidth(Math.max(160, Math.min(500, initial + dx)));
+      } else {
+        setRightWidth(Math.max(200, Math.min(600, initial - dx)));
+      }
+    }
+    function onUp() {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }, [leftWidth, rightWidth]);
+
   // 사용자 설정 → 초기 정렬 키
   useEffect(() => {
     void (async () => {
@@ -273,13 +305,26 @@ export function Library({ onToast }: Props): React.ReactElement {
         </button>
       </div>
 
-      <div className="lib-panes">
+      <div
+        className="lib-panes"
+        style={{
+          ["--lib-left" as string]: `${leftWidth}px`,
+          ["--lib-right" as string]: `${rightWidth}px`,
+        }}
+      >
         <CategoryTree
           entries={entries}
           buckets={buckets}
           total={total}
           filter={filter}
           onChange={setFilter}
+        />
+        <div
+          className="lib-splitter"
+          onMouseDown={startResize("left")}
+          role="separator"
+          aria-orientation="vertical"
+          title="드래그로 좌측 너비 조절"
         />
         <div className="lib-list">
           <AppTable
@@ -291,6 +336,13 @@ export function Library({ onToast }: Props): React.ReactElement {
             onSortChange={handleSortChange}
           />
         </div>
+        <div
+          className="lib-splitter"
+          onMouseDown={startResize("right")}
+          role="separator"
+          aria-orientation="vertical"
+          title="드래그로 우측 너비 조절"
+        />
         <SnapshotPanel
           entry={selectedEntry}
           onLaunch={launch}

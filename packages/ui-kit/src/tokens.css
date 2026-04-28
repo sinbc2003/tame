@@ -38,12 +38,7 @@
   --tame-shadow-2:   0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.06);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tame-surface:    #181A1F;
-    --tame-surface-2:  #22252B;
-    --tame-ink:        #F2F4F7;
-    --tame-muted:      #9AA0A6;
-    --tame-border:     #2E3138;
-  }
-}
+/* TAME 셸은 의도적으로 라이트 테마 고정.
+ * 트리/스냅샷 패널 등 일부 영역에 베이지(#FAF6EE)가 하드코딩돼있어서
+ * 다크 모드 자동 전환 시 베이지 배경 + 흰 글씨로 안 보이는 문제 방지.
+ * 다크 테마는 v1.x에서 별도 스킨으로 도입 예정. */

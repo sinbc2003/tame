@@ -1,5 +1,7 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from "electron";
 import path from "node:path";
+import { existsSync } from "node:fs";
+import { readdir } from "node:fs/promises";
 import { Registry } from "./packages/registry";
 import { Installer } from "./packages/installer";
 import { LibraryHandlers } from "./services/library-ipc";
@@ -51,11 +53,43 @@ async function createShellWindow(): Promise<BrowserWindow> {
   return win;
 }
 
+/** Registry가 비어있으면 examples/*.eduapp을 일괄 자동 설치 (dev/portable 첫 실행 시드). */
+async function seedExamplesIfEmpty(reg: Registry, ins: Installer): Promise<void> {
+  if (reg.list().length > 0) return;
+  // dev: apps/shell/electron 컴파일 결과 dist/electron → 위로 4단계 루트 → examples
+  // prod: process.resourcesPath/examples
+  const candidates = isDev
+    ? [
+        path.resolve(__dirname, "../../../../examples"),
+        path.resolve(process.cwd(), "../../examples"),
+      ]
+    : [path.resolve(process.resourcesPath, "examples")];
+  let examplesDir: string | null = null;
+  for (const c of candidates) {
+    if (existsSync(c)) { examplesDir = c; break; }
+  }
+  if (!examplesDir) {
+    console.warn("[seed] examples dir not found; skipping");
+    return;
+  }
+  const files = (await readdir(examplesDir)).filter((f) => f.endsWith(".eduapp"));
+  console.log(`[seed] installing ${files.length} .eduapp from ${examplesDir}`);
+  let ok = 0, skip = 0;
+  for (const f of files) {
+    const r = await ins.installFromFile(path.join(examplesDir, f));
+    if (r.ok) ok++;
+    else { skip++; console.warn(`[seed] ${f} failed: ${r.error?.split("\n")[0]}`); }
+  }
+  console.log(`[seed] done: ${ok} installed, ${skip} skipped`);
+}
+
 app.whenReady().then(async () => {
   const userDataDir = app.getPath("userData");
   registry = await Registry.load(userDataDir);
   installer = new Installer(userDataDir, registry);
   tier1Runner = new Tier1Runner(userDataDir, registry);
+
+  await seedExamplesIfEmpty(registry, installer);
 
   sharedManager = new SharedManager();
   studentServer = new StudentServer({

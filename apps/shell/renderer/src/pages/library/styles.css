@@ -168,10 +168,20 @@
 /* ============ 3-pane main ============ */
 .lib-panes {
   display: grid;
-  grid-template-columns: 230px 1fr 320px;
+  grid-template-columns: var(--lib-left, 230px) 4px 1fr 4px var(--lib-right, 320px);
   height: 100%;
   overflow: hidden;
   border-top: 1px solid var(--tame-border);
+}
+.lib-splitter {
+  cursor: col-resize;
+  background: var(--tame-border);
+  user-select: none;
+  transition: background 0.12s ease;
+}
+.lib-splitter:hover,
+.lib-splitter:active {
+  background: var(--tame-accent, #c89e63);
 }
 
 /* ============ Sidebar tree ============ */
