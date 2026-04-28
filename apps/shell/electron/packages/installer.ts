@@ -1,9 +1,19 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile, readFile } from "node:fs/promises";
 import { statSync } from "node:fs";
 import path from "node:path";
 import yauzl from "yauzl";
-import { verifyPackage, type PackageEntry } from "./verifier";
+import { sha256Hex, verifyPackage, verifyPackageSignature, type PackageEntry } from "./verifier";
 import type { Registry } from "./registry";
+
+/** 스토어가 노출한 패키지 무결성 메타. */
+export interface TrustedSource {
+  /** 기대 SHA-256 (소문자 hex). 스토어 헤더 `X-Tame-Sha256`. */
+  sha256: string;
+  /** base64 detached Ed25519 서명. 스토어 헤더 `X-Tame-Signature`. */
+  signature: string;
+  /** 스토어 마스터 공개키 (base64 raw 32B). `/store/v1/apps/_meta/public-key`로 사전 캐시. */
+  publicKey: string;
+}
 
 /**
  * .eduapp 설치 파이프라인.
@@ -126,8 +136,22 @@ export class Installer {
     });
   }
 
-  async installFromFile(eduappPath: string): Promise<InstallResult> {
+  async installFromFile(eduappPath: string, trusted?: TrustedSource): Promise<InstallResult> {
     try {
+      // 0) trusted 메타가 있으면 SHA-256 + Ed25519 검증 — 정적 검사 이전에 진위·무결성 확정
+      if (trusted) {
+        const bytes = await readFile(eduappPath);
+        const sigCheck = verifyPackageSignature(
+          bytes, trusted.sha256, trusted.signature, trusted.publicKey,
+        );
+        if (!sigCheck.ok) {
+          return {
+            ok: false,
+            error: sigCheck.issues.map((i) => `[${i.code}] ${i.message}`).join("\n"),
+          };
+        }
+      }
+
       const entries = await this.readZipEntries(eduappPath);
       const result = verifyPackage(entries);
       if (!result.ok || !result.manifest) {
@@ -157,16 +181,25 @@ export class Installer {
     }
   }
 
-  async installFromBuffer(data: Buffer, suggestedName = "package.eduapp"): Promise<InstallResult> {
+  async installFromBuffer(
+    data: Buffer,
+    suggestedName = "package.eduapp",
+    trusted?: TrustedSource,
+  ): Promise<InstallResult> {
     const tmpDir = path.join(this.userDataDir, "cache");
     await mkdir(tmpDir, { recursive: true });
     const tmpPath = path.join(tmpDir, `${Date.now()}-${suggestedName}`);
     await writeFile(tmpPath, data);
     try {
-      return await this.installFromFile(tmpPath);
+      return await this.installFromFile(tmpPath, trusted);
     } finally {
       await rm(tmpPath, { force: true });
     }
+  }
+
+  /** 다운로드한 버퍼의 SHA-256을 사전 계산 (선택적 사용 — 디스크 로드 없이 검증 가능). */
+  static computeSha256(data: Buffer): string {
+    return sha256Hex(data);
   }
 
   async uninstall(id: string, keepData = true): Promise<void> {

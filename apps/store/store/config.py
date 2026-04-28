@@ -19,6 +19,9 @@ class Settings:
 
     DEV_MODE: bool = os.getenv("STORE_DEV", "1") == "1"
 
+    # 운영자 토큰 (단일 마스터 — 운영 시 다중 운영자 + JWT 기반으로 교체)
+    ADMIN_TOKEN: str = os.getenv("STORE_ADMIN_TOKEN", "admin-local-token")
+
 
 settings = Settings()
 settings.STORAGE_DIR.mkdir(parents=True, exist_ok=True)

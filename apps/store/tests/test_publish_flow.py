@@ -168,6 +168,87 @@ def test_public_key():
     assert len(body["publicKey"]) > 30
 
 
+def test_user_can_report():
+    r = client.post(
+        "/store/v1/apps/kr.edushin.polynomial-divide/report",
+        json={"reason": "broken", "detail": "수식이 안 보입니다"},
+    )
+    assert r.status_code == 200
+    assert r.json()["ok"] is True
+
+
+def test_admin_requires_token():
+    r = client.get("/store/v1/admin/reports")
+    assert r.status_code == 401
+
+
+def test_admin_list_reports():
+    r = client.get(
+        "/store/v1/admin/reports",
+        headers={"X-Admin-Token": "admin-local-token"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["pending"] >= 1
+    assert body["items"][0]["app_id"] == "kr.edushin.polynomial-divide"
+
+
+def test_admin_resolve_report():
+    # 가장 최근 신고 가져와 처리
+    rs = client.get(
+        "/store/v1/admin/reports",
+        headers={"X-Admin-Token": "admin-local-token"},
+    ).json()
+    rid = rs["items"][0]["id"]
+    r = client.post(
+        f"/store/v1/admin/reports/{rid}/resolve",
+        headers={"X-Admin-Token": "admin-local-token"},
+    )
+    assert r.status_code == 200
+    assert r.json()["ok"] is True
+
+    # 같은 신고 재호출 → alreadyResolved
+    r2 = client.post(
+        f"/store/v1/admin/reports/{rid}/resolve",
+        headers={"X-Admin-Token": "admin-local-token"},
+    )
+    assert r2.json().get("alreadyResolved") is True
+
+
+def test_admin_revoke_app_propagates_to_updates():
+    """앱 회수 → 다음 update check에서 revoked 리스트에 포함."""
+    r = client.post(
+        "/store/v1/admin/apps/kr.edushin.polynomial-divide/status",
+        json={"status": "revoked", "note": "테스트 회수"},
+        headers={"X-Admin-Token": "admin-local-token"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["newStatus"] == "revoked"
+
+    # 셸이 update check 호출 시 revoked 포함
+    r2 = client.post(
+        "/store/v1/updates/check",
+        json={"tameVersion": "0.1.0", "platform": "win",
+              "installed": [{"id": "kr.edushin.polynomial-divide", "version": "0.0.1"}]},
+    )
+    assert r2.status_code == 200
+    body2 = r2.json()
+    assert "kr.edushin.polynomial-divide" in body2["revoked"]
+
+    # 카탈로그에서 사라짐 (status='revoked'는 catalog 필터에서 제외)
+    catalog = client.get("/store/v1/apps").json()
+    assert all(it["id"] != "kr.edushin.polynomial-divide" for it in catalog["items"])
+
+    # 복구
+    r3 = client.post(
+        "/store/v1/admin/apps/kr.edushin.polynomial-divide/status",
+        json={"status": "active", "note": "오인 회수 — 복구"},
+        headers={"X-Admin-Token": "admin-local-token"},
+    )
+    assert r3.json()["newStatus"] == "active"
+
+
 if __name__ == "__main__":
     # 단순 실행: pytest 없이도 직접 호출
     tests = [
@@ -175,6 +256,9 @@ if __name__ == "__main__":
         test_updates_check_no_update, test_updates_check_old_version,
         test_download, test_publish_new_version, test_reject_bad_manifest,
         test_public_key,
+        test_user_can_report, test_admin_requires_token,
+        test_admin_list_reports, test_admin_resolve_report,
+        test_admin_revoke_app_propagates_to_updates,
     ]
     failures = 0
     for t in tests:
