@@ -1,9 +1,22 @@
+
+// Fibonacci 테이블 자동 스크롤 (step 변경 시 활성 row를 보이게)
+function scrollToActiveRow() {
+  try {
+    const tbody = document.getElementById('ratioBody');
+    if (!tbody) return;
+    const active = tbody.querySelector('tr.active') || tbody.querySelector('tr.current');
+    if (active && active.scrollIntoView) {
+      active.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  } catch (e) {}
+}
+const __golden_origRender = (typeof rerender === 'function') ? rerender : null;
 // 황금비와 피보나치 나선 — Tier 1 .eduapp
 // 황금 직사각형을 정사각형으로 재귀 분할하고, 사분원호로 황금 나선을 그린다.
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const INV_PHI = 1 / PHI; // = PHI - 1 = 0.6180339887...
-const MAX_STEPS = 8;
+const MAX_STEPS = 16;
 
 const FIB = [1, 1];
 for (let i = 2; i <= MAX_STEPS + 4; i++) FIB.push(FIB[i - 1] + FIB[i - 2]);
@@ -400,3 +413,9 @@ window.tame.events.on("activate", async () => {
 
 buildRatioTable();
 render();
+
+// step slider 변경 시 자동 스크롤
+(function(){
+  const sl = document.getElementById('step');
+  if (sl) sl.addEventListener('input', () => setTimeout(scrollToActiveRow, 50));
+})();

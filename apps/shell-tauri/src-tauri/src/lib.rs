@@ -10,6 +10,7 @@ mod registry;
 mod manifest;
 mod verifier;
 mod installer;
+mod runtime;
 mod commands;
 
 #[tauri::command]
@@ -33,6 +34,19 @@ pub fn run() {
             commands::library::seed_examples_if_empty,
             commands::library::pick_eduapp,
             commands::library::launch,
+            commands::settings::settings_get,
+            commands::settings::settings_update,
+            commands::consent::consent_has,
+            commands::consent::consent_grant,
+            commands::consent::consent_revoke,
+            commands::sdk::sdk_storage_get,
+            commands::sdk::sdk_storage_set,
+            commands::sdk::sdk_storage_remove,
+            commands::sdk::sdk_storage_clear,
+            commands::sdk::sdk_notify,
+            commands::sdk::sdk_clipboard_write,
+            commands::sdk::sdk_network_fetch,
+            commands::shell_open::open_data_dir,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

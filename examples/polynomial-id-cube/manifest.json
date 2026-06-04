@@ -1,0 +1,62 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.polynomial-id-cube",
+  "name": "곱셈공식 — 정육면체로 보는 (a+b)³",
+  "shortDescription": "(a+b)³ = a³+3a²b+3ab²+b³를 3D 정육면체 8조각 분해/조립으로 직관 증명",
+  "description": "한 변의 길이가 a+b인 정육면체를 3D로 표시하고, '분해' 버튼을 누르면 a³, 3a²b, 3ab², b³ 네 종류의 작은 직육면체 8조각으로 폭발(explode)하여 곱셈공식의 의미를 시각적으로 보여 준다.\n\n조각을 색으로 구분하여 같은 종류의 부피를 한눈에 셀 수 있게 했고, 슬라이더로 a, b를 바꾸면 부피 값이 실시간 갱신된다. (a+b+c)² 모드는 동일한 메타포로 9개 정사각형(2D 평면)을 보여준다.\n\n적용 단원: 공통수학1 다항식 — 곱셈공식과 인수분해. 도입 5분 시연용 동기유발 도구.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "곱셈공식",
+    "다항식",
+    "공통수학1",
+    "3D",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "공통수학1"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학1",
+    "majorUnit": "다항식",
+    "minorUnit": "곱셈공식과 인수분해"
+  }
+}

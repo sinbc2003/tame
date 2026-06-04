@@ -20,6 +20,17 @@
       --highlight: #D4A35C;
       --success: #6B7E4E;
       --soft: #B89A6F;
+      /* === Design-token alias (9 standard) === */
+      --paper: #FFFCF5;
+      --grid: #E8DCC4;
+      --axis: #475569;
+      --base: #94A3B8;
+      --series-1: #6B4F2E;
+      --series-2: #C75D2C;
+      --series-3: #6B7E4E;
+      --series-4: #B45309;
+      --danger: #C75D2C;
+      --text-muted: #8B7355;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -27,7 +38,7 @@
       height: 100%;
       background: var(--bg);
       color: var(--ink);
-      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
       font-size: 14px;
       overflow: hidden;
     }
@@ -338,7 +349,7 @@
     <header class="ea-header">
       <div>
         <h1 class="ea-title">부채꼴의 호와 넓이</h1>
-        <p class="ea-subtitle">반지름 r과 중심각 θ를 움직이며 호 길이 ℓ·넓이 S의 변화를 관찰</p>
+        <p class="ea-subtitle">반지름 $r$과 중심각 $\theta$를 움직이며 호 길이 $\ell$·넓이 $S$의 변화를 관찰</p>
       </div>
       <div class="ea-formula-block" id="formula-main"></div>
     </header>
@@ -346,9 +357,9 @@
     <main class="ea-stage">
       <canvas id="canvas"></canvas>
       <div class="legend">
-        <div class="row"><span class="swatch" style="background: var(--highlight)"></span> 부채꼴 넓이 S</div>
-        <div class="row"><span class="swatch line"></span> 호 길이 ℓ</div>
-        <div class="row"><span class="swatch" style="background: var(--surface-2); border-color: var(--curve)"></span> 원 (반지름 r)</div>
+        <div class="row"><span class="swatch" style="background: var(--highlight)"></span> 부채꼴 넓이 $S$</div>
+        <div class="row"><span class="swatch line"></span> 호 길이 $\ell$</div>
+        <div class="row"><span class="swatch" style="background: var(--surface-2); border-color: var(--curve)"></span> 원 (반지름 $r$)</div>
       </div>
     </main>
 
@@ -357,7 +368,7 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">r <span class="desc">반지름</span></span>
+          <span class="label">$r$ <span class="desc">반지름</span></span>
           <span class="val" id="rVal">5</span>
         </div>
         <input type="range" id="r" min="1" max="10" step="0.1" value="5" />
@@ -365,7 +376,7 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">θ <span class="desc" id="thetaDesc">중심각 (도)</span></span>
+          <span class="label">$\theta$ <span class="desc" id="thetaDesc">중심각 (도)</span></span>
           <span class="val" id="thetaVal">90°</span>
         </div>
         <input type="range" id="theta" min="0" max="360" step="1" value="90" />
@@ -413,29 +424,29 @@
 
     <footer class="ea-status">
       <div class="stat">
-        <span class="stat-label">호 길이 ℓ</span>
-        <span class="stat-eq">2πr · θ/360</span>
+        <span class="stat-label">호 길이 $\ell$</span>
+        <span class="stat-eq">$2\pi r \cdot \theta/360$</span>
         <span class="stat-val" id="sArc">7.85</span>
       </div>
       <div class="stat">
-        <span class="stat-label">넓이 S</span>
-        <span class="stat-eq">πr² · θ/360</span>
+        <span class="stat-label">넓이 $S$</span>
+        <span class="stat-eq">$\pi r^2 \cdot \theta/360$</span>
         <span class="stat-val" id="sArea">19.63</span>
       </div>
       <div class="stat">
-        <span class="stat-label">비율 θ/360°</span>
+        <span class="stat-label">비율 $\theta/360°$</span>
         <span class="stat-eq">중심각 비율</span>
         <span class="stat-val" id="sRatio">0.250</span>
       </div>
       <div class="stat">
-        <span class="stat-label">θ (라디안)</span>
-        <span class="stat-eq">θ · π/180</span>
+        <span class="stat-label">$\theta$ (라디안)</span>
+        <span class="stat-eq">$\theta \cdot \pi/180$</span>
         <span class="stat-val" id="sRad">1.5708</span>
       </div>
       <div class="keys">
-        <kbd>←</kbd>/<kbd>→</kbd> θ 미세 ·
-        <kbd>Shift+←/→</kbd> θ 큰 단위 ·
-        <kbd>↑</kbd>/<kbd>↓</kbd> r ·
+        <kbd>←</kbd>/<kbd>→</kbd> $\theta$ 미세 ·
+        <kbd>Shift+←/→</kbd> $\theta$ 큰 단위 ·
+        <kbd>↑</kbd>/<kbd>↓</kbd> $r$ ·
         <kbd>Space</kbd> 호 펼치기 ·
         <kbd>R</kbd> 리셋
       </div>

@@ -5,17 +5,28 @@
   <title>수학 위키 검색</title>
   <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
   <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <!-- 위키 응답 텍스트의 $..$ / $$..$$ 토큰을 KaTeX로 후처리 렌더 -->
   <style>
     :root {
+      /* 디자인 토큰 9종 */
       --bg: #F5EFE0;
-      --surface: #FFFCF5;
-      --surface-2: #EFE7D2;
       --ink: #3E2C1B;
       --muted: #8B7355;
-      --primary: #A57F4C;
       --accent: #C75D2C;
-      --border: #E8DCC4;
+      --primary: #A57F4C;
+      --grid: #E8DCC4;
+      --axis: #6B4F2E;
       --curve: #6B4F2E;
+      --base: #B89A6F;
+      /* 시리즈 */
+      --series-1: #6B4F2E;
+      --series-2: #C75D2C;
+      --series-3: #6B7E4E;
+      --series-4: #A57F4C;
+      /* 표면 */
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --border: #E8DCC4;
       --highlight: #D4A35C;
       --success: #6B7E4E;
     }
@@ -25,7 +36,10 @@
     .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
     .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
     .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
-    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-stage { display: grid; grid-template-columns: 280px 1fr 320px; gap: 14px; padding: 14px 20px; overflow: hidden; }
+    .concept-pane { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; grid-template-rows: auto 1fr; gap: 6px; min-height: 0; }
+    .concept-pane .cap { font-family: 'D2Coding', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; text-align: center; }
+    canvas#conceptCanvas { width: 100%; height: 100%; background: var(--surface); border-radius: 8px; box-shadow: 0 1px 4px rgba(62,44,27,0.06); display: block; }
     .ea-controls, .article {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -195,6 +209,11 @@
           위키피디아 요약을 가져와 깔끔하게 표시합니다.
         </div>
       </section>
+
+      <aside class="concept-pane">
+        <div class="cap">개념 핵심어 지도</div>
+        <canvas id="conceptCanvas"></canvas>
+      </aside>
     </main>
 
     <footer class="ea-status">

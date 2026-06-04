@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>삼수선 정리 — 공간 직각 3총사</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --PH: #2E6B9E;
+      --HF: #6B7E4E;
+      --PF: #C75D2C;
+      --plane: rgba(180,160,110,0.32);
+      --planeStroke: #A57F4C;
+      --line-L: #9B3F8E;
+    
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --base: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .slider-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-group .label { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+    .slider-group input[type=range] { width: 100%; }
+    .row-btn { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .row-btn button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600; }
+    .row-btn button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .row-btn button.active { background: var(--curve); color: white; border-color: var(--curve); }
+    .row-btn button:hover:not(:disabled) { filter: brightness(1.05); }
+    .stage-area { display: grid; grid-template-rows: 1fr auto auto; gap: 10px; padding: 12px; }
+    canvas { width: 100%; height: 100%; background: var(--surface); border-radius: 8px; display: block; box-shadow: inset 0 0 0 1px var(--border); cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .canvas-wrap { flex: 1; min-height: 420px; position: relative; }
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .stat-card .key { font-size: 11px; color: var(--muted); font-family: 'D2Coding', monospace; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-card .val { font-family: 'D2Coding', monospace; font-size: 16px; font-weight: 700; color: var(--curve); margin-top: 2px; }
+    .stat-card.PH .val { color: var(--PH); }
+    .stat-card.HF .val { color: var(--HF); }
+    .stat-card.PF .val { color: var(--PF); }
+    .stat-card.check { background: rgba(107,126,78,0.18); border-color: var(--success); }
+    .stat-card.check .val { color: var(--success); font-size: 13px; }
+    .proof { padding: 10px 14px; border-radius: 8px; font-size: 13px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); font-family: 'D2Coding', monospace; line-height: 1.6; }
+    .proof .step { padding: 3px 0; opacity: 0.45; }
+    .proof .step.on { opacity: 1; color: var(--accent); font-weight: 700; }
+    .legend { display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .legend .dot { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+    .legend .dot.ph { background: var(--PH); }
+    .legend .dot.hf { background: var(--HF); }
+    .legend .dot.pf { background: var(--PF); }
+    .legend .dot.l { background: var(--line-L); }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">삼수선 정리 — 공간 직각 3총사</h1>
+      <span class="tier-badge">Tier 1 · 기하</span>
+      <span style="color:var(--muted); font-size:12px;">$PH \perp \alpha$,  $HF \perp L$  $\implies$  $PF \perp L$  (그리고 그 역도 성립)</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>점 $P$ (평면 밖)</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">$P_x$</span><span class="val" id="pxVal">2.0</span></div>
+          <input id="px" type="range" min="-4" max="4" step="0.1" value="2" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">$P_y$</span><span class="val" id="pyVal">1.5</span></div>
+          <input id="py" type="range" min="-4" max="4" step="0.1" value="1.5" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">$P_z$ (높이)</span><span class="val" id="pzVal">3.0</span></div>
+          <input id="pz" type="range" min="0.4" max="5" step="0.1" value="3" />
+        </div>
+
+        <h3>직선 $L$ (평면 위)</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">방향각 $\theta$</span><span class="val" id="thVal">30°</span></div>
+          <input id="th" type="range" min="0" max="180" step="1" value="30" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">평행이동 $t$</span><span class="val" id="ttVal">−1.0</span></div>
+          <input id="tt" type="range" min="-4" max="4" step="0.1" value="-1" />
+        </div>
+
+        <h3>관측 회전</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">방위각</span><span class="val" id="azVal">35°</span></div>
+          <input id="az" type="range" min="-180" max="180" step="1" value="35" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">고도각</span><span class="val" id="elVal">25°</span></div>
+          <input id="el" type="range" min="5" max="80" step="1" value="25" />
+        </div>
+
+        <h3>표시</h3>
+        <div class="row-btn">
+          <button id="tog-marker" class="active">직각 표시</button>
+          <button id="tog-grid" class="active">평면 격자</button>
+        </div>
+
+        <h3>증명 단계</h3>
+        <div class="row-btn">
+          <button id="step-prev">◀ 이전</button>
+          <button id="step-next" class="primary">다음 ▶</button>
+          <button id="step-reset">처음으로</button>
+        </div>
+        <div class="row-btn" style="margin-top:6px;">
+          <button id="dir-fwd" class="active">정방향 (PH⊥α → PF⊥L)</button>
+          <button id="dir-rev">역방향 (PF⊥L → HF⊥L)</button>
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="canvas-wrap"><canvas id="board"></canvas></div>
+        <div class="legend">
+          <span><span class="dot ph"></span>$PH$ (평면 수선)</span>
+          <span><span class="dot hf"></span>$HF$ (평면 위 수선)</span>
+          <span><span class="dot pf"></span>$PF$ (사면 위 수선)</span>
+          <span><span class="dot l"></span>직선 $L$</span>
+          <span style="color:var(--muted);">캔버스 드래그로 회전</span>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card PH"><div class="key">$|PH|$</div><div class="val" id="lenPH">3.00</div></div>
+          <div class="stat-card HF"><div class="key">$|HF|$</div><div class="val" id="lenHF">0.00</div></div>
+          <div class="stat-card PF"><div class="key">$|PF|$</div><div class="val" id="lenPF">3.00</div></div>
+          <div class="stat-card check"><div class="key">$PH^2+HF^2=PF^2$</div><div class="val" id="check">9.00 = 9.00 ✓</div></div>
+        </div>
+        <div class="proof" id="proof">
+          <div class="step" data-i="0">시작: 평면 $\alpha$, 점 $P$ ($\notin \alpha$), $L$ ($\subset \alpha$), $H = $ $P$를 $\alpha$로 정사영, $F = H$에서 $L$로 내린 발</div>
+          <div class="step" data-i="1">1단계: $PH \perp \alpha$ (정사영의 정의)  $\Rightarrow$  $PH \perp L$  ($\because L \subset \alpha$)</div>
+          <div class="step" data-i="2">2단계: $HF \perp L$ (구성)</div>
+          <div class="step" data-i="3">3단계: $L \perp PH$ 이고 $L \perp HF$  $\Rightarrow$  $L \perp$ 평면 $PHF$</div>
+          <div class="step" data-i="4">4단계: $PF \subset$ 평면 $PHF$  $\Rightarrow$  $L \perp PF$</div>
+          <div class="step" data-i="5">검증: $\triangle PHF$는 직각삼각형 ($\angle PHF = 90°$)  $\Rightarrow$  $PH^2 + HF^2 = PF^2$</div>
+        </div>
+        <div class="proof" id="proofRev" style="display:none;">
+          <div class="step" data-i="0">역 방향 시작: 가정 $PF \perp L$ (그리고 $PH \perp \alpha$, $H = P$의 정사영)</div>
+          <div class="step" data-i="1">1단계: $PH \perp \alpha$  $\Rightarrow$  $PH \perp L$  ($\because L \subset \alpha$)</div>
+          <div class="step" data-i="2">2단계: $L \perp PF$ (가정) 이고 $L \perp PH$  $\Rightarrow$  $L \perp$ 평면 $PHF$</div>
+          <div class="step" data-i="3">3단계: $HF \subset$ 평면 $PHF$  $\Rightarrow$  $L \perp HF$</div>
+          <div class="step" data-i="4">4단계: 따라서 $H$에서 $L$로 내린 수선의 발이 $F$ 와 일치 ($HF \perp L$, $F \in L$).</div>
+          <div class="step" data-i="5">결론: 정방향과 역방향이 서로 동치. 삼수선 정리는 양방향 명제.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">기하 · 삼수선 정리</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

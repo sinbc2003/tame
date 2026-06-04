@@ -484,8 +484,15 @@
       </span>
     </header>
 
-    <main class="ea-stage">
+    <main class="ea-stage" style="position:relative">
       <canvas id="canvas"></canvas>
+      <div id="tsneTooltip" style="position:absolute;top:10px;right:10px;z-index:5;">
+        <button id="tsneTipBtn" style="width:26px;height:26px;border:2px solid #1A1A1A;background:#FFFCF5;font-weight:800;cursor:pointer;border-radius:0;font-family:'D2Coding',monospace;font-size:13px;box-shadow:2px 2px 0 #1A1A1A;" title="좌표계 안내">i</button>
+        <div id="tsneTipPanel" style="display:none;position:absolute;top:32px;right:0;width:280px;padding:10px 12px;background:#FFFCF5;border:3px solid #1A1A1A;box-shadow:4px 4px 0 #1A1A1A;font-size:11px;line-height:1.5;font-family:'D2Coding',monospace;">
+          <strong>좌표계 안내</strong><br>
+          이 화면의 단어 좌표는 실제 LLM 임베딩(보통 768~1536차원)을 <b>t-SNE 풍 차원 축소</b>로 평면에 사영한 <b>예시</b>입니다. 거리·각도는 군집(의미) 구조를 보여주는 용도이며, 절대 좌표값은 임의로 설정되었습니다.
+        </div>
+      </div>
     </main>
 
     <aside class="ea-controls">
@@ -513,7 +520,7 @@
       <div class="panel">
         <h2>노이즈 (임베딩 흔들기)</h2>
         <div class="slider-row">
-          <span class="label">σ</span>
+          <span class="label">$\sigma$</span>
           <input type="range" id="noiseSlider" min="0" max="3" step="0.05" value="0" />
           <span class="val" id="noiseVal">0.00</span>
         </div>
@@ -543,19 +550,19 @@
 
     <footer class="ea-status">
       <div class="stat sel-a">
-        <div class="lhs">선택 ① (vec a)</div>
+        <div class="lhs">선택 ① ($\vec{a}$)</div>
         <div class="num" id="statSelA">—</div>
       </div>
       <div class="stat sel-b">
-        <div class="lhs">선택 ② (vec b)</div>
+        <div class="lhs">선택 ② ($\vec{b}$)</div>
         <div class="num" id="statSelB">—</div>
       </div>
       <div class="stat dist">
-        <div class="lhs">유클리드 거리 d</div>
+        <div class="lhs">유클리드 거리 $d$</div>
         <div class="num" id="statDist">—</div>
       </div>
       <div class="stat cos">
-        <div class="lhs">코사인 유사도 cos θ</div>
+        <div class="lhs">코사인 유사도 $\cos\theta$</div>
         <div class="num" id="statCos">—</div>
       </div>
       <div class="stat formula-display">

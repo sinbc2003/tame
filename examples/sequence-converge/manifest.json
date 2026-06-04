@@ -1,0 +1,58 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.sequence-converge",
+  "name": "수열의 수렴·발산 시각화",
+  "shortDescription": "다양한 수열의 항을 차례로 그리고 ε-띠로 수렴/발산을 자동 판정",
+  "description": "미적분Ⅱ / 수열의 극한 / 수열의 수렴·발산 단원 동기유발 시연. 1/n, n/(n+1), (-1)^n, 2^n, r^n 등 7가지 프리셋 수열의 항 a_n을 막대그래프로 그리고, 극한값 추정선 L과 ε-띠를 함께 표시한다. 학생은 ε을 슬라이더로 줄여가며 'a_n이 어느 N부터 띠 안에 들어오는지'를 직접 보며 수렴의 의미를 체감하고, 발산 수열에서는 띠를 벗어나는 항을 빨강으로 강조한다. n 범위(20~500), ε(0.01~1) 슬라이더와 자동 N 표시, 등비수열 |r| 토글로 |r|<1, |r|=1, |r|>1 의 발산/수렴 경계를 30초 안에 직관적으로 보인다.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "수열",
+    "수렴",
+    "발산",
+    "극한",
+    "엡실론",
+    "미적분Ⅱ",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분Ⅱ",
+    "majorUnit": "수열의 극한",
+    "minorUnit": "수열의 수렴·발산"
+  }
+}

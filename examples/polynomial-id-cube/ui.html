@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>곱셈공식 — (a+b)³ 정육면체</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --primary: #1F3A5F;
+    --accent: #C9302C;
+    --grid: #E2E8F0;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #16A34A;
+    --series-4: #F97316;
+    --panel: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .formula .a { color: var(--series-1); }
+  .formula .a2b { color: var(--series-2); }
+  .formula .ab2 { color: var(--series-3); }
+  .formula .b { color: var(--series-4); }
+  #canvas {
+    flex: 1; min-height: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: block;
+    width: 100%;
+  }
+  .controls {
+    padding: 22px;
+    background: var(--panel);
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 10px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1; padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .actions button.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .actions button:hover:not(:disabled) { filter: brightness(1.05); }
+  .modes { display: flex; gap: 6px; }
+  .modes button {
+    flex: 1; padding: 8px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .modes button.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .legend { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .legend span.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+  .summary {
+    margin-top: 6px;
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .summary strong { color: var(--ink); font-family: 'D2Coding', monospace; }
+  .toggles { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+  <header class="ea-header" hidden></header>
+  <div class="stage ea-stage">
+    <div class="formula" id="formula"></div>
+    <canvas id="canvas"></canvas>
+  </div>
+  <aside class="controls ea-controls">
+    <div>
+      <h2>$(a+b)^3$ 정육면체</h2>
+      <p class="lead">한 변 $a+b$ 정육면체는 부피 $a^3$인 큐브 1개, $a^2b$인 직육면체 3개, $ab^2$인 직육면체 3개, $b^3$인 큐브 1개 — 총 8조각으로 분해됩니다.</p>
+    </div>
+    <div class="modes">
+      <button id="mode3d" class="active">$(a+b)^3$ 3D</button>
+      <button id="mode2d">$(a+b+c)^2$ 2D</button>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$a$ · 첫 변의 길이</span><span class="val" id="aVal">2.0</span></div>
+      <input id="a" min="0.5" max="4" step="0.1" value="2" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$b$ · 둘째 변의 길이</span><span class="val" id="bVal">1.0</span></div>
+      <input id="b" min="0.5" max="4" step="0.1" value="1" type="range"/>
+    </div>
+    <div class="slider-group" id="cGroup" hidden>
+      <div class="row"><span class="label">$c$ · 셋째 변의 길이 (2D 전용)</span><span class="val" id="cVal">1.0</span></div>
+      <input id="c" min="0.5" max="4" step="0.1" value="1" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">분해 정도</span><span class="val" id="explodeVal">0%</span></div>
+      <input id="explode" min="0" max="100" step="1" value="0" type="range"/>
+    </div>
+    <div class="actions">
+      <button class="primary" id="toggleExplode">분해 / 조립</button>
+      <button id="reset">기본값</button>
+    </div>
+    <div class="toggles" id="toggles3d">
+      <label><input id="autoRotate" type="checkbox" checked/> 자동 회전</label>
+      <label><input id="showLabels" type="checkbox" checked/> 조각 라벨 표시</label>
+    </div>
+    <div class="legend" id="legend3d">
+      <div><span class="swatch" style="background: var(--series-1)"></span>$a^3$ (1개)</div>
+      <div><span class="swatch" style="background: var(--series-2)"></span>$a^2b$ (3개)</div>
+      <div><span class="swatch" style="background: var(--series-3)"></span>$ab^2$ (3개)</div>
+      <div><span class="swatch" style="background: var(--series-4)"></span>$b^3$ (1개)</div>
+    </div>
+    <div class="legend" id="legend2d" hidden>
+      <div><span class="swatch" style="background: var(--series-1)"></span>$a^2, b^2, c^2$</div>
+      <div><span class="swatch" style="background: var(--series-2)"></span>$2ab$</div>
+      <div><span class="swatch" style="background: var(--series-3)"></span>$2bc$</div>
+      <div><span class="swatch" style="background: var(--series-4)"></span>$2ca$</div>
+    </div>
+    <div class="summary" id="summary"></div>
+  </aside>
+  <footer class="ea-status" hidden></footer>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   "name": "평균만 보는 함정 — Anscombe의 4가지 데이터",
   "shortDescription": "Anscombe quartet — 평균·분산·상관·회귀가 거의 동일한 4 데이터셋이 산점도는 완전히 다름을 폭로",
   "description": "흔한 오해: '평균(또는 평균과 분산)이 같으면 두 데이터는 비슷하다'. 실제로는 분산·왜도·이상치·관계의 형태가 결정적이다. 이 앱은 통계학자 F. J. Anscombe(1973)의 그 유명한 4 데이터셋을 사용한다. 네 데이터셋 모두 평균 x̄ ≈ 9, 평균 ȳ ≈ 7.5, 분산 sx² = 11, 분산 sy² ≈ 4.12, 상관계수 r ≈ 0.816, 회귀식 ŷ = 3.0 + 0.5x 가 거의 동일하지만, 산점도는 (1) 일반 선형 (2) 곡선(이차) (3) 직선 + 한 이상치 (4) 한 점이 회귀선을 결정 — 완전히 다르다. 통계 표만 보다가 그래프를 켜면 '아!'가 나온다.\n\n적용 단원: 고등 확률과 통계 / 대푯값과 산포도 / 평균의 한계 — 학생·교사 동기유발 시연.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -45,7 +45,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -61,7 +63,34 @@
     "version": "2022",
     "level": "high",
     "subject": "확률과 통계",
-    "majorUnit": "대푯값과 산포도",
-    "minorUnit": "평균의 한계"
-  }
+    "track": "일반선택",
+    "majorUnit": "통계",
+    "minorUnit": "통계 결과의 비판적 해석"
+  },
+  "achievementStandards": [
+    {
+      "code": "12확통03-07",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수04-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "9수04-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "Anscombe quartet은 평균·분산·상관계수가 같아도 분포가 다를 수 있음을 보여주는 통계 비판 자료로 확률과통계 12확통03-07(공학 도구를 활용한 통계 자료의 해석)에 대응. 중학 대푯값(9수04-01)·자료의 정리(9수04-02) 보충 자료로도 활용 가능."
 }

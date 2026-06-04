@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.geometric-series",
+  "name": "등비급수 — 무한히 더해도 유한",
+  "shortDescription": "세로 막대 누적과 정사각형 분할 두 모드로 등비급수의 수렴/발산을 시연 (양수항/음수항 색 분리)",
+  "description": "1+1/2+1/4+1/8+…처럼 첫째항 a와 공비 r로 만들어지는 등비급수가 a/(1-r)에 수렴하는 모습을 두 가지 시각화로 보여준다. 좌측은 수직선 위 막대를 a, ar, ar², ar³, … 길이로 누적하여 점근선까지 다가가는 모습을, 우측은 단위 정사각형이 r=1/2일 때 절반씩 분할되며 채워지는 모습을 그린다. r 슬라이더(-1.5~1.5)와 |r|≥1 자동 발산 감지(빨강 점멸), n=1~50 단계 버튼으로 부분합 S_n과 극한 S∞를 동시에 비교.\n\n적용 단원: 미적분Ⅱ — 수열의 극한 / 등비급수.",
+  "version": "0.2.1",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "수열의 극한",
+    "등비급수",
+    "수렴",
+    "발산",
+    "미적분",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분Ⅱ",
+    "track": "진로선택",
+    "majorUnit": "수열의 극한",
+    "minorUnit": "등비급수"
+  }
+}

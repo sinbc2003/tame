@@ -76,12 +76,25 @@ const state = {
   rendering: false,
   renderToken: 0,
   clickedC: null,
+  history: [],         // 이전 뷰 (Undo)
+  showAbi: false,      // 복소수 좌표 a+bi 표기 토글
+  orbitAnimStep: 0,    // 궤적 step별 애니메이션 (0 = idle)
+  orbitAnimTimer: null,
 };
+
+const MAX_HISTORY = 30;
+function pushHistory(v) {
+  // 최근 항과 동일하면 추가 안 함
+  const last = state.history[state.history.length - 1];
+  if (last && Math.abs(last.cx - v.cx) < 1e-12 && Math.abs(last.cy - v.cy) < 1e-12 && Math.abs(last.range - v.range) < 1e-12) return;
+  state.history.push({ ...v });
+  if (state.history.length > MAX_HISTORY) state.history.shift();
+}
 
 // ---------- 캔버스 fit ----------
 function fitCanvas() {
   const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2); // DPR 상한 2 (성능)
+  const dpr = 1; // 만델브로 렌더 비용 낮춤 — 1배율 고정
   const w = Math.max(1, Math.floor(rect.width * dpr));
   const h = Math.max(1, Math.floor(rect.height * dpr));
   if (canvas.width !== w || canvas.height !== h) {
@@ -136,8 +149,120 @@ function mandelbrotIter(ca, cb, maxIter) {
 // ---------- 점진 렌더 ----------
 let renderRAF = null;
 
+function colorPixelAt(data, idx, r, maxIter) {
+  if (!r.escaped) {
+    data[idx]   = INSIDE_COLOR[0];
+    data[idx+1] = INSIDE_COLOR[1];
+    data[idx+2] = INSIDE_COLOR[2];
+    data[idx+3] = INSIDE_COLOR[3];
+  } else {
+    let t = r.n / maxIter;
+    t = Math.pow(Math.min(1, Math.max(0, t)), 0.45);
+    const pi = Math.min(255, Math.max(0, Math.floor(t * 255)));
+    data[idx]   = PALETTE[pi*4];
+    data[idx+1] = PALETTE[pi*4+1];
+    data[idx+2] = PALETTE[pi*4+2];
+    data[idx+3] = 255;
+  }
+}
+
+// ---------- Worker pool (인라인 Blob 워커) ----------
+// 각 워커는 캔버스의 가로 stripe(yStart~yEnd 범위)에 대해 만델브로 반복을 계산하고
+// 색칠된 RGBA 버퍼를 transferable로 회신한다. 메인 스레드 블로킹 없이 N코어 병렬화.
+const WORKER_CODE = `
+self.onmessage = (e) => {
+  const d = e.data;
+  const W = d.width, H = d.height;
+  const yStart = d.yStart, yEnd = d.yEnd;
+  const cx = d.cx, cy = d.cy, range = d.range;
+  const maxIter = d.maxIter;
+  const palette = d.palette;
+  const inside  = d.inside;
+  const stripeH = yEnd - yStart;
+  const buf = new ArrayBuffer(W * stripeH * 4);
+  const data = new Uint8ClampedArray(buf);
+
+  const aspect = W / H;
+  const xRange = range * Math.max(1, aspect);
+  const yRange = range * Math.max(1, 1 / aspect);
+  const log2 = Math.log(2);
+
+  for (let y = yStart; y < yEnd; y++) {
+    const py = y - yStart;
+    const cb = cy - ((y / H) * 2 - 1) * yRange;
+    for (let x = 0; x < W; x++) {
+      const ca = cx + ((x / W) * 2 - 1) * xRange;
+      let za = 0, zb = 0;
+      let za2 = 0, zb2 = 0;
+      let n = 0;
+      while (n < maxIter && (za2 + zb2) <= 4) {
+        zb = 2 * za * zb + cb;
+        za = za2 - zb2 + ca;
+        za2 = za * za;
+        zb2 = zb * zb;
+        n++;
+      }
+      const idx = (py * W + x) * 4;
+      if (n >= maxIter) {
+        data[idx] = inside[0]; data[idx+1] = inside[1];
+        data[idx+2] = inside[2]; data[idx+3] = inside[3];
+      } else {
+        const log_zn = Math.log(za2 + zb2) / 2;
+        const nu = Math.log(log_zn / log2) / log2;
+        const nSmooth = n + 1 - nu;
+        let t = nSmooth / maxIter;
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        t = Math.pow(t, 0.45);
+        let pi = Math.floor(t * 255);
+        if (pi < 0) pi = 0; else if (pi > 255) pi = 255;
+        data[idx]   = palette[pi*4];
+        data[idx+1] = palette[pi*4+1];
+        data[idx+2] = palette[pi*4+2];
+        data[idx+3] = 255;
+      }
+    }
+  }
+  self.postMessage({ token: d.token, yStart: yStart, yEnd: yEnd, width: W, buffer: buf }, [buf]);
+};
+`;
+
+const workerPool = (() => {
+  let url = null;
+  let workers = [];
+  try {
+    const blob = new Blob([WORKER_CODE], { type: "application/javascript" });
+    url = URL.createObjectURL(blob);
+    const N = Math.min(8, Math.max(2, navigator.hardwareConcurrency || 4));
+    for (let i = 0; i < N; i++) workers.push(new Worker(url));
+  } catch (_) {
+    workers = [];
+  }
+  return {
+    url,
+    workers,
+    get size() { return this.workers.length; },
+    get available() { return this.workers.length > 0; },
+    // 진행 중인 모든 워커 작업을 즉시 폐기 (terminate 후 재생성)
+    abortAll() {
+      for (const w of this.workers) {
+        try { w.terminate(); } catch (_) {}
+      }
+      this.workers = [];
+      if (!this.url) return;
+      try {
+        const N = Math.min(8, Math.max(2, navigator.hardwareConcurrency || 4));
+        for (let i = 0; i < N; i++) this.workers.push(new Worker(this.url));
+      } catch (_) {}
+    },
+  };
+})();
+
 function startRender() {
   if (renderRAF) cancelAnimationFrame(renderRAF);
+  // 진행 중인 워커가 있으면 즉시 중단 (zoom/pan 연속 입력 시 응답성 확보)
+  if (state.rendering && workerPool.available) {
+    workerPool.abortAll();
+  }
   state.renderToken++;
   const myToken = state.renderToken;
   state.rendering = true;
@@ -161,49 +286,115 @@ function startRender() {
 
   const maxIter = state.maxIter;
 
-  // 점진 렌더: 한 줄씩 → 매 프레임 N줄. 큰 캔버스에서도 UI 부드럽게.
-  const ROWS_PER_FRAME = Math.max(2, Math.floor(H / 60));
-  let y = 0;
-
-  function tick() {
-    if (myToken !== state.renderToken) return; // 취소됨
-    const yEnd = Math.min(H, y + ROWS_PER_FRAME);
-    for (; y < yEnd; y++) {
-      for (let x = 0; x < W; x++) {
-        const { a, b } = pixelToComplex(x, y);
-        const r = mandelbrotIter(a, b, maxIter);
-        const idx = (y * W + x) * 4;
-        if (!r.escaped) {
-          data[idx]   = INSIDE_COLOR[0];
-          data[idx+1] = INSIDE_COLOR[1];
-          data[idx+2] = INSIDE_COLOR[2];
-          data[idx+3] = INSIDE_COLOR[3];
-        } else {
-          // 정규화 — 발산 빠를수록 t 작음 → palette 앞쪽(밝음)
-          let t = r.n / maxIter;
-          // 비선형 매핑 — 디테일 강조
-          t = Math.pow(Math.min(1, Math.max(0, t)), 0.45);
-          const pi = Math.min(255, Math.max(0, Math.floor(t * 255)));
-          data[idx]   = PALETTE[pi*4];
-          data[idx+1] = PALETTE[pi*4+1];
-          data[idx+2] = PALETTE[pi*4+2];
-          data[idx+3] = 255;
+  // ---- Pass 1: 메인 스레드 저해상도 미리보기 (즉각 피드백) ----
+  // 4x4 블록 한 픽셀만 계산. 가벼우므로 동기 처리 (수백 ms 내)
+  const STEP = 4;
+  const previewIter = Math.min(maxIter, 80);
+  for (let y = 0; y < H; y += STEP) {
+    for (let x = 0; x < W; x += STEP) {
+      const { a, b } = pixelToComplex(x, y);
+      const r = mandelbrotIter(a, b, previewIter);
+      for (let dy = 0; dy < STEP && y + dy < H; dy++) {
+        for (let dx = 0; dx < STEP && x + dx < W; dx++) {
+          const idx = ((y + dy) * W + (x + dx)) * 4;
+          colorPixelAt(data, idx, r, previewIter);
         }
       }
     }
-    ctx.putImageData(state.imageData, 0, 0);
-    progressFill.style.width = `${Math.round((y / H) * 100)}%`;
-    if (y < H) {
-      renderRAF = requestAnimationFrame(tick);
-    } else {
-      state.rendering = false;
-      progressFill.style.width = "100%";
-      setTimeout(() => { if (!state.rendering) progressFill.style.width = "0%"; }, 350);
-      // 클릭 마커 위치 갱신
-      updateClickMarker();
-    }
   }
-  renderRAF = requestAnimationFrame(tick);
+  ctx.putImageData(state.imageData, 0, 0);
+  progressFill.style.width = "30%";
+
+  if (myToken !== state.renderToken) return;
+
+  // ---- Pass 2: 워커 풀로 stripe 병렬 계산 ----
+  if (!workerPool.available) {
+    // 워커 사용 불가 — 메인 스레드로 fallback (점진 RAF)
+    let yLine = 0;
+    const ROWS_PER_FRAME = Math.max(8, Math.floor(H / 24));
+    function tickFallback() {
+      if (myToken !== state.renderToken) return;
+      const yEnd = Math.min(H, yLine + ROWS_PER_FRAME);
+      for (; yLine < yEnd; yLine++) {
+        for (let x = 0; x < W; x++) {
+          const { a, b } = pixelToComplex(x, yLine);
+          const r = mandelbrotIter(a, b, maxIter);
+          const idx = (yLine * W + x) * 4;
+          colorPixelAt(data, idx, r, maxIter);
+        }
+      }
+      ctx.putImageData(state.imageData, 0, 0);
+      progressFill.style.width = `${Math.round(30 + (yLine / H) * 70)}%`;
+      if (yLine < H) {
+        renderRAF = requestAnimationFrame(tickFallback);
+      } else {
+        state.rendering = false;
+        progressFill.style.width = "100%";
+        setTimeout(() => { if (!state.rendering) progressFill.style.width = "0%"; }, 350);
+        updateClickMarker();
+      }
+    }
+    renderRAF = requestAnimationFrame(tickFallback);
+    return;
+  }
+
+  const N = workerPool.size;
+  // 균등 분할: 마지막 워커가 나머지 행을 가져감
+  const stripeH = Math.max(1, Math.floor(H / N));
+  let completed = 0;
+  const view = state.view;
+
+  for (let i = 0; i < N; i++) {
+    const yStart = i * stripeH;
+    const yEnd = (i === N - 1) ? H : Math.min(H, yStart + stripeH);
+    if (yStart >= yEnd) {
+      completed++;
+      continue;
+    }
+    const w = workerPool.workers[i];
+    w.onmessage = (e) => {
+      const msg = e.data;
+      // stale 결과 폐기 (zoom 변경 등으로 token이 달라진 경우)
+      if (msg.token !== myToken || myToken !== state.renderToken) return;
+      const stripe = new Uint8ClampedArray(msg.buffer);
+      const sH = msg.yEnd - msg.yStart;
+      // 메인 ImageData에 stripe 복사
+      for (let yy = 0; yy < sH; yy++) {
+        const dst = ((msg.yStart + yy) * W) * 4;
+        const src = (yy * msg.width) * 4;
+        data.set(stripe.subarray(src, src + msg.width * 4), dst);
+      }
+      // 부분 putImageData로 즉시 반영 (전체 다시 안 그림)
+      ctx.putImageData(state.imageData, 0, 0, 0, msg.yStart, W, sH);
+      completed++;
+      progressFill.style.width = `${Math.round(30 + (completed / N) * 70)}%`;
+      if (completed >= N) {
+        state.rendering = false;
+        progressFill.style.width = "100%";
+        setTimeout(() => { if (!state.rendering) progressFill.style.width = "0%"; }, 350);
+        updateClickMarker();
+      }
+    };
+    w.onerror = () => {
+      completed++;
+      if (completed >= N) {
+        state.rendering = false;
+        progressFill.style.width = "0%";
+      }
+    };
+    w.postMessage({
+      token: myToken,
+      width: W,
+      height: H,
+      yStart, yEnd,
+      cx: view.cx,
+      cy: view.cy,
+      range: view.range,
+      maxIter,
+      palette: PALETTE,
+      inside: INSIDE_COLOR,
+    });
+  }
 }
 
 // ---------- 상태 표시 ----------
@@ -221,7 +412,7 @@ function fmtCompact(n) {
 function updateStatus() {
   const v = state.view;
   const sign = v.cy >= 0 ? "+" : "−";
-  stCenter.textContent = `${fmtCompact(v.cx)} ${sign} ${fmtCompact(Math.abs(v.cy))}i`;
+  stCenter.textContent = `$${fmtCompact(v.cx)} ${sign === "−" ? "-" : sign} ${fmtCompact(Math.abs(v.cy))}i$`;
   stRange.textContent = fmtCompact(v.range);
   const zoom = DEFAULT_VIEW.range / v.range;
   stZoom.textContent = zoom >= 1000 ? `×${zoom.toExponential(2)}` : `×${zoom.toFixed(zoom < 10 ? 2 : 0)}`;
@@ -253,41 +444,75 @@ function renderDefinitions() {
 }
 
 // ---------- 클릭 점 c 궤적 ----------
-function showOrbitFor(c) {
+let orbitFullTrace = [];
+let orbitEscapedAt = -1;
+
+function showOrbitFor(c, opts) {
   state.clickedC = c;
   orbitPanel.style.display = "";
   const a = c.a, b = c.b;
   const sign = b >= 0 ? "+" : "-";
-  renderInlineHTML("orbitC", `c = ${fmtCompact(a)} ${sign} ${fmtCompact(Math.abs(b))}i`);
+  if (state.showAbi) {
+    renderInlineHTML("orbitC", `c = ${fmtCompact(a)} ${sign} ${fmtCompact(Math.abs(b))}i \\;\\; \\text{(}\\,a=${fmtCompact(a)},\\; b=${fmtCompact(b)}\\,)`);
+  } else {
+    renderInlineHTML("orbitC", `c = ${fmtCompact(a)} ${sign} ${fmtCompact(Math.abs(b))}i`);
+  }
 
-  // 처음 6항 + 최종 결과
-  const trace = [];
+  // 풀 trace 구축
+  orbitFullTrace = [];
   let za = 0, zb = 0;
-  trace.push({ a: za, b: zb });
-  let escapedAt = -1;
+  orbitFullTrace.push({ a: za, b: zb });
+  orbitEscapedAt = -1;
   const N = Math.max(state.maxIter, 200);
   for (let n = 0; n < N; n++) {
     const za2 = za * za, zb2 = zb * zb;
-    if (za2 + zb2 > 4 && escapedAt < 0) escapedAt = n;
+    if (za2 + zb2 > 4 && orbitEscapedAt < 0) orbitEscapedAt = n;
     const newA = za2 - zb2 + a;
     const newB = 2 * za * zb + b;
     za = newA; zb = newB;
-    if (n < 6) trace.push({ a: za, b: zb });
-    if (escapedAt >= 0 && n > escapedAt + 4) break;
+    if (n < 12) orbitFullTrace.push({ a: za, b: zb });
+    if (orbitEscapedAt >= 0 && n > orbitEscapedAt + 4) break;
   }
 
-  if (escapedAt >= 0) {
-    renderInlineHTML("orbitResult", `\\text{발산} \\;\\; (n = ${escapedAt}\\text{에서 }|z| > 2)`);
+  if (orbitEscapedAt >= 0) {
+    renderInlineHTML("orbitResult", `\\text{발산} \\;\\; (n = ${orbitEscapedAt}\\text{에서 }|z| > 2)`);
   } else {
     renderInlineHTML("orbitResult", `\\text{유계 (}c \\in M\\text{)}`);
   }
 
-  const lines = trace.map((z, i) => {
+  // 애니메이션 모드 vs 즉시 모드
+  const animate = opts && opts.animate;
+  if (animate) {
+    state.orbitAnimStep = 1;
+    if (state.orbitAnimTimer) clearInterval(state.orbitAnimTimer);
+    state.orbitAnimTimer = setInterval(() => {
+      state.orbitAnimStep++;
+      renderOrbitTrace();
+      if (state.orbitAnimStep >= orbitFullTrace.length) {
+        clearInterval(state.orbitAnimTimer);
+        state.orbitAnimTimer = null;
+      }
+    }, 700);
+  } else {
+    state.orbitAnimStep = orbitFullTrace.length;
+  }
+  renderOrbitTrace();
+}
+
+function renderOrbitTrace() {
+  const limit = Math.min(orbitFullTrace.length, state.orbitAnimStep || orbitFullTrace.length);
+  const lines = orbitFullTrace.slice(0, limit).map((z, i) => {
     const ai = fmtCompact(z.a);
     const bi = fmtCompact(Math.abs(z.b));
     const sg = z.b >= 0 ? "+" : "−";
+    if (state.showAbi) {
+      return `z<sub>${i}</sub> = ${ai} ${sg} ${bi}i &nbsp; <span style="color:var(--muted); font-size:11px;">(a=${ai}, b=${z.b >= 0 ? bi : "−" + bi})</span>`;
+    }
     return `z<sub>${i}</sub> = ${ai} ${sg} ${bi}i`;
   });
+  if (state.orbitAnimTimer && limit < orbitFullTrace.length) {
+    lines.push(`<span style="color:var(--muted); font-size:11px;">… 다음 항 계산 중 (${limit}/${orbitFullTrace.length})</span>`);
+  }
   orbitTrace.innerHTML = lines.join("<br>");
 }
 
@@ -309,6 +534,7 @@ function updateClickMarker() {
 
 // ---------- 줌·이동 ----------
 function zoomAt(cssX, cssY, factor) {
+  pushHistory(state.view);
   // CSS 좌표 → backing 픽셀
   const px = cssX * state.dpr;
   const py = cssY * state.dpr;
@@ -323,6 +549,7 @@ function zoomAt(cssX, cssY, factor) {
 }
 
 function pan(dxRatio, dyRatio) {
+  pushHistory(state.view);
   state.view.cx += state.view.range * dxRatio;
   state.view.cy += state.view.range * dyRatio;
   updateStatus();
@@ -331,6 +558,7 @@ function pan(dxRatio, dyRatio) {
 }
 
 function jumpTo(fav) {
+  pushHistory(state.view);
   state.view = { cx: fav.cx, cy: fav.cy, range: fav.range };
   // 깊은 줌이면 반복 횟수 자동 상향
   const zoom = DEFAULT_VIEW.range / fav.range;
@@ -341,7 +569,17 @@ function jumpTo(fav) {
   saveState();
 }
 
+function undoView() {
+  const prev = state.history.pop();
+  if (!prev) return;
+  state.view = { ...prev };
+  updateStatus();
+  startRender();
+  saveState();
+}
+
 function reset() {
+  pushHistory(state.view);
   state.view = { ...DEFAULT_VIEW };
   state.clickedC = null;
   orbitPanel.style.display = "none";
@@ -381,7 +619,7 @@ canvas.addEventListener("mousedown", (e) => {
   const px = cssX * state.dpr;
   const py = cssY * state.dpr;
   const c = pixelToComplex(px, py);
-  showOrbitFor(c);
+  showOrbitFor(c, { animate: true });
   updateClickMarker();
   saveState();
   e.preventDefault();
@@ -422,6 +660,22 @@ zoomOutBtn.addEventListener("click", () => {
 });
 resetBtn.addEventListener("click", () => reset());
 
+const undoBtn = document.getElementById("undoBtn");
+if (undoBtn) {
+  undoBtn.addEventListener("click", () => undoView());
+}
+const abiToggle = document.getElementById("abiToggle");
+if (abiToggle) {
+  abiToggle.addEventListener("change", () => {
+    state.showAbi = abiToggle.checked;
+    if (state.clickedC) {
+      // 즉시 표기 갱신
+      showOrbitFor(state.clickedC, { animate: false });
+    }
+    saveState();
+  });
+}
+
 favGrid.addEventListener("click", (e) => {
   const btn = e.target.closest(".fav-btn");
   if (!btn) return;
@@ -449,6 +703,8 @@ window.addEventListener("keydown", (e) => {
       e.preventDefault(); pan(0, -0.2); break;
     case "r": case "R":
       e.preventDefault(); reset(); break;
+    case "u": case "U":
+      e.preventDefault(); undoView(); break;
     case "1": case "2": case "3": case "4": case "5": {
       const idx = parseInt(e.key, 10) - 1;
       if (FAVORITES[idx]) { e.preventDefault(); jumpTo(FAVORITES[idx]); }
@@ -540,4 +796,16 @@ if (window.tame && window.tame.events) {
   const s = await loadState();
   applyState(s);
   boot();
+})();
+
+// 캔버스 리사이즈 자동 재렌더 (P2 패치)
+(function(){
+  try {
+    const __c = document.querySelector('canvas');
+    if (typeof ResizeObserver !== 'undefined' && __c) {
+      new ResizeObserver(() => {
+        try { if (typeof render === 'function') render(); else if (typeof draw === 'function') draw(); } catch (_) {}
+      }).observe(__c);
+    }
+  } catch (_) {}
 })();

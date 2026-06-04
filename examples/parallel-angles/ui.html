@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>평행선의 동위각·엇각</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 18px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em; min-height: 30px;
+  }
+  .formula .red { color: var(--accent); }
+  .controls {
+    padding: 24px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+  .preset-row button {
+    padding: 6px 4px; border-radius: 6px; border: 1px solid var(--grid);
+    background: #F8FAFC; color: var(--primary); cursor: pointer; font-size: 12px;
+    font-family: 'D2Coding', monospace;
+  }
+  .preset-row button:hover { background: #F1F5F9; }
+  .preset-row button.on { background: var(--primary); color: white; border-color: var(--primary); }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .legend {
+    background: #F8FAFC; padding: 12px; border-radius: 8px;
+    font-size: 12.5px; line-height: 1.6;
+  }
+  .legend .swatch {
+    display: inline-block; width: 12px; height: 12px;
+    border-radius: 3px; margin-right: 6px; vertical-align: middle;
+  }
+  .info-box {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .info-box strong {
+    color: var(--ink);
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 14px;
+  }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula" id="formula">횡단선 각도: 60°  ·  평행 ✓</div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>평행선의 각</h2>
+    <p class="lead">횡단선 각도를 바꾸고, '평행' 토글을 꺼서 한쪽 선을 기울여 보세요. 평행이 깨지면 같은 색이었던 각이 더 이상 같지 않습니다. 각 번호를 클릭하면 그 각의 종류와 값을 확인합니다.</p>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">횡단선 각도 θ</span><span class="val" id="thetaVal">60°</span></div>
+    <input id="theta" type="range" min="10" max="80" step="1" value="60"/>
+    <div class="preset-row" id="thetaPresets">
+      <button data-theta="20">20°</button>
+      <button data-theta="35">35°</button>
+      <button data-theta="50">50°</button>
+      <button data-theta="65">65°</button>
+      <button data-theta="80">80°</button>
+    </div>
+  </div>
+
+  <div class="slider-group" id="tiltGroup" style="display:none;">
+    <div class="row"><span class="label">아래 직선 기울기 Δ</span><span class="val" id="tiltVal">0°</span></div>
+    <input id="tilt" type="range" min="-30" max="30" step="1" value="0"/>
+  </div>
+
+  <div class="toggles">
+    <label><input id="parallel" type="checkbox" checked/> 두 직선 평행</label>
+    <label><input id="showLabels" type="checkbox" checked/> 각 라벨 1~8 표시</label>
+    <label><input id="showColors" type="checkbox" checked/> 동위각 색상 강조</label>
+  </div>
+
+  <div class="legend">
+    <div><span class="swatch" style="background:#1F3A5F"></span>동위각 그룹 A: ∠1, ∠5</div>
+    <div><span class="swatch" style="background:#C9302C"></span>동위각 그룹 B: ∠2, ∠6</div>
+    <div><span class="swatch" style="background:#0E9F6E"></span>동위각 그룹 C: ∠3, ∠7</div>
+    <div><span class="swatch" style="background:#B45309"></span>동위각 그룹 D: ∠4, ∠8</div>
+    <div style="margin-top:6px; color:var(--muted)">엇각: ∠3↔∠5, ∠4↔∠6</div>
+  </div>
+
+  <div class="info-box" id="infoBox">
+    각 라벨을 클릭하면 그 각의 종류와 값이 여기에 표시됩니다.
+  </div>
+
+  <button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

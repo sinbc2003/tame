@@ -1,0 +1,61 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.shift-symmetry",
+  "name": "기본수학 — 평행이동·대칭이동",
+  "shortDescription": "도형을 평행이동·대칭이동(x, y, 원점, y=x)으로 변형 시연",
+  "description": "도형(별·삼각형·곡선 y=x²·임의 점)을 좌표평면 위에 두고, 평행이동(p, q) 슬라이더와 대칭축 4종(x축, y축, 원점, y=x) 토글로 변형을 실시간 보여준다. 원본은 회색, 변환 후는 빨강. 식 변환도 라이브로 표시.\n\n적용 단원: 기본수학2 도형의 방정식 — 도형의 이동.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "평행이동",
+    "대칭이동",
+    "도형의 이동",
+    "기본수학2",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기본수학2",
+    "majorUnit": "도형의 방정식",
+    "minorUnit": "도형의 이동"
+  }
+}

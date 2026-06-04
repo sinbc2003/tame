@@ -22,6 +22,9 @@
     --soft: #B89A6F;
     --sage: #6B7E4E;
     --line: #2D2317;
+    --primary: #1F3A5F; /* added by P2 patch */
+    --axis: #475569; /* added by P2 patch */
+    --base: #94A3B8; /* added by P2 patch */
   }
   * { box-sizing: border-box; }
   html, body {
@@ -368,7 +371,7 @@
 <div class="root ea-root ea-layout-quad">
 
   <header class="ea-header">
-    <h1 class="ea-title">만델브로 집합 · z² + c</h1>
+    <h1 class="ea-title">만델브로 집합 · $z^2 + c$</h1>
     <p class="ea-subtitle" id="headerSub">자기유사성·복소수·반복 — 줌하며 무한 복잡성을 체감</p>
   </header>
 
@@ -397,7 +400,13 @@
           <div class="row">
             <button class="btn" id="zoomInBtn">＋ 줌인</button>
             <button class="btn" id="zoomOutBtn">－ 줌아웃</button>
+            <button class="btn" id="undoBtn" title="이전 뷰로 되돌리기 (U)">↶ Undo</button>
             <button class="btn" id="resetBtn">처음으로</button>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="abiToggle" /> <span>복소수 좌표 a+bi 분리 표기</span>
+            </label>
           </div>
           <div class="field">
             <div class="field-row">
@@ -497,7 +506,7 @@
   <footer class="ea-status">
     <div class="status-cell">
       <span class="status-key">중심</span>
-      <span class="status-val" id="stCenter">−0.5 + 0i</span>
+      <span class="status-val" id="stCenter">$-0.5 + 0i$</span>
     </div>
     <div class="status-cell">
       <span class="status-key">반경</span>

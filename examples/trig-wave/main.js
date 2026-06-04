@@ -211,6 +211,7 @@ function render() {
     ctx.lineWidth = 1;
     ctx.beginPath();
     // 변형 함수의 점근선: B(x − C) = π/2 + nπ → x = C + (π/2 + nπ)/B
+    const asymXs = [];
     if (Math.abs(state.B) > 1e-6) {
       const nMin = Math.floor(state.B * (xMin - state.C) / PI - 0.5) - 1;
       const nMax = Math.ceil(state.B * (xMax - state.C) / PI + 0.5) + 1;
@@ -219,11 +220,31 @@ function render() {
         if (x >= xMin && x <= xMax) {
           ctx.moveTo(toPx(x), padT);
           ctx.lineTo(toPx(x), padT + plotH);
+          asymXs.push({ n, x });
         }
       }
     }
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // 점근선 라벨: x = π/2 + nπ (B=1, C=0의 기본형). 변형 시 좌표값 함께 표기.
+    ctx.fillStyle = COLORS.asym;
+    ctx.font = "bold 10px 'D2Coding', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    // 너무 많으면 1~2개만 라벨링 (범위에서 가운데 위치)
+    if (asymXs.length > 0) {
+      const sample = asymXs.length <= 4
+        ? asymXs
+        : [asymXs[Math.floor(asymXs.length * 0.25)], asymXs[Math.floor(asymXs.length * 0.75)]];
+      for (const it of sample) {
+        const isUnit = (Math.abs(state.B - 1) < 1e-6 && Math.abs(state.C) < 1e-6);
+        const lab = isUnit
+          ? (it.n === 0 ? "x = π/2" : `x = π/2 ${it.n > 0 ? "+" : "−"} ${Math.abs(it.n)}π`)
+          : `x ≈ ${it.x.toFixed(2)}`;
+        ctx.fillText(lab, toPx(it.x), padT + 2);
+      }
+    }
   }
 
   // === 축 ===
@@ -427,13 +448,15 @@ function renderFormulas() {
     `y = ${Astr}\\,\\${fn}\\!\\bigl(${Bstr}(x - ${Cstr})\\bigr) + ${Dstr}`,
     {});
 
-  // 주기 T (현재 B 대입)
+  // 주기 T (현재 B 대입) — B<0이어도 |B| 사용
+  const Babs = Math.abs(state.B);
+  const BabsStr = fmt(Babs, 2);
   if (state.fn === "tan") {
-    const Ttan = PI / Math.abs(state.B);
-    tryRender(fPeriod, `T = \\dfrac{\\pi}{|B|} = \\dfrac{\\pi}{${Bstr}} \\approx ${fmt(Ttan, 4)}`, {});
+    const Ttan = PI / Babs;
+    tryRender(fPeriod, `T = \\dfrac{\\pi}{|B|} = \\dfrac{\\pi}{${BabsStr}} \\approx ${fmt(Ttan, 4)}`, {});
   } else {
-    const T = TAU / Math.abs(state.B);
-    tryRender(fPeriod, `T = \\dfrac{2\\pi}{|B|} = \\dfrac{2\\pi}{${Bstr}} \\approx ${fmt(T, 4)}`, {});
+    const T = TAU / Babs;
+    tryRender(fPeriod, `T = \\dfrac{2\\pi}{|B|} = \\dfrac{2\\pi}{${BabsStr}} \\approx ${fmt(T, 4)}`, {});
   }
 
   // 항등식
@@ -468,10 +491,10 @@ function updateUIValues() {
   sD.textContent = fmt(state.D, 2);
   sC.textContent = fmt(state.C, 4);
   sFn.textContent = state.fn;
-  sFnV.textContent = `y = ${fmt(state.A, 2)} ${state.fn}(...)`;
+  sFnV.innerHTML = `$y = ${state.A === 1 ? "" : state.A === -1 ? "-" : fmt(state.A, 2) + " "}\\${state.fn}(\\ldots)$`;
 
-  stageMeta.textContent = state.optBase
-    ? `기준 y = ${state.fn} x (회색) + 변형곡선 (오렌지)`
+  stageMeta.innerHTML = state.optBase
+    ? `기준 $y = \\${state.fn} x$ (회색) + 변형곡선 (오렌지)`
     : `변형곡선만 표시`;
 
   // 활성 슬라이더 강조

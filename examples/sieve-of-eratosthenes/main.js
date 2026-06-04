@@ -111,31 +111,7 @@ function checkDone() {
   return false;
 }
 
-function step() {
-  if (phase === "done") return;
-  if (phase === "idle" || phase === "crossing") {
-    if (checkDone()) return;
-    const p = nextCandidate();
-    if (p === -1) {
-      phase = "done";
-      stepLabel.textContent = `완료 — ${primesFound}개 소수 발견`;
-      updateSummary(true);
-      return;
-    }
-    pickPrime(p);
-    return;
-  }
-  if (phase === "picked") {
-    confirmAndCross(currentPrime + (() => {
-      // currentPrime might still be from prev step; we need the picked value.
-      // We stored it as state="picking"; find it.
-      for (let i = currentPrime + 1; i <= N; i++) if (state[i] === "picking") return i - currentPrime;
-      return 0;
-    })());
-  }
-}
-
-// simpler step() rewrite using picking-state lookup
+// step() with picking-state lookup
 function stepSimple() {
   if (phase === "done") return;
   if (phase === "idle" || phase === "crossing") {
@@ -163,7 +139,8 @@ function updateSummary(final = false) {
   if (final) {
     const primes = [];
     for (let i = 2; i <= N; i++) if (state[i] === "prime") primes.push(i);
-    summary.innerHTML = `<strong>${primes.length}개</strong>의 소수: ${primes.slice(0, 15).join(", ")}${primes.length > 15 ? " …" : ""}`;
+    // 전체 소수 목록을 스크롤 패널에 모두 표시
+    summary.innerHTML = `<strong>${primes.length}개</strong>의 소수: ${primes.join(", ")}`;
     return;
   }
   summary.innerHTML = `현재 확정된 소수 <strong>${primesFound}개</strong>, 미검사 ${remaining}개. 다음 후보는 ${nextCandidate() === -1 ? "없음" : nextCandidate()}.`;
@@ -205,17 +182,25 @@ speedSlider.addEventListener("input", () => {
   }
 });
 
-window.tame.events.on("activate", async () => {
-  window.tame.log.info("activated", { id: window.tame.app.id });
-  const saved = await window.tame.storage.get("lastN");
-  if (typeof saved === "number") {
-    nSlider.value = saved;
-  }
-  buildGrid();
-});
+if (window.tame && window.tame.events) {
+  window.tame.events.on("activate", async () => {
+    try { window.tame.log && window.tame.log.info("activated", { id: window.tame.app && window.tame.app.id }); } catch (_) {}
+    try {
+      const saved = window.tame.storage && await window.tame.storage.get("lastN");
+      if (typeof saved === "number") {
+        nSlider.value = saved;
+      }
+    } catch (_) {}
+    buildGrid();
+  });
+}
 
 nSlider.addEventListener("change", () => {
-  window.tame.storage.set("lastN", parseInt(nSlider.value, 10));
+  try {
+    if (window.tame && window.tame.storage) {
+      window.tame.storage.set("lastN", parseInt(nSlider.value, 10));
+    }
+  } catch (_) {}
 });
 
 speedVal.textContent = `${speedSlider.value}ms`;

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.vieta-roots",
+  "name": "근과 계수의 관계 — 비에트 정리",
+  "shortDescription": "두 근 α, β를 수직선에서 드래그하면 계수 a, b, c가 자동 계산되어 식이 갱신",
+  "description": "수직선 위 두 점 α, β를 드래그(또는 슬라이더)로 움직이면 (x−α)(x−β)=0 식이 ax²+bx+c=0 형태로 실시간 전개되어 표시된다.\n\n우측 카드는 근의 합 α+β=−b/a 와 곱 αβ=c/a 가 성립함을 두 가지 방식으로 동시에 보여 준다 — 직접 계산과 계수로부터 추론. 학생이 두 값이 항상 일치함을 직접 확인.\n\n'복소수 모드'는 켤레 복소근 α=p+qi, β=p−qi 를 복소평면에서 드래그하며, α+β=2p, αβ=p²+q² 두 실수가 유지됨을 보여 준다.\n\n적용 단원: 공통수학1 방정식과 부등식 — 근과 계수의 관계.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "근과계수의관계",
+    "비에트",
+    "공통수학1",
+    "이차방정식",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "공통수학1"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학1",
+    "majorUnit": "방정식과 부등식",
+    "minorUnit": "근과 계수의 관계"
+  },
+  "achievementStandards": [
+    {
+      "code": "10공수1-02-03",
+      "text": "이차방정식의 근과 계수의 관계를 설명할 수 있다.",
+      "domain": "방정식과 부등식",
+      "subject": "공통수학1",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "a·b·c 슬라이더로 두 근의 합(-b/a)·곱(c/a)이 계수와 어떻게 연결되는지 실시간 시각화."
+    },
+    {
+      "code": "10공수1-02-02",
+      "text": "이차방정식은 계수가 실수인 경우만 다루고, 이차방정식은 복소수 범위에서 항상 근을 갖는다는 것을 이해하게 한다.",
+      "domain": "방정식과 부등식",
+      "subject": "공통수학1",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "판별식 D<0일 때 복소수 켤레근으로 시각화되어 복소수 근 존재성 보강."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "10공수1-02-04",
+      "text": "이차방정식과 이차함수를 연결하여 그 관계를 설명할 수 있다.",
+      "rationale": "근과 계수의 관계를 함수 그래프의 x절편으로도 보여 두 단원 연결."
+    }
+  ]
+}

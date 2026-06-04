@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>유리함수 y=k/x의 점근선</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .canvas-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .canvas-wrap { padding: 8px; display: grid; grid-template-rows: 1fr auto; }
+    .ea-controls h3 { margin: 14px 0 6px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ea-controls h3:first-of-type { margin-top: 0; }
+    .slider-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+    .slider-row label { width: 28px; font-family: 'D2Coding', monospace; color: var(--curve); font-weight: 600; }
+    .slider-row input[type="range"] { flex: 1; }
+    .slider-row .val { width: 48px; text-align: right; font-family: 'D2Coding', monospace; color: var(--accent); font-weight: 600; }
+    .row-btn { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .row-btn button { padding: 9px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: white; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; }
+    .row-btn button.secondary { background: var(--surface-2); color: var(--ink); border-color: var(--border); }
+    .row-btn button:hover:not(:disabled) { filter: brightness(1.05); }
+    .row-btn button:disabled { opacity: 0.5; cursor: not-allowed; }
+    canvas { background: var(--surface-2); border-radius: 6px; display: block; width: 100%; height: 100%; }
+    .info-card { background: var(--surface-2); padding: 10px 14px; margin-top: 8px; border-radius: 6px; font-family: 'D2Coding', monospace; font-size: 13px; color: var(--curve); border-left: 3px solid var(--accent); display: flex; gap: 18px; flex-wrap: wrap; }
+    .info-card .key { color: var(--muted); }
+    .info-card .val { color: var(--accent); font-weight: 700; }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">유리함수 $y = \frac{k}{x}$ — 점근선</h1>
+      <span class="tier-badge">Tier 3 · 기본수학2</span>
+      <span style="color:var(--muted); font-size:12px;">$x$축·$y$축이 점근선임을 추적점으로 확인</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>k 값</h3>
+        <div class="slider-row">
+          <label>k</label>
+          <input type="range" id="k" min="-5" max="5" step="0.1" value="2" />
+          <span class="val" id="k-val">2.0</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">$k=0$은 분모 $0$이 되어 함수가 정의되지 않음 (자동 회피)</div>
+
+        <h3>추적점</h3>
+        <div class="row-btn">
+          <button id="run-zero">$x \to 0^+$</button>
+          <button id="run-inf">$x \to \infty$</button>
+        </div>
+        <div class="row-btn">
+          <button id="stop" class="secondary">정지</button>
+          <button id="reset" class="secondary">초기화</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;">
+          버튼을 누르면 점이 곡선을 따라 점근선에 다가갑니다. $x \to 0$이면 $y$축으로, $x \to \infty$이면 $x$축으로 한없이 가까워집니다.
+        </div>
+      </aside>
+
+      <section class="canvas-wrap">
+        <canvas id="cv"></canvas>
+        <div class="info-card">
+          <span><span class="key">함수:</span> <span class="val" id="fn-text">$y = \frac{2}{x}$</span></span>
+          <span><span class="key">점근선:</span> <span class="val">$x = 0,\ y = 0$</span></span>
+          <span><span class="key">현재 점:</span> <span class="val" id="pt-text">—</span></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">기본수학2 · 유리함수</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

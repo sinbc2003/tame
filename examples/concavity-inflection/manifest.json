@@ -1,0 +1,58 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.concavity-inflection",
+  "name": "변곡점과 이계도함수",
+  "shortDescription": "f, f′, f″ 세 그래프를 동시 시각화하고 f″=0 지점이 변곡점임을 색 매칭으로 시연",
+  "description": "프리셋 또는 직접 정의한 함수 f의 그래프 위에 위로 볼록 영역(빨강 음영), 아래로 볼록 영역(파랑 음영), 변곡점(큰 점)을 동시에 표시한다. 별도 패널의 f′, f″ 그래프와 색 매칭이 되어 'f″의 부호 변화 = 곡선의 휨 방향 변화 = 변곡점'임을 한눈에 발견. 점 추적 슬라이더로 (x, f(x), f′(x), f″(x))가 실시간 표시되며, 수치 미분(중심 차분 stencil)과 이분법으로 변곡점을 자동 검출.\n\n적용 단원: 미적분Ⅱ — 미분법 / 이계도함수와 변곡점.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "미분법",
+    "이계도함수",
+    "변곡점",
+    "오목볼록",
+    "미적분",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분Ⅱ",
+    "track": "진로선택",
+    "majorUnit": "미분법",
+    "minorUnit": "이계도함수와 변곡점"
+  }
+}

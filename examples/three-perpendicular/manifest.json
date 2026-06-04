@@ -1,0 +1,91 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.three-perpendicular",
+  "name": "삼수선 정리 — 공간 직각 3총사",
+  "shortDescription": "평면 외부 점 P, 발 H, 평면 위 직선 L 위 발 F의 PH⊥평면, HF⊥L, PF⊥L 세 직각을 3D 인터랙티브로 시연",
+  "description": "평면 α 위의 점 H, α 밖의 점 P, α 위의 직선 L 위의 점 F를 3D 공간(자체 구현 등각투영)으로 시각화한다. PH⊥α, HF⊥L, PF⊥L 세 직각이 동시에 성립함을 작은 사각형 마커로 표시하고, 회전 드래그로 다각도 관찰. P 위치 슬라이더와 직선 L 방향·평행이동 슬라이더로 임의 배치를 시도하면 세 직각이 항상 함께 만족되는 모습을 즉각 확인. '증명 카드' 버튼으로 PH²+HF²=PF² (피타고라스 두 번 적용) 단계를 순서대로 강조.\n\n적용 단원: 기하 — 공간도형과 공간좌표 / 삼수선 정리.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "삼수선",
+    "공간도형",
+    "수직",
+    "3D",
+    "기하",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기하",
+    "track": "진로선택",
+    "majorUnit": "공간도형과 공간좌표",
+    "minorUnit": "삼수선 정리"
+  },
+  "achievementStandards": [
+    {
+      "code": "12기하02-02",
+      "text": "삼수선 정리를 이해하고, 이를 활용하여 문제를 해결할 수 있다.",
+      "domain": "공간도형과 공간좌표",
+      "subject": "기하",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "평면 위의 한 점에서 평면 밖의 한 점에 내린 수선과 평면에서의 수선을 직접 시각화하여 삼수선 정리(P→H→F가 직각)를 직관 확인."
+    },
+    {
+      "code": "12기하02-01",
+      "text": "직선과 직선, 직선과 평면, 평면과 평면의 위치 관계에 대한 간단한 증명을 할 수 있다.",
+      "domain": "공간도형과 공간좌표",
+      "subject": "기하",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "직선·평면 위치 관계의 한 사례로 삼수선 구성을 보여 직선⊥평면 조건을 이해."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12기하02-03",
+      "text": "도형의 정사영의 뜻을 알고, 도형과 정사영의 관계를 탐구할 수 있다.",
+      "rationale": "삼수선의 발(H)이 정사영 점이라는 점에서 정사영 단원과 직접 연결됨."
+    }
+  ]
+}

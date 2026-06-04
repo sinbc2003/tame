@@ -5,7 +5,7 @@
   "name": "함수의 극한 — ε-δ로 만나는 lim",
   "shortDescription": "함수 그래프 위에서 한없이 접근하는 점과 ε-δ 띠로 극한의 의미를 시각화",
   "description": "$\\lim_{x \\to a} f(x) = L$ 의 직관 — '$x$가 $a$에 한없이 가까워지면 $f(x)$는 $L$에 한없이 가까워진다' — 을 좌표평면 위에서 직접 시연한다. 양방향에서 $a$로 접근하는 두 점이 진동하며 $L$로 수렴하는 애니메이션, ε 슬라이더로 허용오차를 정하면 그에 맞는 δ가 자동 계산되어 가로 ε 띠와 세로 δ 띠로 시각화된다.\n\n4가지 핵심 예시: ① $f(x) = (x^2-1)/(x-1)$ — $x=1$에서 정의되지 않지만 극한은 2 (극한 ≠ 함숫값), ② $f(x) = |x|/x$ — 좌·우 극한이 다른 경우, ③ $f(x) = \\sin x / x$ — $x=0$에서 극한 1, ④ $f(x) = (\\sqrt{x+1}-1)/x$ — 유리화 필요.\n\n적용 단원: 미적분 I — 함수의 극한과 연속.",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -56,8 +56,35 @@
     "country": "KR",
     "version": "2022",
     "level": "high",
-    "subject": "미적분I",
+    "subject": "미적분Ⅰ",
+    "track": "일반선택",
     "majorUnit": "함수의 극한과 연속",
-    "minorUnit": "극한·ε-δ"
-  }
+    "minorUnit": "함수의 극한"
+  },
+  "achievementStandards": [
+    {
+      "code": "12미적Ⅰ-01-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "12미적Ⅰ-01-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12미적Ⅰ-01-03",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "함수의 극한 정의의 직관적 이해는 미적분Ⅰ 12미적Ⅰ-01-01(극한의 뜻)과 12미적Ⅰ-01-02(극한값 계산)에 대응. ε-δ는 2022 개정 본문에는 명시되지 않으나 정의의 의미를 시각화하는 교사용 자료로 사용 가능하다. 연속(12미적Ⅰ-01-03)으로 자연스럽게 연결."
 }

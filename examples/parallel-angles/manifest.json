@@ -1,0 +1,58 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.parallel-angles",
+  "name": "평행선의 동위각·엇각",
+  "shortDescription": "평행선과 횡단선이 만드는 8개 각을 색·번호로 분류하고, 평행을 깨트려 '같음'이 깨짐을 직접 확인.",
+  "description": "두 평행선과 횡단선이 만드는 8개 각을 1~8 라벨과 색으로 분류한다. 횡단선 회전 슬라이더로 각도를 바꾸면 8개 각이 즉시 갱신되고, 평행 토글을 끄면 한쪽 직선이 기울어져 같은 색이었던 각이 더 이상 같지 않음을 시각적으로 확인할 수 있다. 각 라벨 클릭 시 그 각의 종류(동위각·엇각·맞꼭지각)와 도수(°)가 강조된다.\n\n사용 단원: 중1 기본도형 / 평행선의 성질.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["평행선", "동위각", "엇각", "기본도형", "동기유발"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "기본도형",
+    "minorUnit": "평행선의 성질"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수03-02",
+      "text": "평행선에서 동위각과 엇각의 성질을 이해하고 설명할 수 있다.",
+      "domain": "기하",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

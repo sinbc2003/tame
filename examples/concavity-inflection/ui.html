@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>변곡점과 이계도함수</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --c-f: #6B4F2E;
+      --c-fp: #2E6B9E;
+      --c-fpp: #9B3F8E;
+      --c-up: #2E6B9E;
+      --c-down: #C75D2C;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 13px; overflow: hidden; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; min-height: 0; }
+    .ea-header { padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 16px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 290px 1fr; gap: 10px; padding: 10px 14px; overflow: hidden; min-height: 0; }
+    .ea-controls { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; overflow: auto; min-height: 0; }
+    .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow: hidden; min-height: 0; }
+    .ea-controls h3 { margin: 4px 0 4px 0; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .slider-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-group .label { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+    .slider-group input[type=range] { width: 100%; }
+    .row-btn { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .row-btn button { padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); cursor: pointer; font-family: inherit; font-size: 11.5px; font-weight: 600; }
+    .row-btn button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .row-btn button.active { background: var(--curve); color: white; border-color: var(--curve); }
+    .row-btn button:hover:not(:disabled) { filter: brightness(1.05); }
+    .stage-area { display: grid; grid-template-rows: 1fr auto auto; gap: 6px; }
+    .canvas-grid { display: grid; grid-template-rows: 1.4fr 0.8fr 0.8fr; gap: 4px; min-height: 0; overflow: hidden; }
+    .canvas-cell { display: flex; flex-direction: column; gap: 0; min-height: 0; }
+    .canvas-cell .ttl { font-size: 11px; font-weight: 700; padding: 1px 4px; }
+    .ttl.f { color: var(--c-f); }
+    .ttl.fp { color: var(--c-fp); }
+    .ttl.fpp { color: var(--c-fpp); }
+    canvas { width: 100%; height: 100%; background: var(--surface); border-radius: 6px; display: block; box-shadow: inset 0 0 0 1px var(--border); flex: 1; min-height: 0; }
+    .stat-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+    .stat-card .key { font-size: 10px; color: var(--muted); font-family: 'D2Coding', monospace; text-transform: uppercase; letter-spacing: 0.3px; }
+    .stat-card .val { font-family: 'D2Coding', monospace; font-size: 13px; font-weight: 700; color: var(--curve); margin-top: 1px; }
+    .stat-card.fp .val { color: var(--c-fp); }
+    .stat-card.fpp .val { color: var(--c-fpp); }
+    .stat-card.infl .val { color: var(--accent); }
+    .verdict { padding: 5px 10px; border-radius: 6px; font-weight: 600; font-size: 12px; text-align: center; background: var(--surface-2); color: var(--muted); border: 1px dashed var(--border); }
+    .ea-status { padding: 4px 14px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 10.5px; color: var(--muted); display: flex; gap: 18px; }
+    .ea-status .right { margin-left: auto; }
+    input[type=text] { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); font-family: 'D2Coding', monospace; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">변곡점과 이계도함수</h1>
+      <span class="tier-badge">Tier 2 · 미적분Ⅱ</span>
+      <span style="color:var(--muted); font-size:12px;">$f'' > 0 \iff$ 아래로 볼록 · $f'' < 0 \iff$ 위로 볼록 · $f'' = 0$ 부호 변화 $\iff$ 변곡점</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>함수 프리셋</h3>
+        <div class="row-btn">
+          <button data-preset="cubic" class="active">$x^3 - 3x$</button>
+          <button data-preset="quartic">$x^4 - 4x^2$</button>
+          <button data-preset="sin">$\sin x$</button>
+          <button data-preset="bell">$e^{-x^2}$</button>
+          <button data-preset="cubic2">$x^3 - x$</button>
+        </div>
+
+        <h3>직접 입력 $f(x)$</h3>
+        <input id="fexpr" type="text" placeholder="예: x*x*x - 3*x" value="x*x*x - 3*x" />
+        <div class="row-btn">
+          <button id="apply-expr" class="primary">적용</button>
+        </div>
+
+        <h3>점 추적</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">x</span><span class="val" id="xVal">0.00</span></div>
+          <input id="xtrack" type="range" min="-3" max="3" step="0.01" value="0" />
+        </div>
+
+        <h3>표시</h3>
+        <div class="row-btn">
+          <button id="tog-shade" class="active">볼록 음영</button>
+          <button id="tog-infl" class="active">변곡점 표시</button>
+        </div>
+
+        <h3>보기 영역 $x \in [a, b]$</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">a</span><span class="val" id="aVal">−3</span></div>
+          <input id="xmin" type="range" min="-10" max="0" step="0.5" value="-3" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">b</span><span class="val" id="bVal">3</span></div>
+          <input id="xmax" type="range" min="0" max="10" step="0.5" value="3" />
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="canvas-grid">
+          <div class="canvas-cell"><div class="ttl f">$f(x)$  —  볼록 영역 색 음영 + 변곡점</div><canvas id="fcanvas"></canvas></div>
+          <div class="canvas-cell"><div class="ttl fp">$f'(x)$  —  접선의 기울기</div><canvas id="fpcanvas"></canvas></div>
+          <div class="canvas-cell"><div class="ttl fpp">$f''(x)$  —  부호 = 곡선의 휨 방향</div><canvas id="fppcanvas"></canvas></div>
+        </div>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="key">x</div><div class="val" id="card-x">0.00</div></div>
+          <div class="stat-card"><div class="key">$f(x)$</div><div class="val" id="card-f">0.00</div></div>
+          <div class="stat-card fp"><div class="key">$f'(x)$</div><div class="val" id="card-fp">−3.00</div></div>
+          <div class="stat-card fpp"><div class="key">$f''(x)$</div><div class="val" id="card-fpp">0.00</div></div>
+          <div class="stat-card infl"><div class="key">변곡점</div><div class="val" id="card-infl">0개</div></div>
+        </div>
+        <div class="verdict" id="verdict">함수 프리셋을 선택하거나 직접 입력하세요.</div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">미적분Ⅱ · 변곡점</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

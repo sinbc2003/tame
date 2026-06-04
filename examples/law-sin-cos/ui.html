@@ -36,7 +36,7 @@
       font-size: 14px;
       line-height: 1.55;
     }
-    .katex { font-size: 1.05em; color: var(--line); }
+    .katex { font-size: 1.05em; color: var(--line); } .formula-row { transition: opacity 280ms ease, transform 280ms ease; opacity: 0.55; transform: translateY(2px); } .formula-row.active { opacity: 1; transform: none; }
     .katex-display { margin: 6px 0; }
 
     .ea-root {
@@ -404,10 +404,10 @@
         <canvas id="canvas" tabindex="0" aria-label="일반 삼각형 시각화 캔버스"></canvas>
         <div class="stage-overlay">
           <div class="legend">
-            <span><span class="swatch a"></span> 변 a (BC) / 각 A</span>
-            <span><span class="swatch b"></span> 변 b (CA) / 각 B</span>
-            <span><span class="swatch c"></span> 변 c (AB) / 각 C</span>
-            <span><span class="swatch o"></span> 외접원 (반지름 R)</span>
+            <span><span class="swatch a"></span> 변 $a$ (BC) / 각 $A$</span>
+            <span><span class="swatch b"></span> 변 $b$ (CA) / 각 $B$</span>
+            <span><span class="swatch c"></span> 변 $c$ (AB) / 각 $C$</span>
+            <span><span class="swatch o"></span> 외접원 (반지름 $R$)</span>
           </div>
           <div>
             <span class="mode-tag" id="mode-tag">모드 1 — 사인법칙 (변과 외접원)</span>
@@ -426,7 +426,7 @@
             <div class="mode-num">M1</div>
             <div class="mode-body">
               <div class="mode-ttl">사인법칙 (변과 외접원)</div>
-              <div class="mode-desc">a/sinA = b/sinB = c/sinC = 2R</div>
+              <div class="mode-desc">$\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} = 2R$</div>
             </div>
           </label>
           <label data-mode="2">
@@ -434,7 +434,7 @@
             <div class="mode-num">M2</div>
             <div class="mode-body">
               <div class="mode-ttl">코사인법칙 (SAS · SSS)</div>
-              <div class="mode-desc">a² = b² + c² − 2bc·cosA</div>
+              <div class="mode-desc">$a^2 = b^2 + c^2 - 2bc\cos A$</div>
             </div>
           </label>
           <label data-mode="3">
@@ -442,7 +442,7 @@
             <div class="mode-num">M3</div>
             <div class="mode-body">
               <div class="mode-ttl">넓이 공식 3종</div>
-              <div class="mode-desc">½ ab sinC = abc/(4R) = 헤론</div>
+              <div class="mode-desc">$\frac{1}{2}ab\sin C = \frac{abc}{4R} =$ 헤론</div>
             </div>
           </label>
           <label data-mode="4">
@@ -450,7 +450,7 @@
             <div class="mode-num">M4</div>
             <div class="mode-body">
               <div class="mode-ttl">피타고라스 환원</div>
-              <div class="mode-desc">A=90° 토글 → cos A=0 대입</div>
+              <div class="mode-desc">$A=90°$ 토글 → $\cos A=0$ 대입</div>
             </div>
           </label>
         </div>
@@ -460,36 +460,36 @@
         <h3>표시 옵션</h3>
         <label class="ea-toggle">
           <input type="checkbox" id="t-circle" checked />
-          <span>외접원·중심 O 표시</span>
+          <span>외접원·중심 $O$ 표시</span>
           <span class="key">O</span>
         </label>
         <label class="ea-toggle">
           <input type="checkbox" id="t-altitude" />
-          <span>수선·높이 h 표시</span>
+          <span>수선·높이 $h$ 표시</span>
           <span class="key">H</span>
         </label>
         <label class="ea-toggle" id="t-rightA-row">
           <input type="checkbox" id="t-rightA" />
-          <span>각 A를 90°로 (모드 4)</span>
+          <span>각 $A$를 $90°$로 (모드 4)</span>
           <span class="key">P</span>
         </label>
       </div>
 
       <div class="wb-card" id="input-card">
-        <h3>직접 입력 (b, c, A → a)</h3>
+        <h3>직접 입력 ($b, c, A \to a$)</h3>
         <div class="num-grid">
-          <label class="k">b =</label>
+          <label class="k">$b =$</label>
           <input type="number" id="in-b" step="0.1" min="0.5" max="14" />
-          <label class="k">c =</label>
+          <label class="k">$c =$</label>
           <input type="number" id="in-c" step="0.1" min="0.5" max="14" />
-          <label class="k">A° =</label>
+          <label class="k">$A° =$</label>
           <input type="number" id="in-A" step="1" min="10" max="170" />
         </div>
         <div class="btn-row">
           <button class="ea-btn primary" id="btn-apply">적용 (SAS)</button>
           <button class="ea-btn" id="btn-fill">현재값 채우기</button>
         </div>
-        <div class="input-hint">두 변 b, c와 끼인각 A → 코사인법칙으로 a 계산 → 삼각형 그리기</div>
+        <div class="input-hint">두 변 $b, c$와 끼인각 $A$ → 코사인법칙으로 $a$ 계산 → 삼각형 그리기</div>
       </div>
 
       <div class="wb-card">
@@ -510,7 +510,7 @@
           <div class="eq" id="eq-sin"></div>
         </div>
         <div class="formula-row" id="row-cos">
-          <div class="label">코사인법칙 (a² = ...)</div>
+          <div class="label">코사인법칙 ($a^2 = \ldots$)</div>
           <div class="eq" id="eq-cos"></div>
         </div>
         <div class="formula-row" id="row-area">
@@ -531,18 +531,18 @@
     <footer class="ea-status">
       <div class="triangle-type" id="tri-type">예각삼각형</div>
       <div class="meas-grid">
-        <div class="meas-item a"><span class="name">a (BC)</span><span class="val" id="m-a">—</span></div>
-        <div class="meas-item b"><span class="name">b (CA)</span><span class="val" id="m-b">—</span></div>
-        <div class="meas-item c"><span class="name">c (AB)</span><span class="val" id="m-c">—</span></div>
-        <div class="meas-item a"><span class="name">∠A</span><span class="val" id="m-A">—</span></div>
-        <div class="meas-item b"><span class="name">∠B</span><span class="val" id="m-B">—</span></div>
-        <div class="meas-item c"><span class="name">∠C</span><span class="val" id="m-C">—</span></div>
-        <div class="meas-item r"><span class="name">2R (외접원 지름)</span><span class="val" id="m-2R">—</span></div>
-        <div class="meas-item s"><span class="name">½ab·sinC</span><span class="val" id="m-S1">—</span></div>
-        <div class="meas-item s"><span class="name">abc/(4R)</span><span class="val" id="m-S2">—</span></div>
-        <div class="meas-item s"><span class="name">헤론 √s(s-a)…</span><span class="val" id="m-S3">—</span></div>
-        <div class="meas-item r"><span class="name">R (외접원 반지름)</span><span class="val" id="m-R">—</span></div>
-        <div class="meas-item r"><span class="name">a/sinA</span><span class="val" id="m-asinA">—</span></div>
+        <div class="meas-item a"><span class="name">$a$ (BC)</span><span class="val" id="m-a">—</span></div>
+        <div class="meas-item b"><span class="name">$b$ (CA)</span><span class="val" id="m-b">—</span></div>
+        <div class="meas-item c"><span class="name">$c$ (AB)</span><span class="val" id="m-c">—</span></div>
+        <div class="meas-item a"><span class="name">$\angle A$</span><span class="val" id="m-A">—</span></div>
+        <div class="meas-item b"><span class="name">$\angle B$</span><span class="val" id="m-B">—</span></div>
+        <div class="meas-item c"><span class="name">$\angle C$</span><span class="val" id="m-C">—</span></div>
+        <div class="meas-item r"><span class="name">$2R$ (외접원 지름)</span><span class="val" id="m-2R">—</span></div>
+        <div class="meas-item s"><span class="name">$\frac{1}{2}ab\sin C$</span><span class="val" id="m-S1">—</span></div>
+        <div class="meas-item s"><span class="name">$\frac{abc}{4R}$</span><span class="val" id="m-S2">—</span></div>
+        <div class="meas-item s"><span class="name">헤론 $\sqrt{s(s-a)\cdots}$</span><span class="val" id="m-S3">—</span></div>
+        <div class="meas-item r"><span class="name">$R$ (외접원 반지름)</span><span class="val" id="m-R">—</span></div>
+        <div class="meas-item r"><span class="name">$\frac{a}{\sin A}$</span><span class="val" id="m-asinA">—</span></div>
       </div>
       <div class="hint" id="kb-hint">
         키보드: <b>1·2·3·4</b> 모드 / <b>Tab</b> 활성 꼭짓점 / <b>←→↑↓</b> 이동 / <b>O·H·P</b> 토글 / <b>R</b> 리셋

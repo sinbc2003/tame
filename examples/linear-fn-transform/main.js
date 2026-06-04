@@ -96,8 +96,19 @@ function fromY(y, h) {
 
 function fmt(n, digits) {
   const d = digits ?? 1;
-  const s = n.toFixed(d);
-  return s.replace(/-0(\.0+)?$/, "0").replace(/\.0$/, "");
+  // 정수 결과는 정수로 표기, "0.00" 형태 회피
+  if (Math.abs(n) < 1e-9) return "0";
+  const rounded = Math.round(n * Math.pow(10, d)) / Math.pow(10, d);
+  if (Math.abs(rounded - Math.round(rounded)) < 1e-9) {
+    return String(Math.round(rounded));
+  }
+  let s = rounded.toFixed(d);
+  s = s.replace(/-0(\.0+)?$/, "0");
+  // 후행 0 제거 (예: 1.50 → 1.5, 2.10 → 2.1)
+  if (s.includes(".")) {
+    s = s.replace(/0+$/, "").replace(/\.$/, "");
+  }
+  return s;
 }
 
 function fmtSigned(n, digits) {
@@ -283,6 +294,45 @@ function drawIntersection(w, h, info) {
   ctx.fillText(`(${fmt(x, 2)}, ${fmt(y, 2)})`, labelX, labelY);
 }
 
+// 수직 판정 시 직각 기호(작은 사각형 ⊾) 그리기
+function drawPerpendicularMark(w, h, info, a1, a2) {
+  if (!info || !info.exists) return;
+  const { x, y } = info;
+  if (x < VIEW.xMin || x > VIEW.xMax || y < VIEW.yMin || y > VIEW.yMax) return;
+
+  const px = fromX(x, w);
+  const py = fromY(y, h);
+
+  // 두 직선의 화면상 단위 방향 벡터
+  // 직선 1: 방향 (1, a1) 을 화면 좌표계로 변환
+  const sx = w / (VIEW.xMax - VIEW.xMin);
+  const sy = h / (VIEW.yMax - VIEW.yMin);
+  const v1 = { x: sx, y: -a1 * sy };
+  const v2 = { x: sx, y: -a2 * sy };
+  const n1 = Math.hypot(v1.x, v1.y);
+  const n2 = Math.hypot(v2.x, v2.y);
+  if (n1 < 1e-9 || n2 < 1e-9) return;
+  const u1 = { x: v1.x / n1, y: v1.y / n1 };
+  const u2 = { x: v2.x / n2, y: v2.y / n2 };
+
+  // 직각 기호의 한 변 길이
+  const L = 12;
+  // 두 변의 끝점에서 한 점 (평행사변형의 네 번째 꼭짓점)
+  const A = { x: px + u1.x * L, y: py + u1.y * L };
+  const C = { x: px + u2.x * L, y: py + u2.y * L };
+  const B = { x: A.x + u2.x * L, y: A.y + u2.y * L };
+
+  ctx.strokeStyle = COLOR.intersect;
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = "square";
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(B.x, B.y);
+  ctx.lineTo(C.x, C.y);
+  ctx.stroke();
+  ctx.lineCap = "round";
+}
+
 // ────────────────────────────────────────────────────────────────────
 // 수학 / 판정
 // ────────────────────────────────────────────────────────────────────
@@ -340,17 +390,22 @@ function lineTex(a, b) {
   return s;
 }
 
+function coefTex(a) {
+  if (Math.abs(a - 1) < 1e-9) return "";
+  if (Math.abs(a + 1) < 1e-9) return "-";
+  return `${fmt(a, 2)}\\,`;
+}
 function modeTex(mode, a1, b1, a2, b2) {
   if (mode === "translate") {
     const k = b2 - b1;
     const sign = k >= 0 ? "+" : "-";
-    return `y = ${fmt(a1, 2)}\\,x ${sign} ${fmt(Math.abs(k), 2)}` +
+    return `y = ${coefTex(a1)}x ${sign} ${fmt(Math.abs(k), 2)}` +
       `\\quad(\\text{평행이동},\\;k=${fmt(k, 2)})`;
   }
   if (mode === "rotate") {
     return `y = a_2\\,x + ${fmt(b1, 2)}\\quad(\\text{회전 중심}\\,(0,${fmt(b1, 2)}))`;
   }
-  return `y_1 = ${fmt(a1, 2)}x ${fmtSigned(b1, 2)},\\quad y_2 = ${fmt(a2, 2)}x ${fmtSigned(b2, 2)}`;
+  return `y_1 = ${coefTex(a1)}x ${fmtSigned(b1, 2)},\\quad y_2 = ${coefTex(a2)}x ${fmtSigned(b2, 2)}`;
 }
 
 // ────────────────────────────────────────────────────────────────────
@@ -382,6 +437,11 @@ function render() {
   // 교점
   const inter = intersection(a1, b1, a2, b2);
   drawIntersection(w, h, inter);
+
+  // 수직일 때 직각 기호
+  if (classify(a1, a2) === "perpendicular") {
+    drawPerpendicularMark(w, h, inter, a1, a2);
+  }
 
   // 동적 식
   tex(formulaBase, lineTex(a1, b1), false);
@@ -561,20 +621,47 @@ function reset() {
   saveStateDebounced();
 }
 
-function randomize() {
-  // 두 직선 모두 무작위 (모드 잠금 존중)
-  state.a1 = roundTo(rnd(-3, 3), 1);
-  state.b1 = roundTo(rnd(-5, 5), 1);
-  if (state.mode === "translate") {
-    state.a2 = state.a1;
-    state.b2 = roundTo(rnd(-5, 5), 1);
-  } else if (state.mode === "rotate") {
-    state.a2 = roundTo(rnd(-3, 3), 1);
-    state.b2 = state.b1;
-  } else {
-    state.a2 = roundTo(rnd(-3, 3), 1);
-    state.b2 = roundTo(rnd(-5, 5), 1);
+function isInterestingCase(a1, b1, a2, b2, mode) {
+  // 평행 모드: b1 != b2 가 보장되어야 변화가 보임 (b 차이가 일정 이상)
+  if (mode === "translate") {
+    return Math.abs(b1 - b2) >= 1.5;
   }
+  // 회전 모드: a1 != a2 가 보장되어야 함
+  if (mode === "rotate") {
+    return Math.abs(a1 - a2) >= 0.5;
+  }
+  // free 모드: 평행(a1 ≈ a2)이면 흥미롭지 않음, 화면 안 교점 우선
+  if (Math.abs(a1 - a2) < 0.3) return false;
+  const x = (b2 - b1) / (a1 - a2);
+  const y = a1 * x + b1;
+  // 교점이 뷰 안에 있어야 흥미로움
+  return (
+    x > VIEW.xMin + 1 && x < VIEW.xMax - 1 &&
+    y > VIEW.yMin + 1 && y < VIEW.yMax - 1
+  );
+}
+
+function randomize() {
+  // 두 직선 모두 무작위 (모드 잠금 존중) — "흥미로운 케이스"가 나올 때까지 재시도
+  let attempts = 0;
+  let a1, b1, a2, b2;
+  do {
+    a1 = roundTo(rnd(-3, 3), 1);
+    b1 = roundTo(rnd(-5, 5), 1);
+    if (state.mode === "translate") {
+      a2 = a1;
+      b2 = roundTo(rnd(-5, 5), 1);
+    } else if (state.mode === "rotate") {
+      a2 = roundTo(rnd(-3, 3), 1);
+      b2 = b1;
+    } else {
+      a2 = roundTo(rnd(-3, 3), 1);
+      b2 = roundTo(rnd(-5, 5), 1);
+    }
+    attempts++;
+  } while (!isInterestingCase(a1, b1, a2, b2, state.mode) && attempts < 30);
+
+  state.a1 = a1; state.b1 = b1; state.a2 = a2; state.b2 = b2;
   syncSlidersFromState();
   markDirty();
   saveStateDebounced();

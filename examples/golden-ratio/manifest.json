@@ -5,7 +5,7 @@
   "name": "황금비와 피보나치 나선",
   "shortDescription": "황금 직사각형 재귀 분할로 황금 나선과 피보나치 수열을 시각화하는 동기유발 도구",
   "description": "황금비 φ = (1+√5)/2 ≈ 1.6180339887... 의 비밀을 시각적으로 체험한다. 황금 직사각형을 정사각형 1개와 더 작은 황금 직사각형으로 무한히 분할하면서, 각 단계 정사각형을 잇는 사분원호로 황금 나선이 그려지는 과정을 보여준다. 동시에 단계별로 피보나치 수열(1, 1, 2, 3, 5, 8, 13, 21...)이 등장하고, 인접 항의 비율이 φ로 수렴하는 것을 표로 확인할 수 있다.\n\n적용 단원: 수학과 문화 (융합선택) / 중·고 동기유발 / 비례·수열.",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -56,8 +56,35 @@
     "country": "KR",
     "version": "2022",
     "level": "high",
-    "subject": "수학",
-    "majorUnit": "수학과 문화",
-    "minorUnit": "황금비·피보나치"
-  }
+    "subject": "수학과 문화",
+    "track": "융합선택",
+    "majorUnit": "예술과 수학",
+    "minorUnit": "황금비와 피보나치"
+  },
+  "achievementStandards": [
+    {
+      "code": "12수문01-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12수문01-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "9수02-19",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "황금비·황금사각형·피보나치 수열은 2022 개정에서 일반 수학 본과정에 단원이 없으며, 융합선택 '수학과 문화' 예술과 수학 영역의 12수문01-02(황금비·쪽매맞춤 등 미술 속 기하학적 원리)에 정확히 매칭된다."
 }

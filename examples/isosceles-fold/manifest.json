@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.isosceles-fold",
+  "name": "이등변삼각형 — 접어보기",
+  "shortDescription": "이등변삼각형을 꼭지각의 이등분선으로 접어 두 부분이 겹침을 시연하고 SAS 합동 단계 카드 제시",
+  "description": "이등변삼각형의 두 밑각이 같다는 성질을 종이접기 메타포로 시연하는 데모. 꼭지각 슬라이더와 밑변 슬라이더로 다양한 이등변삼각형을 만든 뒤 '접기' 버튼으로 좌·우 절반이 중앙선을 기준으로 회전·반사되어 정확히 겹치는 모습을 보여준다. 합동 조건 단계 카드(SAS 1·2·3단계)로 증명 흐름을 함께 제시한다.\n\n적용 단원: 중2 도형의 성질 / 삼각형 / 이등변삼각형의 성질.",
+  "version": "0.2.1",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "이등변삼각형",
+    "합동",
+    "증명",
+    "기하",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "삼각형",
+    "minorUnit": "이등변삼각형",
+    "grade": 2
+  }
+}

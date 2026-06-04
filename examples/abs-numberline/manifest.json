@@ -5,7 +5,7 @@
   "name": "절댓값과 수직선 — 거리로 만나는 |x|",
   "shortDescription": "수직선 위 두 점을 움직여 절댓값을 '0과의 거리', '두 점 사이의 거리'로 직관 시각화",
   "description": "절댓값을 단순한 부호 제거 규칙이 아니라 '수직선 위에서의 거리'로 정의하는 시각 도구. 두 점 a, b를 드래그하여 |a|, |b|, |a−b|를 굵은 색띠로 즉시 표시하고, 길이 라벨로 거리값을 동시에 보여준다. 하단 부등식 모드에서는 |x|≤k, |x|≥k, |x−a|≤k, |x−a|≥k 네 가지를 토글해 해 영역을 수직선 위에 강조하며, KaTeX 수식 블록이 부등식과 그 해를 동시에 출력한다.\n\n적용 단원: 중1 정수와 유리수 (절댓값). 단원 도입 동기유발용.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,38 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "정수와 유리수",
-    "minorUnit": "절댓값",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "수와 연산",
+    "minorUnit": "정수와 유리수",
+    "subUnit": "절댓값",
+    "grade": "중1"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수01-03",
+      "text": "다양한 상황을 이용하여 음수의 필요성을 인식하고, 양수와 음수, 정수와 유리수의 개념을 이해한다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "정수와 유리수의 도입에서 절댓값을 수직선 위 거리로 정의하는 데 직접 부합."
+    },
+    {
+      "code": "9수01-04",
+      "text": "정수와 유리수의 대소 관계를 판단할 수 있다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "수직선과 절댓값(거리) 표상은 대소 관계 판단의 기반."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수02-12",
+      "text": "일차부등식을 풀 수 있고, 이를 활용하여 문제를 해결할 수 있다.",
+      "rationale": "절댓값을 포함한 부등식 모드(|x|≤k 등) 시연은 일차부등식 풀이의 시각화 측면."
+    }
+  ],
+  "curriculumRemappingNotes": "기존 minorUnit '절댓값'을 minorUnit='정수와 유리수' / subUnit='절댓값'으로 정리. grade는 정수 1 → '중1' 문자열로 표준화 권고."
 }

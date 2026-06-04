@@ -5,7 +5,7 @@
   "name": "정다면체 — 다섯 종류뿐인 이유",
   "shortDescription": "정다면체 5종 3D 회전·비교 + '왜 5종뿐인가' 내각 조립 시연",
   "description": "중1 입체도형 단원의 정다면체 학습 시연용 .eduapp.\n\n— 5종 정다면체(정사·정육·정팔·정십이·정이십면체)를 Three.js OrbitControls로 마우스 회전·줌하여 관찰.\n— 면별 색·외곽선(EdgesGeometry) 강조, 투명도 슬라이더로 보이지 않는 모서리까지 시각화.\n— 꼭짓점·모서리·면 강조 토글로 V·E·F를 직접 셀 수 있다.\n— 5종의 V·E·F 비교 표(KaTeX)와 오일러 다면체 정리 V − E + F = 2 실시간 검증.\n— '왜 5종뿐?' 카드: 정삼각형(60°·3·4·5개), 정사각형(90°·3개), 정오각형(108°·3개), 정육각형(120°→360°·불가) 내각 조립을 KaTeX로 보여 준다.\n\n학생들이 외우기 쉬운 '5종'을 단순 암기가 아니라 '한 꼭짓점에서 만나는 면들의 내각 합 < 360°' 라는 조건의 결과로 받아들이도록 돕는다.\n\n적용 단원: 중1 / 도형과 측정 / 입체도형 — 정다면체 (2022 개정 9수03-XX). audience: teacher (시연·동기유발용).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -42,7 +42,10 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex", "three"],
+  "requires": [
+    "katex",
+    "three"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -59,8 +62,27 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "입체도형",
-    "minorUnit": "정다면체",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "도형과 측정",
+    "minorUnit": "다면체와 회전체"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수03-07",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수03-08",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "2022 개정 중학 도형과 측정 영역 9수03-07(다면체와 회전체를 관찰하고 그 성질을 탐구)이 정다면체 5종 학습의 직접 표준이다. 부피·겉넓이 확장은 9수03-08과 연결되나 본 앱은 V·E·F·내각 조립 중심이라 9수03-07이 핵심 매칭."
 }

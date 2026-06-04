@@ -1,0 +1,70 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.integer-tiles",
+  "name": "정수 사칙 - 타일 모델과 화살표",
+  "shortDescription": "양수·음수 타일과 수직선 화살표로 정수의 사칙연산을 두 가지 모델로 동시에 보여주어 (-3)×(-2)=+6의 직관을 30초 안에 만든다.",
+  "description": "빨강(+)·파랑(-) 타일이 같은 수만큼 짝지어 0으로 소멸하는 모델과, 수직선 위 화살표 합성 모델을 동시에 시각화한다. 두 정수 a, b와 연산자(+, −, ×, ÷)를 바꾸면 두 캔버스가 즉시 갱신되어 부호 규칙을 즉시 깨닫게 한다.\n\n사용 단원: 중1 수와 연산 / 정수의 사칙연산.",
+  "version": "0.2.1",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "정수",
+    "사칙연산",
+    "타일모델",
+    "수직선",
+    "부호"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "수와 연산",
+    "minorUnit": "정수의 사칙연산"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수01-05",
+      "text": "정수의 사칙계산의 원리를 여러 가지 모델을 이용하여 직관적으로 이해하게 하고, 학생들에게 사칙계산을 활용함을 익숙하게 한다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

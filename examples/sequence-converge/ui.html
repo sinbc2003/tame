@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>수열의 수렴·발산 시각화</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+    --converge: #1F7A4D;
+    --diverge: #C9302C;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .canvas-card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; overflow: hidden; flex: 1; position: relative; }
+  .canvas-card h3 { margin: 0; padding: 10px 14px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--grid); display: flex; justify-content: space-between; align-items: center; }
+  .canvas-wrap { position: relative; flex: 1; }
+  .yaxis-label { position: absolute; left: 8px; top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: left top; color: var(--axis); font-size: 13px; pointer-events: none; }
+  .diverge-banner { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: rgba(201,48,44,0.08); color: var(--diverge); border: 1px solid rgba(201,48,44,0.25); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; pointer-events: none; max-width: 80%; text-align: center; }
+  .diverge-banner.hidden { display: none; }
+  .canvas-card h3 .verdict { font-family: 'D2Coding', monospace; font-size: 12px; padding: 2px 10px; border-radius: 12px; }
+  .canvas-card h3 .verdict.converge { background: rgba(31,122,77,0.12); color: var(--converge); }
+  .canvas-card h3 .verdict.diverge { background: rgba(201,48,44,0.12); color: var(--diverge); }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 17px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13.5px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13.5px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; accent-color: var(--accent); }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-btn {
+    padding: 8px 6px; border-radius: 8px; border: 1px solid var(--grid);
+    background: #F8FAFC; color: var(--primary); cursor: pointer; font-size: 12px;
+    font-family: 'D2Coding', monospace; transition: background 0.12s, border-color 0.12s;
+  }
+  .preset-btn:hover { background: #F1F5F9; }
+  .preset-btn.on { background: var(--primary); color: white; border-color: var(--primary); }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats {
+    padding: 12px 14px; background: #F1F5F9; border-radius: 8px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px;
+  }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">수열의 수렴·발산 시각화</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">$a_n = \frac{1}{n}$,  $L = 0$,  $\varepsilon = 0.10$</div>
+<div class="canvas-card">
+  <h3>
+    <span id="seqTitle">$a_n = \frac{1}{n}$</span>
+    <span class="verdict converge" id="verdict">수렴 ($L=0$)</span>
+  </h3>
+  <div class="canvas-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="yaxis-label" id="yaxisLabel">$a_n$</div>
+    <div class="diverge-banner hidden" id="divergeBanner">발산 수열: 어떤 $L$을 잡아도 결국 $\varepsilon$-띠를 벗어남</div>
+  </div>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>수열 프리셋</h2>
+<p class="lead">막대 = $a_n$, 빨강 점선 = 극한 추정값 $L$, 회색 띠 = $[L-\varepsilon, L+\varepsilon]$. 띠 안의 항부터 $N$으로 자동 표시.</p>
+</div>
+<div class="preset-grid" id="presetGrid">
+  <button class="preset-btn on" data-key="inv_n">$\frac{1}{n}$</button>
+  <button class="preset-btn" data-key="n_over_n1">$\frac{n}{n+1}$</button>
+  <button class="preset-btn" data-key="alt_inv">$\frac{(-1)^n}{n}$</button>
+  <button class="preset-btn" data-key="alt">$(-1)^n$</button>
+  <button class="preset-btn" data-key="geo_half">$\left(\frac{1}{2}\right)^n$</button>
+  <button class="preset-btn" data-key="geo_2">$2^n$</button>
+  <button class="preset-btn" data-key="geo_neg">$(-2)^n$</button>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$n$ 범위 ($1..N_{\max}$)</span><span class="val" id="nMaxVal">60</span></div>
+  <input id="nMaxSlider" type="range" min="20" max="500" step="5" value="60"/>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$\varepsilon$</span><span class="val" id="epsVal">0.10</span></div>
+  <input id="epsSlider" type="range" min="1" max="100" step="1" value="10"/>
+</div>
+<div class="toggles">
+  <label><input type="checkbox" id="tBand" checked/> $\varepsilon$-띠 표시</label>
+  <label><input type="checkbox" id="tLimit" checked/> 극한 추정선($L$)</label>
+  <label><input type="checkbox" id="tHighlightN" checked/> $N$ 이후 항 강조</label>
+</div>
+<div class="stats">
+  <span class="k">$L$ (극한 추정)</span><span class="v" id="sL">0</span>
+  <span class="k">$N$ (띠 안 시작)</span><span class="v" id="sN">11</span>
+  <span class="k">$a_1$</span><span class="v" id="sA1">1.000</span>
+  <span class="k">$a_{N_{\max}}$</span><span class="v" id="sAN">0.017</span>
+  <span class="k">판정</span><span class="v" id="sVerdict">수렴</span>
+  <span class="k">$|a_{N_{\max}} - L|$</span><span class="v" id="sDist">0.017</span>
+</div>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.gradient-descent",
+  "name": "경사하강법 — 손실함수 산을 굴러내려",
+  "shortDescription": "1D/2D 손실함수 위에서 학습률에 따라 공이 굴러내려 최솟값을 찾는 과정을 시연",
+  "description": "데이터 점 5~10개에서 회귀선의 손실함수 L(a)를 그리고, 빨간 공이 -L'(a)·η만큼 매 스텝 이동하며 최솟값을 찾는 모습을 보여 준다. 학습률 η가 너무 크면 진동·발산하고, 너무 작으면 느리게 수렴함을 직접 확인할 수 있다.\n\n2D 모드에서는 이변수 손실함수 L(a, b)의 등고선 위에 화살표 경로로 동일한 원리를 시연한다.\n\n적용 단원: 인공지능 수학 — 예측과 최적화 / 경사하강법.",
+  "version": "0.2.1",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "경사하강법",
+    "손실함수",
+    "인공지능수학",
+    "최적화",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "인공지능 수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "인공지능 수학",
+    "majorUnit": "예측과 최적화",
+    "minorUnit": "경사하강법"
+  }
+}

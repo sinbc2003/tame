@@ -3,532 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <title>회전체의 단면 — 평면으로 자르면</title>
-  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
-  <script defer src=".tame-vendor/katex/katex.min.js"></script>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./.tame-vendor/three/three.module.min.js"
-    }
-  }
-  </script>
   <style>
-    /* Archetype B — Neo-Brutalist */
+    /* === 표준 디자인 토큰 9종 (R7) === */
     :root {
-      --bg: #F5EFE0;
-      --paper: #FFFCF5;
-      --paper-2: #EFE7D2;
-      --ink: #1A1A1A;
-      --hot: #C75D2C;
-      --mustard: #D4A35C;
-      --sage: #6B7E4E;
-      --soft: #B89A6F;
-      --line: #1A1A1A;
+      --bg: #FAFBFD;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #C9302C;
+      --primary: #1F3A5F;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
+
+      --series-1: #1F3A5F;
+      --series-2: #C9302C;
+      --series-3: #0E9F6E;
+      --series-4: #B45309;
+
+      --paper: #FFFFFF;
+      --paper-soft: #F8FAFC;
+      --highlight: #C9302C;
+      --sage: #0E9F6E;
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; height: 100%;
-      background: var(--bg); color: var(--ink);
-      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      margin: 0;
+      height: 100%;
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
       font-size: 14px;
       overflow: hidden;
+      background: var(--bg);
     }
-    .mono { font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace; }
-    .katex { font-size: 1.0em; }
-    .katex-display { margin: 6px 0; }
+    .mono { font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace; }
 
     .ea-root {
       display: grid;
-      grid-template-columns: 1fr 1fr 320px;
       grid-template-rows: auto 1fr auto;
-      grid-template-areas:
-        "header header header"
-        "stage  cross   controls"
-        "status status  status";
       height: 100vh;
-      gap: 14px;
-      padding: 14px;
     }
-
     .ea-header {
-      grid-area: header;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      background: var(--ink);
-      color: var(--paper);
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      border: 3px solid var(--ink);
-    }
-    .ea-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-    .ea-subtitle {
-      font-family: 'D2Coding', monospace;
-      font-size: 12px;
-      color: var(--ink);
-      opacity: 0.7;
-      margin: 0;
-    }
-    .step-pill {
-      display: inline-block;
-      background: var(--sage);
-      color: var(--paper);
-      padding: 4px 10px;
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      border: 2px solid var(--line);
-    }
-    .step-pill.hot { background: var(--hot); }
-
-    /* 3D stage (좌) */
-    .ea-stage {
-      grid-area: stage;
-      position: relative;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--grid);
       background: var(--paper);
-      border: 4px solid var(--line);
-      box-shadow: 8px 8px 0 var(--line);
-      min-width: 0;
-      min-height: 0;
-    }
-    #stage {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .stage-overlay {
-      position: absolute;
-      top: 12px; right: 12px;
-      background: var(--paper);
-      border: 3px solid var(--line);
-      box-shadow: 4px 4px 0 var(--line);
-      padding: 6px 10px;
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink);
-      pointer-events: none;
-    }
-    .stage-overlay .hot { color: var(--hot); font-weight: 800; }
-    .stage-label {
-      position: absolute;
-      top: 12px; left: 12px;
-      background: var(--ink);
-      color: var(--paper);
-      border: 3px solid var(--line);
-      padding: 4px 10px;
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      pointer-events: none;
-    }
-
-    /* 단면 2D (중) */
-    .cross-pane {
-      grid-area: cross;
-      position: relative;
-      background: var(--paper);
-      border: 4px solid var(--line);
-      box-shadow: 8px 8px 0 var(--line);
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-    }
-    #crossCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: var(--paper);
-    }
-    .cross-label {
-      position: absolute;
-      top: 12px; left: 12px;
-      background: var(--mustard);
-      color: var(--ink);
-      border: 3px solid var(--line);
-      box-shadow: 3px 3px 0 var(--line);
-      padding: 4px 10px;
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      pointer-events: none;
-    }
-    .cross-name {
-      position: absolute;
-      bottom: 12px; right: 12px;
-      background: var(--hot);
-      color: var(--paper);
-      border: 3px solid var(--line);
-      box-shadow: 4px 4px 0 var(--line);
-      padding: 6px 12px;
-      font-family: 'D2Coding', monospace;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      pointer-events: none;
-    }
-
-    /* Controls (우) */
-    .ea-controls {
-      grid-area: controls;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .panel {
-      background: var(--paper);
-      border: 4px solid var(--line);
-      box-shadow: 6px 6px 0 var(--line);
-      padding: 14px;
-    }
-    .panel h2 {
-      margin: 0 0 8px 0;
-      font-size: 13px;
-      font-family: 'D2Coding', monospace;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .preset-btn {
-      background: var(--paper);
-      border: 3px solid var(--line);
-      box-shadow: 4px 4px 0 var(--line);
-      padding: 8px 6px;
-      cursor: pointer;
-      text-align: left;
-      font-family: inherit;
-      color: var(--ink);
-      transition: transform 80ms ease, box-shadow 80ms ease;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .preset-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--line); }
-    .preset-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
-    .preset-btn.active {
-      background: var(--mustard);
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--line);
-    }
-    .preset-btn .num {
-      font-family: 'D2Coding', monospace;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      opacity: 0.7;
-    }
-    .preset-btn .nm { font-weight: 700; font-size: 13px; }
-
-    .ea-control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-    .ea-control-group:last-child { margin-bottom: 0; }
-    .ea-control-group .row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
     }
-    .ea-control-group .label {
-      font-family: 'D2Coding', monospace;
-      font-size: 12px;
+    .ea-title {
+      margin: 0;
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
-    .ea-control-group .val {
-      font-family: 'D2Coding', monospace;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--hot);
-    }
-    input[type=range] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 8px;
-      background: var(--paper-2);
-      border: 3px solid var(--line);
-      outline: none;
-      margin: 4px 0 2px;
-    }
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px; height: 20px;
-      background: var(--hot);
-      border: 3px solid var(--line);
-      cursor: pointer;
-      border-radius: 0;
-      box-shadow: 2px 2px 0 var(--line);
-    }
-    input[type=range]::-moz-range-thumb {
-      width: 20px; height: 20px;
-      background: var(--hot);
-      border: 3px solid var(--line);
-      cursor: pointer;
-      border-radius: 0;
-    }
-
-    .toggle-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .ea-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-      font-family: 'D2Coding', monospace;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 8px 10px;
-      border: 3px solid var(--line);
-      background: var(--paper);
-      box-shadow: 3px 3px 0 var(--line);
-      transition: transform 80ms, box-shadow 80ms;
-    }
-    .ea-toggle:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
-    .ea-toggle.on {
-      background: var(--sage);
-      color: var(--paper);
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0 var(--line);
-    }
-    .ea-toggle input { display: none; }
-
-    .quick-btn {
-      cursor: pointer;
-      user-select: none;
-      font-family: 'D2Coding', monospace;
+    .ea-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-family: 'D2Coding', 'Consolas', monospace;
       font-size: 11px;
-      font-weight: 700;
-      padding: 6px 8px;
-      border: 3px solid var(--line);
-      background: var(--paper);
-      box-shadow: 3px 3px 0 var(--line);
-      transition: transform 80ms, box-shadow 80ms;
     }
-    .quick-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
-    .quick-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
-
-    .hint {
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      color: var(--ink);
-      opacity: 0.7;
-      line-height: 1.6;
-    }
-
-    /* Status footer */
-    .ea-status {
-      grid-area: status;
-      background: var(--paper);
-      border: 4px solid var(--line);
-      box-shadow: 6px 6px 0 var(--line);
-      padding: 10px 14px;
+    .ea-body {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr 2fr;
-      gap: 12px;
-      align-items: center;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
     }
-    .stat {
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--grid);
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
     }
-    .stat .lbl {
-      font-family: 'D2Coding', monospace;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+    .panel-head {
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--grid);
+      background: var(--paper-soft);
+    }
+    .panel-title {
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      opacity: 0.7;
     }
-    .stat .v {
-      font-family: 'D2Coding', monospace;
-      font-size: 16px;
-      font-weight: 800;
+    .panel-sub {
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stage-wrap { position: relative; flex: 1; min-height: 0; }
+    canvas { display: block; width: 100%; height: 100%; background: white; }
+    .ea-controls {
+      border-top: 1px solid var(--grid);
+      padding: 12px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      background: var(--paper);
+      align-items: center;
+    }
+    .ctl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .ctl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .ctl-label {
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .ctl-val {
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    input[type=range] { width: 100%; accent-color: var(--primary); }
+    .solid-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .solid-btn {
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border: 1px solid var(--grid);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .solid-btn:hover { background: var(--paper-soft); }
+    .solid-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .toggle-btn {
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1px solid var(--grid);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .toggle-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .toggle-btn:hover { filter: brightness(0.97); }
+    .quick-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .stats {
+      display: flex;
+      gap: 18px;
+      padding: 8px 18px;
+      border-top: 1px solid var(--grid);
+      background: var(--paper-soft);
+      font-family: 'D2Coding', 'Consolas', monospace;
+      font-size: 12px;
       color: var(--ink);
     }
-    .stat.hot .v { color: var(--hot); }
-    .stat.sage .v { color: var(--sage); }
-
-    .formula-display {
-      font-size: 14px;
-      line-height: 1.6;
-      padding: 4px 0;
-    }
-    .formula-display .fnm {
-      display: block;
-      font-family: 'D2Coding', monospace;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      opacity: 0.7;
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-
-    .formulas-list { display: flex; flex-direction: column; gap: 6px; }
-    .formulas-list .item {
-      border: 2px solid var(--line);
-      padding: 6px 10px;
-      background: var(--paper-2);
-      font-size: 13px;
-    }
-    .formulas-list .item.active {
-      background: var(--mustard);
-    }
-    .formulas-list .item .nm {
-      display: block;
-      font-family: 'D2Coding', monospace;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      opacity: 0.7;
-      margin-bottom: 2px;
-    }
+    .stats span b { color: var(--accent); }
+    .hint { font-family: 'D2Coding', 'Consolas', monospace; font-size: 10px; color: var(--muted); line-height: 1.4; }
   </style>
 </head>
 <body>
-  <div class="ea-root ea-layout-quad">
+  <div class="ea-root">
     <header class="ea-header">
-      <span class="badge">EDUSHIN · TIER1 · 3D</span>
-      <h1 class="ea-title">회전체의 단면 — 평면으로 자르면</h1>
-      <p class="ea-subtitle">중1 입체도형 / 회전체의 단면 시연</p>
-      <span class="step-pill" id="modePill">CYLINDER</span>
-      <span class="step-pill hot" id="cutPill">CIRCLE</span>
+      <h1 class="ea-title">ROTATION-CROSS-SECTION · 회전체 단면</h1>
+      <p class="ea-subtitle" id="topMeta">원기둥 · 절단각 0° · 단면: 원</p>
     </header>
 
-    <main class="ea-stage">
-      <canvas id="stage"></canvas>
-      <div class="stage-label">3D 입체 + 절단 평면</div>
-      <div class="stage-overlay">
-        <span class="hot">3D</span> 마우스 드래그 · 휠 줌
-      </div>
-    </main>
+    <div class="ea-body">
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">3D STAGE (2D Wireframe)</div>
+          <div class="panel-sub" id="paneSubLeft">drag = 회전 · wheel = 줌</div>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="leftCanvas"></canvas>
+        </div>
+      </section>
 
-    <section class="cross-pane">
-      <canvas id="crossCanvas"></canvas>
-      <div class="cross-label">2D 단면</div>
-      <div class="cross-name" id="crossName">원</div>
-    </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div class="panel-title">2D 단면 (해석적)</div>
+          <div class="panel-sub" id="paneSubRight">평면 위 교선 도형</div>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="rightCanvas"></canvas>
+        </div>
+      </section>
+    </div>
 
-    <aside class="ea-controls">
-      <div class="panel">
-        <h2>입체 종류 [1~4]</h2>
-        <div class="preset-grid" id="presets">
-          <button class="preset-btn active" data-preset="cyl">
-            <span class="num">[1] SOLID</span>
-            <span class="nm">원기둥</span>
-          </button>
-          <button class="preset-btn" data-preset="cone">
-            <span class="num">[2] SOLID</span>
-            <span class="nm">원뿔</span>
-          </button>
-          <button class="preset-btn" data-preset="sphere">
-            <span class="num">[3] SOLID</span>
-            <span class="nm">구</span>
-          </button>
-          <button class="preset-btn" data-preset="torus">
-            <span class="num">[4] SOLID</span>
-            <span class="nm">도넛(원환체)</span>
-          </button>
+    <div class="stats">
+      <span>단면명: <b id="sectionName">원</b></span>
+      <span>각도: <b id="sectionAngle">0°</b></span>
+      <span>평면 위치: <b id="sectionH">0.00</b></span>
+      <span>입체: <b id="solidName">원기둥</b></span>
+    </div>
+
+    <footer class="ea-controls">
+      <div class="ctl-block">
+        <div class="ctl-label">입체 (1~4)</div>
+        <div class="solid-grid">
+          <button class="solid-btn active" data-solid="cylinder">원기둥</button>
+          <button class="solid-btn" data-solid="cone">원뿔</button>
+          <button class="solid-btn" data-solid="sphere">구</button>
+          <button class="solid-btn" data-solid="torus">도넛</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>절단 평면</h2>
-        <div class="ea-control-group">
-          <div class="row">
-            <span class="label">각도 θ [←→]</span>
-            <span class="val" id="angleVal">0°</span>
-          </div>
-          <input type="range" id="angle" min="0" max="90" step="1" value="0" />
+      <div class="ctl-block">
+        <div class="ctl-row">
+          <span class="ctl-label">각도 (←→)</span>
+          <span class="ctl-val mono" id="angleVal">0°</span>
         </div>
-        <div class="ea-control-group">
-          <div class="row">
-            <span class="label">위치 d [↑↓]</span>
-            <span class="val" id="posVal">0.00</span>
-          </div>
-          <input type="range" id="pos" min="-150" max="150" step="1" value="0" />
-        </div>
-        <div class="toggle-row" style="margin-top: 6px;">
-          <button class="quick-btn" id="quickH">수평 (0°)</button>
-          <button class="quick-btn" id="quickV">수직 (90°)</button>
-          <button class="quick-btn" id="quick45">빗 (45°)</button>
+        <input type="range" id="angle" min="0" max="180" step="1" value="0" />
+        <div class="quick-row">
+          <button class="toggle-btn" data-q="0">수평</button>
+          <button class="toggle-btn" data-q="45">45°</button>
+          <button class="toggle-btn" data-q="90">수직</button>
+          <button class="toggle-btn" data-q="135">135°</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>표시 토글</h2>
-        <div class="toggle-row">
-          <label class="ea-toggle on" id="autoToggle">
-            <input type="checkbox" id="autoRotate" />
-            <span>AUTO 회전 [SPACE]</span>
-          </label>
-          <label class="ea-toggle on" id="solidToggle">
-            <input type="checkbox" id="showSolid" />
-            <span>입체 보이기</span>
-          </label>
+      <div class="ctl-block">
+        <div class="ctl-row">
+          <span class="ctl-label">평면 위치 (↑↓)</span>
+          <span class="ctl-val mono" id="hVal">0.00</span>
+        </div>
+        <input type="range" id="hpos" min="-1.5" max="1.5" step="0.05" value="0" />
+        <div class="hint">−1.5 ~ +1.5</div>
+      </div>
+
+      <div class="ctl-block">
+        <div class="ctl-label">옵션</div>
+        <div class="quick-row">
+          <button class="toggle-btn active" id="btnAuto">자동회전 (Space)</button>
+          <button class="toggle-btn active" id="btnSolid">입체 표시</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h2>현재 단면 공식</h2>
-        <div class="formula-display" id="currentFormula"></div>
-      </div>
-
-      <div class="panel">
-        <h2>핵심 공식 모음</h2>
-        <div class="formulas-list" id="formulasList"></div>
-      </div>
-
-      <div class="panel">
-        <div class="hint">
-          1~4 입체 변경 · ←→ 각도 · ↑↓ 위치 · SPACE 자동회전 · R 리셋
-        </div>
-      </div>
-    </aside>
-
-    <footer class="ea-status">
-      <div class="stat">
-        <span class="lbl">입체</span>
-        <span class="v" id="statShape">원기둥</span>
-      </div>
-      <div class="stat hot">
-        <span class="lbl">단면 모양</span>
-        <span class="v" id="statCut">원</span>
-      </div>
-      <div class="stat sage">
-        <span class="lbl">평면 각도</span>
-        <span class="v" id="statAngle">0°</span>
-      </div>
-      <div class="stat">
-        <span class="lbl">단면 식</span>
-        <span class="v" id="statFormula" style="font-size:13px;">x² + y² = r²</span>
+      <div class="ctl-block">
+        <div class="ctl-label">리셋 (R)</div>
+        <button class="toggle-btn" id="btnReset">기본값으로</button>
+        <div class="hint">단축키: 1~4 입체 · ←→ 각도 · ↑↓ 위치 · Space 회전 · R 리셋</div>
       </div>
     </footer>
   </div>
-  <script type="module" src="main.js"></script>
+
+  <script src="main.js"></script>
 </body>
 </html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>정규분포와 t분포 — n에 따라 변하는 곡선</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --normal: #1F3A5F;
+    --tdist: #C9302C;
+    --tail: rgba(201, 48, 44, 0.18);
+    --tailNorm: rgba(31, 58, 95, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  h1 { margin: 0; font-size: 18px; color: var(--primary); }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  canvas {
+    width: 100%; flex: 1; background: white; border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: block;
+  }
+  .legend {
+    display: flex; gap: 20px; font-size: 13px; color: var(--ink);
+    padding: 0 4px;
+  }
+  .legend .dot {
+    display: inline-block; width: 14px; height: 4px; vertical-align: middle;
+    border-radius: 2px; margin-right: 6px;
+  }
+  .legend .normal .dot { background: var(--normal); }
+  .legend .tdist .dot { background: var(--tdist); }
+  .stat {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 13px; color: var(--ink);
+    background: #F1F5F9; border-radius: 8px;
+    padding: 8px 12px;
+    display: flex; gap: 18px; flex-wrap: wrap;
+  }
+  .stat span strong { color: var(--accent); }
+
+  .controls {
+    padding: 22px; background: white; border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+  }
+  h2 { margin: 0; font-size: 16px; color: var(--primary); }
+  p.lead { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .preset {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .preset button {
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 12.5px;
+  }
+  .preset button:hover { background: #F1F5F9; }
+  .info-box {
+    padding: 10px 12px; border-radius: 8px; background: #F1F5F9;
+    font-size: 12px; line-height: 1.55; color: var(--ink);
+  }
+  .reset-btn {
+    margin-top: auto; padding: 10px; border-radius: 8px;
+    border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+<h1>정규분포와 $t$분포 — $n$에 따라 변하는 곡선</h1>
+<p class="sub">표본 크기 $n$이 작으면 $t$분포 꼬리가 두껍고, $n$이 커질수록 정규분포에 수렴합니다.</p>
+<canvas id="canvas"></canvas>
+<div class="legend">
+<span class="normal"><span class="dot"></span>표준정규 $N(0,1)$</span>
+<span class="tdist"><span class="dot"></span>$t$분포 ($\nu = n-1$)</span>
+</div>
+<div class="stat">
+<span>$n$: <strong id="statN">10</strong></span>
+<span>$\nu = n-1$: <strong id="statNu">9</strong></span>
+<span>임계값 $t^*$: <strong id="statT">2.000</strong></span>
+<span>$t$분포 양쪽 꼬리: <strong id="statTailT">—</strong></span>
+<span>정규 양쪽 꼬리: <strong id="statTailN">—</strong></span>
+</div>
+</div>
+
+<aside class="controls">
+<div>
+<h2>표본 크기 $n$</h2>
+<p class="lead">$n$을 키우면 $\nu = n-1$ 인 $t$분포가 표준정규로 수렴합니다.</p>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">$n$</span>
+<span class="val" id="nVal">10</span>
+</div>
+<input id="nSlider" type="range" min="2" max="100" step="1" value="10"/>
+</div>
+
+<div class="preset">
+<button data-n="2">$n=2$</button>
+<button data-n="5">$n=5$</button>
+<button data-n="10">$n=10$</button>
+<button data-n="30">$n=30$</button>
+<button data-n="100">$n=100$</button>
+</div>
+
+<div>
+<h2 style="font-size:14px;">임계값 $t^*$</h2>
+<p class="lead">$|x| \ge t^*$ 영역(양쪽 꼬리)이 색칠되어 두 분포의 면적 차이를 보여 줍니다.</p>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">$t^*$</span>
+<span class="val" id="tVal">2.00</span>
+</div>
+<input id="tSlider" type="range" min="0.5" max="4" step="0.05" value="2.00"/>
+</div>
+
+<div class="toggles">
+<label><input type="checkbox" id="showTails" checked/> 양쪽 꼬리(임계값) 음영 표시</label>
+<label><input type="checkbox" id="showNormal" checked/> 표준정규 곡선 표시</label>
+<label><input type="checkbox" id="showTdist" checked/> $t$분포 곡선 표시</label>
+<label><input type="checkbox" id="overlay"/> 두 곡선 같은 축에 겹쳐 비교 (꼬리 강조)</label>
+</div>
+
+<div class="info-box">
+<b>핵심.</b> $n$이 작을수록 $t$분포 꼬리가 두꺼워 동일 신뢰수준 95%에서 더 큰 임계값이 필요합니다.<br>
+$\nu = 1$ ($n=2$)일 때 $t_{0.025} \approx 12.7$, $\nu \to \infty$ 일 때 $1.96$으로 수렴.
+</div>
+<div class="info-box" style="font-family:'D2Coding',monospace;font-size:11.5px;">
+<b>자유도별 $t^*$ (양측 95%).</b>
+<table style="width:100%;border-collapse:collapse;margin-top:6px">
+<tr style="color:#64748B"><th style="text-align:left;padding:2px">$\nu$</th><th style="text-align:right;padding:2px">$t^*_{0.025}$</th></tr>
+<tr><td style="padding:2px">1</td><td style="text-align:right;padding:2px">12.706</td></tr>
+<tr><td style="padding:2px">2</td><td style="text-align:right;padding:2px">4.303</td></tr>
+<tr><td style="padding:2px">5</td><td style="text-align:right;padding:2px">2.571</td></tr>
+<tr><td style="padding:2px">10</td><td style="text-align:right;padding:2px">2.228</td></tr>
+<tr><td style="padding:2px">20</td><td style="text-align:right;padding:2px">2.086</td></tr>
+<tr><td style="padding:2px">30</td><td style="text-align:right;padding:2px">2.042</td></tr>
+<tr><td style="padding:2px">∞</td><td style="text-align:right;padding:2px">1.960</td></tr>
+</table>
+</div>
+<button class="reset-btn" id="resetBtn">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

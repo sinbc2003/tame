@@ -5,7 +5,7 @@
   "name": "작도 시뮬레이터 — 자와 컴퍼스의 약속",
   "shortDescription": "눈금 없는 자와 컴퍼스로 수직이등분선·각의 이등분선·삼각형(SSS·SAS) 작도를 단계별로 보여주는 시연",
   "description": "중1 도형과 측정 단원의 작도 학습을 단계별로 시각화한다. 4가지 모드 — ① 수직이등분선, ② 각의 이등분선, ③ 삼각형 작도(SSS), ④ 삼각형 작도(SAS) — 를 한 단계씩 그어 보이며, 각 단계마다 '왜 작동하는가'를 KaTeX 합동(SSS·SAS·ASA·AAS·RHA) 증명 카드로 설명한다.\n\n학생들이 작도를 단순한 그림으로만 보지 않고 합동의 근거 위에 세워진 '이론적 보장된 구성'으로 이해하도록 돕는다.\n\n적용 단원: 중1 / 도형과 측정 / 기본도형·작도 (2022 개정 9수03-XX).\n시연·동기유발용 (audience: teacher).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -41,7 +41,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -58,8 +60,38 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "기본도형",
-    "minorUnit": "작도",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "도형과 측정",
+    "minorUnit": "기본도형과 작도",
+    "subUnit": "삼각형의 합동",
+    "grade": "중1"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수03-03",
+      "text": "주어진 삼각형과 합동인 삼각형을 작도하는 활동을 하고, 자신의 방법을 설명하게 한다.",
+      "domain": "도형과 측정",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "수직이등분선·각의 이등분선·SSS·SAS 작도 시연은 본 성취기준의 핵심 활동."
+    },
+    {
+      "code": "9수03-04",
+      "text": "삼각형의 합동 조건을 이해하고, 이를 이용하여 두 삼각형이 합동인지 판별할 수 있다.",
+      "domain": "도형과 측정",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "각 작도 단계마다 SSS·SAS 합동 카드로 정당화하므로 합동 조건 학습과 직접 연결."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수03-01",
+      "text": "점, 선, 면, 각을 이해하고, 실생활 상황과 연결하여 점, 직선, 평면의 위치 관계를 설명할 수 있다.",
+      "rationale": "기본도형 단원 도입 맥락 보조."
+    }
+  ],
+  "curriculumRemappingNotes": "기존 majorUnit='기본도형'을 2022 영역명 '도형과 측정'으로 변경, subUnit으로 '삼각형의 합동' 명시."
 }

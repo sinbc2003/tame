@@ -30,6 +30,15 @@ const legendRat = document.getElementById("legend-rat");
 const legendIrr = document.getElementById("legend-irr");
 
 const VIEW = { xMin: -8, xMax: 8, yMin: -6, yMax: 6 };
+// p, q에 따라 동적으로 시야창 확장
+function updateView() {
+  const ap = Math.abs(state.p) + 2;
+  const aq = Math.abs(state.q) + 2;
+  const xR = Math.max(8, ap + 6);
+  const yR = Math.max(6, aq + 4);
+  VIEW.xMin = -xR; VIEW.xMax = xR;
+  VIEW.yMin = -yR; VIEW.yMax = yR;
+}
 const DEFAULTS = {
   mode: "rat",
   k: 2,
@@ -54,6 +63,22 @@ const COLOR = {
 };
 
 let state = { ...DEFAULTS };
+
+// === ghost(이전 값) 추적 — 슬라이더 변화 시각 강조 ===
+const ghost = {
+  k: null, a: null, p: null, q: null,
+  triggeredAt: 0, // performance.now()
+  ttl: 700,       // ms
+};
+function setGhost(prevSnapshot) {
+  ghost.k = prevSnapshot.k;
+  ghost.a = prevSnapshot.a;
+  ghost.p = prevSnapshot.p;
+  ghost.q = prevSnapshot.q;
+  ghost.triggeredAt = performance.now();
+  // 잠시 뒤 깜박임 끝나면 다시 그리기
+  setTimeout(() => render(), ghost.ttl + 30);
+}
 
 // --- Canvas + DPR ---------------------------------------------
 let cw = 0, ch = 0;
@@ -345,21 +370,21 @@ function renderStaticInfo() {
 function renderNow(mode, k, a, p, q) {
   let parts = [`모드: ${modeLabelText(mode)}`];
   if (mode === "rat" || mode === "both") {
-    parts.push(`유리: 정의역 x ≠ ${formatNumber(p, 1)}, 치역 y ≠ ${formatNumber(q, 1)}, 점근선 x=${formatNumber(p, 1)} · y=${formatNumber(q, 1)}`);
+    parts.push(`유리: 정의역 $x \\ne ${formatNumber(p, 1)}$, 치역 $y \\ne ${formatNumber(q, 1)}$, 점근선 $x=${formatNumber(p, 1)}$ · $y=${formatNumber(q, 1)}$`);
   }
   if (mode === "irr" || mode === "both") {
     let dom, ran;
     if (Math.abs(a) < 0.001) {
-      dom = `x ≥ ${formatNumber(p, 1)}`;
-      ran = `y = ${formatNumber(q, 1)}`;
+      dom = `$x \\ge ${formatNumber(p, 1)}$`;
+      ran = `$y = ${formatNumber(q, 1)}$`;
     } else if (a > 0) {
-      dom = `x ≥ ${formatNumber(p, 1)}`;
-      ran = `y ≥ ${formatNumber(q, 1)}`;
+      dom = `$x \\ge ${formatNumber(p, 1)}$`;
+      ran = `$y \\ge ${formatNumber(q, 1)}$`;
     } else {
-      dom = `x ≥ ${formatNumber(p, 1)}`;
-      ran = `y ≤ ${formatNumber(q, 1)}`;
+      dom = `$x \\ge ${formatNumber(p, 1)}$`;
+      ran = `$y \\le ${formatNumber(q, 1)}$`;
     }
-    parts.push(`무리: 정의역 ${dom}, 치역 ${ran}, 시작점 (${formatNumber(p, 1)}, ${formatNumber(q, 1)})`);
+    parts.push(`무리: 정의역 ${dom}, 치역 ${ran}, 시작점 $(${formatNumber(p, 1)}, ${formatNumber(q, 1)})$`);
   }
   nowBox.textContent = parts.join("  ·  ");
 }
@@ -376,6 +401,7 @@ function markDirty() { dirty = true; }
 
 function render() {
   fitCanvas();
+  updateView();
   const { mode, k, a, p, q } = state;
 
   drawGrid();
@@ -398,6 +424,23 @@ function render() {
     if (mode === "irr" || mode === "both") {
       drawIrrational(a, 0, 0, COLOR.base, 1.6, true);
     }
+  }
+
+  // 잔상(ghost) 곡선 — 직전 값을 흐리게 잠시 보여줌
+  const now = performance.now();
+  const elapsed = now - ghost.triggeredAt;
+  if (ghost.k !== null && elapsed < ghost.ttl) {
+    const fade = 1 - elapsed / ghost.ttl; // 1 → 0
+    ctx.save();
+    ctx.globalAlpha = 0.45 * fade;
+    if (mode === "rat" || mode === "both") {
+      drawRational(ghost.k, ghost.p, ghost.q, COLOR.accent, 2.4, true);
+    }
+    if (mode === "irr" || mode === "both") {
+      drawIrrational(ghost.a, ghost.p, ghost.q, COLOR.accent, 2.4, true);
+    }
+    ctx.restore();
+    if (elapsed < ghost.ttl) requestAnimationFrame(render);
   }
 
   // 본 곡선
@@ -474,6 +517,13 @@ function syncStateFromInputs() {
 
 [kSlider, aSlider, pSlider, qSlider, showBase, showDomain].forEach((el) => {
   el.addEventListener("input", () => {
+    // 슬라이더 시작 시점 한 번만 ghost 잡기 (연속 input은 무시)
+    if (el.tagName === "INPUT" && el.type === "range") {
+      const sinceTrigger = performance.now() - ghost.triggeredAt;
+      if (sinceTrigger > 250) {
+        setGhost({ k: state.k, a: state.a, p: state.p, q: state.q });
+      }
+    }
     syncStateFromInputs();
     render();
     saveStateDebounced();
@@ -482,9 +532,20 @@ function syncStateFromInputs() {
 
 modeRadios.forEach((r) => {
   r.addEventListener("change", () => {
+    // 즉시 라벨 active 동기화 (빠른 클릭 시 두 탭 동시 active 버그 방지)
+    modeLabels.forEach((lbl) => {
+      lbl.classList.toggle("active", lbl.dataset.mode === r.value && r.checked);
+    });
     syncStateFromInputs();
     render();
     saveStateDebounced();
+  });
+});
+
+// 라벨 클릭도 즉시 동기화 (라디오 change 이벤트 전에 시각 갱신)
+modeLabels.forEach((lbl) => {
+  lbl.addEventListener("click", () => {
+    modeLabels.forEach((l) => l.classList.toggle("active", l === lbl));
   });
 });
 
@@ -528,9 +589,11 @@ document.addEventListener("keydown", (e) => {
     shiftSlider(qSlider, e.shiftKey ? -0.5 : -0.1);
   } else if (e.key === "k" || e.key === "K") {
     e.preventDefault();
-    shiftSlider(kSlider, e.shiftKey ? -0.5 : 0.5);
+    setGhost({ k: state.k, a: state.a, p: state.p, q: state.q });
+    shiftSlider(kSlider, e.shiftKey ? -1.0 : 1.0);
   } else if (e.key === "a" || e.key === "A") {
     e.preventDefault();
+    setGhost({ k: state.k, a: state.a, p: state.p, q: state.q });
     shiftSlider(aSlider, e.shiftKey ? -0.5 : 0.5);
   } else if (e.key === "r" || e.key === "R") {
     resetBtn.click();

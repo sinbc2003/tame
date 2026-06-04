@@ -1,0 +1,84 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.exponent-natural-integer",
+  "name": "지수법칙 — 자연수에서 정수로",
+  "shortDescription": "자연수 지수의 정의에서 출발해, 패턴을 통해 0의 지수와 음의 지수를 자연스럽게 발견합니다.",
+  "description": "자연수 지수 a^n = a·a·…·a 의 정의에서 출발하여, 곱셈·나눗셈 법칙을 도출하고, 같은 지수의 나눗셈에서 나타나는 패턴을 통해 a^0 = 1 과 a^{-n} = 1/a^n 을 학생이 스스로 발견하도록 설계된 5개 모드의 동기유발 도구.\n\n핵심 흐름: (1) 정의 (2) 곱셈 (3) 나눗셈 (4) 0 지수 발견 (5) 음의 지수 발견. 각 단계에서 두 가지 계산을 동시에 보여 일관성으로부터 새 정의가 강제됨을 시각적으로 깨닫게 한다.\n\n적용 단원: 중2 식의 계산 — 지수가 자연수인 지수법칙에서 정수 지수로의 자연스러운 확장.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "지수법칙",
+    "지수",
+    "자연수",
+    "정수지수",
+    "음의지수",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "수와 연산",
+    "minorUnit": "지수법칙",
+    "subUnit": "정수 지수로의 확장",
+    "grade": "중2"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-08",
+      "text": "지수법칙은 지수가 자연수인 범위에서 단항식의 곱셈과 나눗셈을 하는 데 필요한 정도로 다룬다.",
+      "domain": "문자와 식",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "자연수 지수의 곱셈·나눗셈 법칙이 본 도구의 1·2·3 모드의 핵심."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수02-09",
+      "text": "단항식의 곱셈과 나눗셈의 원리를 이해하고, 그 계산을 할 수 있다.",
+      "rationale": "곱셈·나눗셈 법칙 도출의 직접적 토대."
+    }
+  ],
+  "curriculumRemappingNotes": "0·음의 지수는 중학교 교과 범위 밖이지만, 지수법칙의 일관성을 통해 자연스럽게 도출되는 확장으로 동기유발에 적합."
+}

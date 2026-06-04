@@ -204,27 +204,27 @@
 <div class="stage">
 <div class="header ea-header">
 <h1 class="ea-title">황금비와 피보나치 나선</h1>
-<div class="phi">φ = 1.6180339887...</div>
+<div class="phi">$\varphi = 1.6180339887\ldots$</div>
 </div>
 <div class="canvas-wrap ea-stage">
 <canvas id="canvas"></canvas>
 </div>
 <div class="stage-foot ea-status">
 <span id="footStage">단계 0 / 8</span>
-<span id="footRect">큰 직사각형 비율 = φ : 1</span>
+<span id="footRect">큰 직사각형 비율 = $\varphi : 1$</span>
 </div>
 </div>
 <aside class="controls ea-controls">
 <div>
 <h2>황금 직사각형 분할</h2>
-<p class="lead">큰 직사각형(가로:세로 = φ:1)에서 정사각형 한 개를 떼어내면 또 황금 직사각형이 남는다. 이를 반복하며 각 정사각형 안에 사분원호를 그리면 황금 나선이 만들어진다.</p>
+<p class="lead">큰 직사각형(가로:세로 = $\varphi:1$)에서 정사각형 한 개를 떼어내면 또 황금 직사각형이 남는다. 이를 반복하며 각 정사각형 안에 사분원호를 그리면 황금 나선이 만들어진다.</p>
 </div>
 <div class="field">
 <div class="vrow">
 <span class="label">분할 단계</span>
 <span class="v" id="stepVal">0</span>
 </div>
-<input id="step" max="8" min="0" step="1" type="range" value="0"/>
+<input id="step" max="16" min="0" step="1" type="range" value="0"/>
 </div>
 <div class="row">
 <button class="primary" id="auto">자동 재생</button>
@@ -235,15 +235,15 @@
 <label><input checked="" id="showFib" type="checkbox"/> 피보나치 수 표시</label>
 </div>
 <div class="panel">
-<h3>φ (PHI) 정확한 값</h3>
-<div class="phi-value">φ = (1 + √5) / 2</div>
-<div class="phi-value">  = 1.6180339887498948...</div>
+<h3>$\varphi$ (PHI) 정확한 값</h3>
+<div class="phi-value">$\varphi = \dfrac{1 + \sqrt{5}}{2}$</div>
+<div class="phi-value">$\quad = 1.6180339887498948\ldots$</div>
 <div id="ratioNow" style="margin-top:8px; color: var(--muted); font-size:12px;">
-          현재 단계 직사각형 크기 비율: φ : 1
+          현재 단계 직사각형 크기 비율: $\varphi : 1$
         </div>
 </div>
 <div class="panel">
-<h3>피보나치 수열의 인접 항 비율 → φ로 수렴</h3>
+<h3>피보나치 수열의 인접 항 비율 $\to \varphi$로 수렴</h3>
 <table class="ratio-table" id="ratioTable">
 <thead>
 <tr><th style="text-align:left">n</th><th>F<sub>n+1</sub>/F<sub>n</sub></th><th>오차</th></tr>

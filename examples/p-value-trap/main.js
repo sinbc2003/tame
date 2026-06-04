@@ -63,11 +63,17 @@ const meterBar = $("meterBar");
 const meterTarget = $("meterTarget");
 const meterCenter = $("meterCenter");
 
-const coinRow = $("coinRow");
+const coinCanvas = $("coinCanvas");
 const coinSub = $("coinSub");
 const distSub = $("distSub");
 const distCanvas = $("distCanvas");
 const expCanvas = $("expCanvas");
+const mythBanner = $("myth-banner");
+const mythBannerClose = $("mythBannerClose");
+const eaRoot = document.querySelector(".ea-root");
+
+// 배너 사용자 닫음 여부 — 스토리지로도 영구 저장
+let mythBannerDismissed = false;
 
 // ---------- 수학 헬퍼 ----------
 
@@ -432,25 +438,96 @@ function drawExperiments() {
   ctx.fillText(`최근 ${Math.min(state.total, MAX_BARS)} 실험 (총 누적 ${state.total})`, padL, h - 6);
 }
 
-// ---------- 동전 결과 시각 ----------
+// ---------- 동전 결과 시각 (canvas) ----------
 function drawCoins() {
-  coinRow.innerHTML = "";
+  if (!coinCanvas) return;
+  const { ctx, w, h } = fitCanvas(coinCanvas);
+  ctx.clearRect(0, 0, w, h);
+
   if (!state.lastFlips) {
-    const span = document.createElement("span");
-    span.style.fontFamily = "'D2Coding', monospace";
-    span.style.fontSize = "12px";
-    span.style.color = COLOR.muted;
-    span.textContent = "버튼을 눌러 시뮬레이션을 시작하세요.";
-    coinRow.appendChild(span);
+    ctx.fillStyle = COLOR.muted;
+    ctx.font = "12px 'D2Coding', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("버튼을 눌러 시뮬레이션을 시작하세요.", w / 2, h / 2);
     return;
   }
+
   const flips = state.lastFlips;
-  const max = Math.min(flips.length, MAX_COINS);
-  for (let i = 0; i < max; i++) {
-    const c = document.createElement("span");
-    c.className = "coin " + (flips[i] ? "h" : "t");
-    c.textContent = flips[i] ? "H" : "T";
-    coinRow.appendChild(c);
+  const N = Math.min(flips.length, MAX_COINS);
+  if (N === 0) return;
+
+  // 격자 배치: 가로/세로 비율에 맞게 cols/rows 계산
+  const padX = 6, padY = 6;
+  const innerW = w - padX * 2;
+  const innerH = h - padY * 2;
+  // 셀 크기를 가용 공간에 맞춰 결정
+  // cols ≈ sqrt(N * innerW / innerH) — 셀이 정사각형이 되도록
+  const ratio = innerW / Math.max(1, innerH);
+  let cols = Math.max(1, Math.round(Math.sqrt(N * ratio)));
+  let rows = Math.ceil(N / cols);
+  // cell size 결정 (정사각형, 최대 22)
+  let cell = Math.min(innerW / cols, innerH / rows, 22);
+  if (cell < 6) {
+    // 너무 작으면 더 많은 cols로
+    cols = Math.max(1, Math.floor(innerW / 6));
+    rows = Math.ceil(N / cols);
+    cell = Math.min(innerW / cols, innerH / rows);
+  }
+  const gap = Math.max(1, cell * 0.12);
+  const r = (cell - gap) / 2;
+
+  // 시작 위치 — 중앙 정렬
+  const totalW = cols * cell;
+  const totalH = rows * cell;
+  const startX = padX + (innerW - totalW) / 2;
+  const startY = padY + (innerH - totalH) / 2;
+
+  for (let i = 0; i < N; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const cx = startX + col * cell + cell / 2;
+    const cy = startY + row * cell + cell / 2;
+    const isH = flips[i] === 1;
+
+    ctx.fillStyle = isH ? COLOR.mustard : COLOR.paperWarm;
+    ctx.strokeStyle = COLOR.ink;
+    ctx.lineWidth = Math.max(0.6, cell * 0.06);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 라벨 (셀이 충분히 클 때만)
+    if (cell >= 14) {
+      ctx.fillStyle = isH ? COLOR.ink : COLOR.chalk;
+      ctx.font = `bold ${Math.floor(cell * 0.55)}px 'D2Coding', monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isH ? "H" : "T", cx, cy + 0.5);
+    }
+  }
+}
+
+// 5실험 도달 시 오개념 배너 토글
+function updateMythBanner() {
+  if (!mythBanner || !eaRoot) return;
+  const shouldShow = state.total >= 5 && !mythBannerDismissed;
+  if (shouldShow && mythBanner.style.display === "none") {
+    mythBanner.style.display = "flex";
+    eaRoot.classList.remove("no-banner");
+    // KaTeX 다시 렌더 (배너 안 수식)
+    if (katexReady && window.renderMathInElement) {
+      try {
+        window.renderMathInElement(mythBanner, {
+          delimiters: [{ left: "$", right: "$", display: false }],
+          throwOnError: false,
+        });
+      } catch (_) {}
+    }
+  } else if (!shouldShow && mythBanner.style.display !== "none") {
+    mythBanner.style.display = "none";
+    eaRoot.classList.add("no-banner");
   }
 }
 
@@ -465,7 +542,7 @@ function updateStatus() {
   if (state.lastP !== null) {
     const reject = state.lastP < state.alpha;
     recentEl.innerHTML =
-      `<span class="${reject ? 'reject' : 'keep'}">p = ${state.lastP.toFixed(4)} · ${reject ? '기각 (p<α)' : '유지 (p≥α)'}</span>`;
+      `<span class="${reject ? 'reject' : 'keep'}">$p = ${state.lastP.toFixed(4)}$ · ${reject ? '기각 ($p<\\alpha$)' : '유지 ($p\\ge\\alpha$)'}</span>`;
   } else {
     recentEl.textContent = "—";
   }
@@ -473,18 +550,18 @@ function updateStatus() {
   // 동전 라벨
   if (state.lastK !== null) {
     const phat = state.lastK / state.n;
-    coinSub.textContent = `n = ${state.n}, 앞면 = ${state.lastK}, p̂ = ${phat.toFixed(3)}`;
+    coinSub.textContent = `$n = ${state.n}$, 앞면 $= ${state.lastK}$, $\\hat{p} = ${phat.toFixed(3)}$`;
   } else {
-    coinSub.textContent = `n = ${state.n}, 앞면 = —, p̂ = —`;
+    coinSub.textContent = `$n = ${state.n}$, 앞면 $= -$, $\\hat{p} = -$`;
   }
 
   // 표본분포 캡션
   const se = Math.sqrt(P0 * (1 - P0) / state.n);
-  distSub.textContent = `정규근사 N(0, 1) · SE = ${se.toFixed(4)} · 임계 z = ±${criticalZ(state.alpha).toFixed(2)}`;
+  distSub.textContent = `정규근사 $N(0, 1)$ · $\\mathrm{SE} = ${se.toFixed(4)}$ · 임계 $z = \\pm${criticalZ(state.alpha).toFixed(2)}$`;
 
   // footer
-  footN.textContent = `n = ${state.n}`;
-  footAlpha.textContent = `α = ${state.alpha}`;
+  footN.textContent = `$n = ${state.n}$`;
+  footAlpha.textContent = `$\\alpha = ${state.alpha}$`;
   footRatio.textContent = rate === null
     ? `— / ${state.alpha.toFixed(3)}`
     : `${rate.toFixed(3)} / ${state.alpha.toFixed(3)}`;
@@ -495,7 +572,7 @@ function updateStatus() {
   const tgtW = Math.min(1, state.alpha / METER_MAX);
   meterBar.style.width = `${obsW * 100}%`;
   meterTarget.style.left = `${tgtW * 100}%`;
-  meterCenter.textContent = `목표선 = α (${(state.alpha * 100).toFixed(0)}%)`;
+  meterCenter.textContent = `목표선 $= \\alpha\\,(${(state.alpha * 100).toFixed(0)}\\%)$`;
 }
 
 // ---------- KaTeX 학습지 카드 ----------
@@ -559,6 +636,7 @@ function markDirty() { dirty = true; }
 function refresh() {
   updateStatus();
   drawCoins();
+  updateMythBanner();
   markDirty();
   renderFormulas();
 }
@@ -579,6 +657,7 @@ function loop(ts) {
   if (dirty) {
     drawDist();
     drawExperiments();
+    drawCoins();
     dirty = false;
   }
   requestAnimationFrame(loop);
@@ -600,14 +679,21 @@ function setAlpha(a) {
   Array.from(alphaSeg.querySelectorAll("button")).forEach((b) => {
     b.classList.toggle("active", parseFloat(b.dataset.a) === a);
   });
-  // recent의 reject 분류는 alpha 의존이므로 재분류 + 누적 카운트 재계산
-  state.rejectCount = 0;
+  // recent의 reject 분류는 alpha 의존이므로 재분류 + 누적 카운트 즉시 재집계
+  // recent(최근 MAX_BARS) 기준으로 reject 분류·집계 → 누적 total/rejectCount 동기화
+  let recentRejects = 0;
   for (const r of state.recent) {
     r.reject = r.p < state.alpha;
+    if (r.reject) recentRejects++;
   }
-  // 전체 누적은 history가 아닌 recent만 가지고 있어 재계산 어려움 → 간단히 reset 권장.
-  // 정확성 위해 누적 reject 비율은 'recent 100' 기준에서 시각화에 의존, totalreject는 누적치 유지.
-  // → 안내: alpha 변경은 새 실험부터 적용. 기존 누적은 그대로.
+  // 누적 카운트를 recent 기준으로 일관되게 재집계 (total은 recent 길이로 reset)
+  // 사용자에게는 "최근 N실험 누적"이라는 일관된 의미 제공
+  state.total = state.recent.length;
+  state.rejectCount = recentRejects;
+  // 마지막 시행 reject 분류도 갱신
+  if (state.lastP !== null) {
+    // (별도 저장 변수 없이 recent의 마지막 항목 일치)
+  }
   refresh();
   saveState();
 }
@@ -642,6 +728,14 @@ run10Btn.addEventListener("click", () => runMany(10));
 run100Btn.addEventListener("click", () => runMany(100));
 autoBtn.addEventListener("click", toggleAuto);
 resetBtn.addEventListener("click", () => { stopAuto(); reset(); });
+
+if (mythBannerClose) {
+  mythBannerClose.addEventListener("click", () => {
+    mythBannerDismissed = true;
+    updateMythBanner();
+    saveState();
+  });
+}
 
 window.addEventListener("resize", markDirty);
 
@@ -692,6 +786,7 @@ async function saveState() {
       lastP: state.lastP,
       lastK: state.lastK,
       lastZ: state.lastZ,
+      mythBannerDismissed,
     });
   } catch (_) {}
 }
@@ -709,6 +804,7 @@ async function loadState() {
       if (typeof s.lastP === "number") state.lastP = s.lastP;
       if (typeof s.lastK === "number") state.lastK = s.lastK;
       if (typeof s.lastZ === "number") state.lastZ = s.lastZ;
+      if (typeof s.mythBannerDismissed === "boolean") mythBannerDismissed = s.mythBannerDismissed;
     }
   } catch (_) {}
 }

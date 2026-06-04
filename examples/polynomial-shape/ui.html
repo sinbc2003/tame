@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>다항함수 그래프 개형 — 도함수와 함께</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --deriv: #1F7A4D;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .canvas-card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+  .canvas-card h3 { margin: 0; padding: 8px 14px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--grid); display: flex; justify-content: space-between; }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 17px; color: var(--primary); }
+  p.lead { margin: 0 0 6px 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13.5px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13.5px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; accent-color: var(--accent); }
+  .seg { display: flex; gap: 4px; padding: 4px; background: #F1F5F9; border-radius: 8px; }
+  .seg button { flex: 1; padding: 8px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .seg button.on { background: white; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .toggles { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats {
+    padding: 12px 14px; background: #F1F5F9; border-radius: 8px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px;
+  }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+  .extrema-table {
+    background: white; border: 1px solid var(--grid); border-radius: 8px;
+    padding: 8px 10px; font-family: 'D2Coding', monospace; font-size: 12px;
+    color: var(--ink);
+  }
+  .extrema-table .row { display: grid; grid-template-columns: 24px 1fr 1fr 60px; gap: 4px; padding: 2px 0; }
+  .extrema-table .row.head { color: var(--muted); border-bottom: 1px solid var(--grid); padding-bottom: 4px; margin-bottom: 4px; }
+  .extrema-table .max { color: var(--accent); }
+  .extrema-table .min { color: var(--deriv); }
+  .extrema-table .infl { color: #7C3AED; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">다항함수 그래프 개형</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">$f(x) = x^3 - 3x$</div>
+<div class="canvas-card">
+  <h3>위: $f(x)$ — 극대(빨강) / 극소(초록) <span style="color:var(--muted);font-size:11px;">아래: $f'(x)$ — 점선이 영점</span></h3>
+  <canvas id="canvas"></canvas>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>차수</h2>
+<p class="lead">차수를 바꾸면 슬라이더가 자동으로 활성화됩니다. $f'(x) = 0$ 영점 ↔ $f(x)$ 극값이 한 화면에 동시에 보입니다.</p>
+</div>
+<div class="seg" id="degSeg">
+  <button class="on" data-deg="3">$3$차</button>
+  <button data-deg="4">$4$차</button>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$a$ (최고차)</span><span class="val" id="aVal">1.00</span></div>
+  <input id="aSlider" type="range" min="-200" max="200" step="1" value="100"/>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$b$</span><span class="val" id="bVal">0.00</span></div>
+  <input id="bSlider" type="range" min="-200" max="200" step="1" value="0"/>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$c$</span><span class="val" id="cVal">-3.00</span></div>
+  <input id="cSlider" type="range" min="-500" max="500" step="1" value="-300"/>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$d$</span><span class="val" id="dVal">0.00</span></div>
+  <input id="dSlider" type="range" min="-500" max="500" step="1" value="0"/>
+</div>
+<div class="slider-group" id="eGroup" style="display:none">
+  <div class="row"><span class="label">$e$ ($4$차일 때만)</span><span class="val" id="eVal">0.00</span></div>
+  <input id="eSlider" type="range" min="-500" max="500" step="1" value="0"/>
+</div>
+<div class="toggles">
+  <label><input type="checkbox" id="tConnect" checked/> 영점-극값 점선 연결</label>
+  <label><input type="checkbox" id="tSign" checked/> $f'$ 부호 띠 표시</label>
+  <label><input type="checkbox" id="tDeriv" checked/> 도함수 그래프 표시</label>
+</div>
+<div class="extrema-table" id="extremaTable">
+  <div class="row head"><span>#</span><span>$x$</span><span>$f(x)$</span><span>종류</span></div>
+  <div class="row"><span>—</span><span>—</span><span>—</span><span>—</span></div>
+</div>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

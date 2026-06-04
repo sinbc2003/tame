@@ -1,0 +1,62 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.function-compose",
+  "name": "합성함수와 역함수",
+  "shortDescription": "두 함수 f, g의 합성과 역함수를 화살표 흐름으로 시각화",
+  "description": "두 함수 f, g의 그래프와 합성 (g∘f)의 그래프를 동시에 표시하고, x 슬라이더로 (x, f(x)) → (f(x), g(f(x))) 흐름을 화살표로 추적한다. 역함수 모드에서는 f와 f^{-1}의 그래프가 y=x에 대해 대칭임을 시각 확인.\n\n적용 단원: 공통수학2 함수와 그래프 — 합성·역함수.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "함수",
+    "합성함수",
+    "역함수",
+    "공통수학2",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학2",
+    "majorUnit": "함수와 그래프",
+    "minorUnit": "합성·역함수"
+  }
+}

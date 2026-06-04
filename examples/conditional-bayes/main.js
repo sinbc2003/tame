@@ -575,7 +575,7 @@ function updateStatus() {
 
   if (state.mode === 0) {
     const r = computeDisease();
-    resultLabel.textContent = "P(병 | +) — 양성일 때 실제 병일 확률";
+    resultLabel.textContent = "$P(\\text{병} \\mid +)$ — 양성일 때 실제 병일 확률";
     resultVal.textContent = fmtPct(r.posterior);
     resultSub.innerHTML = `진짜 환자 ${r.tpN} / 양성 ${r.tpN + r.fpN}명`;
     priorBox.textContent = fmtPct(state.prevalence);
@@ -602,7 +602,7 @@ function updateStatus() {
     const N = state.doors;
     const theoSwitch = (N - 1) / N;
     const switchRate = state.montyDone > 0 ? state.montySwitchWins / state.montyDone : 0;
-    resultLabel.textContent = "P(자동차 | 바꾸기)";
+    resultLabel.textContent = "$P(\\text{자동차} \\mid \\text{바꾸기})$";
     resultVal.textContent = fmtPct(theoSwitch);
     resultSub.innerHTML = `이론 ${(theoSwitch * 100).toFixed(1)}% · 실측 ${(switchRate * 100).toFixed(1)}% (n=${state.montyDone})`;
     priorBox.textContent = fmtPct(1 / N);
@@ -623,7 +623,7 @@ function updateStatus() {
 
   } else {
     const r = computeSpam();
-    resultLabel.textContent = "P(스팸 | 단어)";
+    resultLabel.textContent = "$P(\\text{스팸} \\mid \\text{단어})$";
     resultVal.textContent = fmtPct(r.posterior);
     resultSub.innerHTML = `사전 ${fmtPctShort(state.prior)} → 사후 ${fmtPctShort(r.posterior)}`;
     priorBox.textContent = fmtPct(state.prior);

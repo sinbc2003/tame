@@ -5,7 +5,7 @@
   "name": "곱셈공식 — 면적으로 보는 증명",
   "shortDescription": "정사각형·직사각형의 면적 분할로 곱셈공식 5종을 시각 증명",
   "description": "변 (a+b)인 정사각형이 a², ab, ba, b²의 네 조각으로 분할되는 모습부터, (a-b)², (a+b)(a-b), (x+a)(x+b), (a+b+c)²까지 다섯 가지 곱셈공식을 면적 분할 애니메이션으로 증명한다. 슬라이더로 a, b를 변화시키며 항등식이 항상 성립함을 눈으로 확인하고, 키보드로 패턴을 넘기거나 스페이스로 분할 애니메이션을 재생할 수 있다.\n\n적용 단원: 중3 다항식의 곱셈공식, 공통수학1 다항식. 단원 도입 동기유발용.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,29 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "다항식의 곱셈과 인수분해",
-    "minorUnit": "곱셈공식",
-    "grade": 3
-  }
+    "track": "공통",
+    "majorUnit": "변화와 관계",
+    "minorUnit": "다항식의 곱셈과 인수분해",
+    "subUnit": "곱셈공식",
+    "grade": "중3"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-19",
+      "text": "다항식의 곱셈과 다항식의 인수분해의 역관계를 이해하고, 이와 유사한 관계를 찾아보는 활동을 하게 한다. 다항식의 곱셈과 인수분해는 다음의 경우를 다룬다. m(a+b)=ma+mb, (a+b)²=a²+2ab+b², (a-b)²=a²-2ab+b², (a+b)(a-b)=a²-b², (x+a)(x+b)=x²+(a+b)x+ab, (ax+b)(cx+d)=acx²+(ad+bc)x+bd",
+      "domain": "변화와 관계",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "면적 분할로 (a+b)², (a-b)², (a+b)(a-b), (x+a)(x+b)를 시각 증명하므로 본 기준의 5개 공식과 일치."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "10공수1-01-03",
+      "text": "다항식의 인수분해는 다음의 경우를 다룬다. (a+b+c)² 등 고1 인수분해 공식.",
+      "rationale": "(a+b+c)² 면적 증명은 고1 공통수학1 인수분해 공식 도입에서도 활용 가능."
+    }
+  ],
+  "curriculumRemappingNotes": "level='middle'을 유지하되 gradeLevels에 'high'가 포함된 점은 공통수학1 매핑(10공수1-01-03)을 alternative로 명시."
 }

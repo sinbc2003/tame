@@ -298,7 +298,7 @@
       <div class="group">
         <div>
           <h1 class="ea-title">리만합과 정적분 — 분할 수가 늘어나면</h1>
-          <p class="ea-subtitle">분할 수 n을 키우면 막대의 합이 곡선 아래 넓이로 수렴한다. 좌·우·중점·사다리꼴 4종 비교 + 자동 증가 재생.</p>
+          <p class="ea-subtitle">분할 수 $n$을 키우면 막대의 합이 곡선 아래 넓이로 수렴한다. 좌·우·중점·사다리꼴 4종 비교 + 자동 증가 재생.</p>
         </div>
         <div class="hint" style="margin-top:auto;">
           <kbd>1</kbd>~<kbd>4</kbd> 리만합 종류 ·
@@ -311,29 +311,29 @@
       </div>
 
       <div class="group">
-        <div class="group-label">함수 f(x)</div>
+        <div class="group-label">함수 $f(x)$</div>
         <div class="row-btn" id="funcRow">
-          <button class="ea-btn active" data-fn="sq">x²</button>
-          <button class="ea-btn" data-fn="sin">sin x</button>
-          <button class="ea-btn" data-fn="sqrt">√x</button>
-          <button class="ea-btn" data-fn="inv">1/x</button>
-          <button class="ea-btn" data-fn="parab">−x²+4</button>
+          <button class="ea-btn active" data-fn="sq">$x^2$</button>
+          <button class="ea-btn" data-fn="sin">$\sin x$</button>
+          <button class="ea-btn" data-fn="sqrt">$\sqrt{x}$</button>
+          <button class="ea-btn" data-fn="inv">$\frac{1}{x}$</button>
+          <button class="ea-btn" data-fn="parab">$-x^2+4$</button>
         </div>
         <div class="ea-slider">
-          <div class="vrow"><span class="label">구간 a</span><span class="v" id="aVal">0.00</span></div>
+          <div class="vrow"><span class="label">구간 $a$</span><span class="v" id="aVal">0.00</span></div>
           <input type="range" id="aSlider" min="-2" max="6" step="0.1" value="0" />
         </div>
         <div class="ea-slider">
-          <div class="vrow"><span class="label">구간 b</span><span class="v" id="bVal">2.00</span></div>
+          <div class="vrow"><span class="label">구간 $b$</span><span class="v" id="bVal">2.00</span></div>
           <input type="range" id="bSlider" min="-2" max="6" step="0.1" value="2" />
         </div>
       </div>
 
       <div class="group">
-        <div class="group-label">분할 수 n</div>
+        <div class="group-label">분할 수 $n$</div>
         <div class="ea-slider">
-          <div class="vrow"><span class="label">n (log scale)</span><span class="v" id="nVal">10</span></div>
-          <input type="range" id="nSlider" min="0" max="1000" step="1" value="500" />
+          <div class="vrow"><span class="label">$n$ (log scale)</span><span class="v" id="nVal">8</span></div>
+          <input type="range" id="nSlider" min="0" max="1000" step="1" value="252" />
         </div>
         <div class="group-label" style="margin-top:6px;">리만합 종류</div>
         <div class="mode-row" id="modeRow">
@@ -345,10 +345,10 @@
       </div>
 
       <div class="header-actions">
-        <button class="ea-btn primary" id="playBtn">▶ n 자동 증가 (4 → 1000)</button>
+        <button class="ea-btn primary" id="playBtn">▶ $n$ 자동 증가 ($4 \to 1000$)</button>
         <label class="ea-toggle">
           <input type="checkbox" id="signToggle" checked />
-          음수 영역 부호 표시 (f &lt; 0)
+          음수 영역 부호 표시 ($f < 0$)
         </label>
         <label class="ea-toggle">
           <input type="checkbox" id="exactToggle" checked />
@@ -364,7 +364,7 @@
     <!-- STAGE -->
     <main class="ea-stage">
       <div class="stage-header">
-        <span class="stage-title">좌표평면 + f(x) + 리만 막대</span>
+        <span class="stage-title">좌표평면 + $f(x)$ + 리만 막대</span>
         <span class="stage-meta" id="stageMeta">—</span>
       </div>
       <div class="defs-panel">
@@ -387,12 +387,12 @@
     <!-- STATUS -->
     <footer class="ea-status">
       <div class="stat-card">
-        <span class="stat-label">분할 수 n</span>
+        <span class="stat-label">분할 수 $n$</span>
         <div class="stat-eq" id="eqN"></div>
         <span class="stat-val" id="valN">—</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">분할 폭 Δx</span>
+        <span class="stat-label">분할 폭 $\Delta x$</span>
         <div class="stat-eq" id="eqDx"></div>
         <span class="stat-val" id="valDx">—</span>
       </div>
@@ -402,17 +402,17 @@
         <span class="stat-val" id="valSum">—</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">정확값 ∫</span>
+        <span class="stat-label">정확값 $\int$</span>
         <div class="stat-eq" id="eqFTC"></div>
         <span class="stat-val" id="valExact">—</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">오차 |S − ∫|</span>
+        <span class="stat-label">오차 $|S - \int|$</span>
         <div class="stat-eq" id="eqProp"></div>
         <span class="stat-val" id="valErr">—</span>
       </div>
       <div class="stat-card note">
-        <span class="stat-label">n → ∞ 안내</span>
+        <span class="stat-label">$n \to \infty$ 안내</span>
         <div class="stat-eq" id="eqLim"></div>
         <span class="stat-val" id="hintConv">분할을 늘릴수록 리만합은 정적분으로 수렴합니다.</span>
       </div>

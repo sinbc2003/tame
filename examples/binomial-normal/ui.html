@@ -324,8 +324,8 @@
     <header class="ea-header">
       <span class="badge">EDUSHIN · TIER1</span>
       <h1 class="ea-title">이항분포 → 정규분포 — n이 커지면</h1>
-      <span class="pill" id="modePill">X 척도</span>
-      <span class="hint-inline">←/→ p · ↑/↓ n · Shift+↑/↓ n×큰 단위 · Space 표준화 · T 자동재생 · R 리셋</span>
+      <span class="pill" id="modePill">$X$ 척도</span>
+      <span class="hint-inline">←/→ $p$ · ↑/↓ $n$ · Shift+↑/↓ $n \times$ 큰 단위 · Space 표준화 · T 자동재생 · R 리셋</span>
     </header>
 
     <div class="ea-main">
@@ -338,30 +338,30 @@
           <h2>슬라이더</h2>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">n (시행 횟수)</span>
+              <span class="label">$n$ (시행 횟수)</span>
               <span class="val" id="nVal">30</span>
             </div>
             <input type="range" id="n" min="0" max="1000" step="1" value="500" />
-            <div class="hint-inline" style="margin: 0; opacity: 0.6">5 ≤ n ≤ 500 (로그 스케일)</div>
+            <div class="hint-inline" style="margin: 0; opacity: 0.6">$5 \le n \le 500$ (로그 스케일)</div>
           </div>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">p (성공 확률)</span>
+              <span class="label">$p$ (성공 확률)</span>
               <span class="val" id="pVal">0.50</span>
             </div>
             <input type="range" id="p" min="5" max="95" step="1" value="50" />
           </div>
           <div class="btn-row" style="margin-top: 4px">
-            <button class="ea-btn" data-pjump="0.1">p = 0.1</button>
-            <button class="ea-btn" data-pjump="0.5">p = 0.5</button>
-            <button class="ea-btn" data-pjump="0.9">p = 0.9</button>
+            <button class="ea-btn" data-pjump="0.1">$p = 0.1$</button>
+            <button class="ea-btn" data-pjump="0.5">$p = 0.5$</button>
+            <button class="ea-btn" data-pjump="0.9">$p = 0.9$</button>
           </div>
         </div>
 
         <div class="panel">
           <h2>표시 / 자동</h2>
           <div class="ea-toggle" style="margin-bottom: 8px">
-            <button class="toggle-btn on" id="stdToggle">표준화 Z: OFF</button>
+            <button class="toggle-btn on" id="stdToggle">표준화 $Z$: OFF</button>
           </div>
           <div class="ea-toggle" style="margin-bottom: 8px">
             <button class="toggle-btn on sage-on" id="barsToggle">이항 막대: ON</button>
@@ -377,24 +377,24 @@
           <h2>현재 분포 통계</h2>
           <div class="stat-grid">
             <div class="stat mu">
-              <div class="lhs">μ = np</div>
+              <div class="lhs">$\mu = np$</div>
               <div class="num" id="muVal">15</div>
             </div>
             <div class="stat var">
-              <div class="lhs">σ² = np(1−p)</div>
+              <div class="lhs">$\sigma^2 = np(1-p)$</div>
               <div class="num" id="varVal">7.5</div>
             </div>
             <div class="stat sigma">
-              <div class="lhs">σ</div>
+              <div class="lhs">$\sigma$</div>
               <div class="num" id="sigVal">2.74</div>
             </div>
             <div class="stat diff">
-              <div class="lhs">최대 |막대 − 곡선|</div>
+              <div class="lhs">최대 $|\text{막대} - \text{곡선}|$</div>
               <div class="num" id="diffVal">—</div>
             </div>
           </div>
           <div class="approx-note" id="approxNote" style="margin-top: 10px">
-            근사 조건: np ≥ 5, n(1−p) ≥ 5
+            근사 조건: $np \ge 5,\; n(1-p) \ge 5$
           </div>
         </div>
 
@@ -410,9 +410,9 @@
       <div class="panel" style="padding:12px">
         <h2>범례</h2>
         <div class="legend">
-          <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>이항 P(X=k)</span></div>
-          <div class="item"><span class="swatch line"></span><span>정규 N(μ, σ²)</span></div>
-          <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>μ 위치</span></div>
+          <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>이항 $P(X=k)$</span></div>
+          <div class="item"><span class="swatch line"></span><span>정규 $N(\mu, \sigma^2)$</span></div>
+          <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>$\mu$ 위치</span></div>
         </div>
       </div>
       <div class="panel">

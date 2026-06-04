@@ -13,10 +13,41 @@
       --ink: #1A1A1A;
       --muted: #5A5A5A;
       --border: #E2E5EA;
+      /* === Design-token alias (9 standard) === */
+      --bg: #FAFBFD;
+      --paper: #FFFFFF;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
+      --series-1: #1F3A5F;
+      --series-2: #C9302C;
+      --series-3: #6B7E4E;
+      --series-4: #B45309;
+      --success: #6B7E4E;
+      --danger: #C75D2C;
+      --text-muted: #5A5A5A;
     }
+    /* fallback dialog overlay */
+    .ea-fallback-modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: flex; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .ea-fallback-modal {
+      background: var(--surface); border-radius: 8px; padding: 20px 22px; min-width: 280px; max-width: 480px;
+      border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+    }
+    .ea-fallback-modal h3 { margin: 0 0 8px; font-size: 15px; color: var(--primary); }
+    .ea-fallback-modal p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink); white-space: pre-wrap; }
+    .ea-fallback-modal .btnrow { display: flex; gap: 8px; justify-content: flex-end; }
+    .ea-fallback-modal button {
+      padding: 7px 14px; border-radius: 4px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink); cursor: pointer; font-weight: 600;
+    }
+    .ea-fallback-modal button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
       margin: 0;
       padding: 24px;
       background: var(--surface-2);
@@ -93,9 +124,9 @@
 이영희,여
 ..."></textarea>
 <div class="row">
-<label style="margin-top:0;">행 × 열</label>
+<label style="margin-top:0;">행 $\times$ 열</label>
 <input id="rows" max="20" min="1" type="number" value="5"/>
-<span>×</span>
+<span>$\times$</span>
 <input id="cols" max="20" min="1" type="number" value="6"/>
 </div>
 <div class="row">

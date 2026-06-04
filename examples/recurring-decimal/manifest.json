@@ -5,7 +5,7 @@
   "name": "0.999... = 1 — 세 가지 증명",
   "shortDescription": "0.999... = 1을 분수 일치, 대수 변형, 등비급수 합 세 가지 방식으로 보여주는 증명 시연",
   "description": "학생들이 직관적으로 거부감을 느끼는 등식 0.999... = 1을 세 가지 독립적인 증명으로 보여준다. ① 분수 일치법(1/3 = 0.333... 양변에 3 곱하기), ② 대수적 증명(10x − x = 9x = 9), ③ 등비급수 합(a/(1−r))을 단계별 카드로 분해해 KaTeX 수식과 함께 시각화한다. 마지막에 '두 수가 다르면 그 사이에 다른 수가 있어야 한다'는 직관적 논거로 마무리.\n\n적용 단원: 중2 순환소수 → 무한 등비급수 동기유발 / 고1 수와 식 / 고2 수열의 극한 도입.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,27 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "수와 식",
-    "minorUnit": "순환소수",
-    "grade": 2
-  }
+    "track": "공통",
+    "majorUnit": "수와 연산",
+    "minorUnit": "순환소수와 유리수"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수01-06",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12미적Ⅱ-01-03",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "0.999...=1을 분수 일치·대수 변형·등비급수 합으로 보이는 도구. 2022 개정 중학 수와 연산 영역 9수01-06(순환소수가 유리수임을 분수로 고쳐 이해)에 직접 대응된다. 등비급수 모드는 진로선택 <미적분Ⅱ> 12미적Ⅱ-01-03(등비수열의 수렴·극한값)과도 연결된다."
 }

@@ -291,13 +291,13 @@
 <div class="root ea-root">
 <div class="topbar ea-header">
 <h1 class="ea-title">TRIG-RATIO · 직각삼각형의 sin·cos·tan</h1>
-<div class="meta ea-status" id="topMeta">θ = 30.0° · 빗변 c = 6.00</div>
+<div class="meta ea-status" id="topMeta">$\theta = 30.0°$ · 빗변 $c = 6.00$</div>
 </div>
 <div class="stage">
 <section class="panel ea-stage">
 <div class="panel-head">
 <div class="panel-title">RIGHT TRIANGLE</div>
-<div class="panel-sub" id="paneSubLeft">θ ∈ [1°, 89°]</div>
+<div class="panel-sub" id="paneSubLeft">$\theta \in [1°, 89°]$</div>
 </div>
 <canvas id="triangle"></canvas>
 <div style="padding:6px 14px 10px 14px;">
@@ -317,31 +317,32 @@
 <h2 class="section-title">삼각비의 정의</h2>
 <div class="defs">
 <div class="def-row row-sin">
-<span class="def-name">sin θ</span>
+<span class="def-name">$\sin\theta$</span>
 <span class="def-formula" id="defSin"></span>
 <span class="def-value" id="valSin">0.500</span>
 </div>
 <div class="def-row row-cos">
-<span class="def-name">cos θ</span>
+<span class="def-name">$\cos\theta$</span>
 <span class="def-formula" id="defCos"></span>
 <span class="def-value" id="valCos">0.866</span>
 </div>
 <div class="def-row row-tan">
-<span class="def-name">tan θ</span>
+<span class="def-name">$\tan\theta$</span>
 <span class="def-formula" id="defTan"></span>
 <span class="def-value" id="valTan">0.577</span>
 </div>
 </div>
-<h2 class="section-title">현재 θ 의 KaTeX 표기</h2>
+<h2 class="section-title">현재 $\theta$ 의 KaTeX 표기</h2>
 <div class="id-card">
 <span class="id-formula" id="currentLatex"></span>
-<span class="id-value" id="currentVal">θ = 30°</span>
+<span class="id-value" id="currentVal">$\theta = 30°$</span>
 </div>
 <h2 class="section-title">특수각 점프</h2>
 <div class="jumps ea-controls" id="jumps">
 <button class="jump-btn" data-deg="30">30°</button>
 <button class="jump-btn" data-deg="45">45°</button>
 <button class="jump-btn" data-deg="60">60°</button>
+<button class="jump-btn" data-deg="36.87">3:4:5 (≈36.87°)</button>
 </div>
 <h2 class="section-title">특수각 표</h2>
 <div class="special-table" id="specialTable"></div>
@@ -357,10 +358,10 @@
 <div class="controls">
 <div class="ctl-block">
 <div class="ctl-row">
-<span class="ctl-label">ANGLE θ</span>
+<span class="ctl-label">ANGLE $\theta$</span>
 <span class="ctl-val mono" id="thetaVal">30.0°</span>
 </div>
-<input id="theta" max="89" min="1" step="1" type="range" value="30"/>
+<input id="theta" max="89" min="1" step="0.5" type="range" value="30"/>
 <div class="hint">←/→ ±1°  ·  Shift+←/→ ±5°  ·  3/4/6 → 30°/45°/60°</div>
 </div>
 <div class="ctl-block">

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.sqrt-square",
+  "name": "제곱근과 정사각형",
+  "shortDescription": "넓이 a의 정사각형 한 변의 길이가 √a임을 시각으로 보이고, √a·√b=√(ab) 같은 성질을 면적 변환 애니메이션으로 연역한다.",
+  "description": "넓이가 a인 정사각형의 변 길이를 √a로 정의하고, 직사각형 a×b → 정사각형 √(ab) 변환을 통해 √a·√b=√(ab)를 직관 발견. 또 √a + √b ≠ √(a+b)임을 같은 캔버스에서 즉시 비교한다.\n\n사용 단원: 중3 수와 연산 / 제곱근과 실수.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["제곱근", "근호", "실수", "정사각형", "면적"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "제곱근과 실수",
+    "minorUnit": "제곱근의 성질"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수01-07",
+      "text": "제곱근의 뜻과 성질을 알고, 제곱근의 대소 관계를 판단할 수 있다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle"
+    },
+    {
+      "code": "9수01-09",
+      "text": "실수의 대소 관계를 판단하고 설명할 수 있다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle"
+    },
+    {
+      "code": "9수01-10",
+      "text": "근호를 포함한 식의 사칙계산의 원리를 이해하고, 그 계산을 할 수 있다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "name": "에라토스테네스의 체",
   "shortDescription": "소수가 어떻게 '걸러지는지' 시각적으로 시연",
   "description": "1~N의 자연수 격자에서 2의 배수, 3의 배수, 5의 배수… 를 순차적으로 지워가며 소수만 남는 과정을 애니메이션으로 보여준다. '소수가 무엇인가'를 정의로 외우는 대신, 학생이 직접 '걸러지는 과정'을 보고 발견하게 하는 동기유발 도구.\n\n적용 단원: 중1 소인수분해 (도입).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,29 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "소인수분해",
-    "minorUnit": "소수와 합성수",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "수와 연산",
+    "minorUnit": "소인수분해",
+    "subUnit": "소수와 합성수",
+    "grade": "중1"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수01-01",
+      "text": "소인수분해의 뜻을 알고, 자연수를 소인수분해 할 수 있다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "에라토스테네스의 체로 소수를 시각적으로 걸러내는 과정은 소인수분해 단원 도입의 핵심 동기유발이다."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수01-02",
+      "text": "초등학교에서 학습한 최대공약수와 최소공배수의 개념을 바탕으로 소인수분해를 이용하여 최대공약수와 최소공배수를 구하게 한다.",
+      "rationale": "소인수분해 후속 학습으로 최대공약수·최소공배수 단원과 자연스럽게 연결."
+    }
+  ],
+  "curriculumRemappingNotes": "현행 majorUnit='소인수분해'를 2022 개정 중학교 수학의 영역명 '수와 연산' 아래 minorUnit='소인수분해' / subUnit='소수와 합성수'로 재구성. grade는 정수 1 → '중1' 문자열로 표준화."
 }

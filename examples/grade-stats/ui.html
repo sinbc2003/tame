@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>학년별 점수 통계 — 평균·중앙값·표준편차·등급 분포</title>
+  <style>
+    :root {
+      --bg: #FAFBFD;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --accent: #C9302C;
+      --primary: #1F3A5F;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --success: #0E9F6E;
+      --warn: #B45309;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+      font-size: 14px;
+    }
+    .root {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: 100vh;
+    }
+    .controls {
+      padding: 20px;
+      background: var(--surface);
+      border-right: 1px solid var(--grid);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    h1 { margin: 0; font-size: 18px; color: var(--primary); }
+    p.lead { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    h2 { margin: 14px 0 6px 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+    textarea, input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--grid);
+      border-radius: 8px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    textarea { min-height: 160px; resize: vertical; line-height: 1.5; }
+    textarea:focus, input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .row label { flex: 1; font-size: 13px; color: var(--ink); display: flex; flex-direction: column; gap: 4px; }
+    .row label .lbl { font-weight: 600; }
+    .row label input[type=number] { width: 100%; font-family: 'D2Coding', monospace; }
+    .toggles { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--grid);
+      background: var(--surface-2);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button:hover { background: var(--surface); border-color: var(--primary); }
+    button.primary {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--accent); border-color: var(--accent); }
+    button.ghost { background: transparent; }
+    .reset-btn {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--grid);
+      background: var(--surface);
+    }
+    .reset-btn:hover { background: var(--surface-2); }
+
+    /* 우측 출력부 */
+    .stage {
+      padding: 20px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--grid);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .stat-card .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .stat-card .val {
+      margin-top: 4px;
+      font-family: 'D2Coding', 'Cascadia Code', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .stat-card .sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stat-card.accent .val { color: var(--accent); }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--grid);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chart-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .chart-box .sub {
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: white;
+      border-radius: 8px;
+    }
+
+    .err-box {
+      background: rgba(201,48,44,0.10);
+      border-left: 3px solid var(--accent);
+      color: var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .meta-line {
+      font-family: 'D2Coding', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-line .accent { color: var(--accent); font-weight: 700; }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="root">
+    <aside class="controls">
+      <h1>학년별 점수 통계</h1>
+      <p class="lead">CSV(이름,점수)를 붙여 넣고 <b>분석</b>을 누르면 평균·중앙값·표준편차와 함께 히스토그램·등급 분포를 즉시 보여 줍니다.</p>
+
+      <h2>학생 점수 CSV</h2>
+      <textarea id="csv" placeholder="이름,점수
+김민준,87
+이서윤,92
+박지호,74
+최예린,68
+정도윤,95"></textarea>
+
+      <div class="row">
+        <label>
+          <span class="lbl">만점</span>
+          <input type="number" id="fullScore" min="1" max="1000" step="1" value="100" />
+        </label>
+        <label>
+          <span class="lbl">구간 수 <span id="binsVal" style="color:var(--accent);font-family:'D2Coding',monospace;">10</span></span>
+          <input type="range" id="bins" min="4" max="20" step="1" value="10" />
+        </label>
+      </div>
+
+      <h2>옵션</h2>
+      <div class="toggles">
+        <label><input type="checkbox" id="showRanks" checked /> 등급 분포 표시 (A/B/C/D/F)</label>
+        <label><input type="checkbox" id="showMean" checked /> 히스토그램에 평균선 표시</label>
+        <label><input type="checkbox" id="showMedian" checked /> 히스토그램에 중앙값선 표시</label>
+      </div>
+
+      <div class="btnrow" style="margin-top: 4px;">
+        <button class="primary" id="run">분석</button>
+        <button id="sample">샘플 채우기</button>
+      </div>
+
+      <button class="reset-btn" id="reset">초기화</button>
+    </aside>
+
+    <section class="stage">
+      <div id="meta" class="meta-line">CSV를 입력하고 <b>분석</b>을 누르세요</div>
+      <div id="summary" class="summary-grid">
+        <div class="empty">입력을 분석하면 요약 통계가 여기에 표시됩니다</div>
+      </div>
+      <div class="charts">
+        <div class="chart-box">
+          <h3>히스토그램 — 점수 분포</h3>
+          <p class="sub">x축: 점수 / y축: 학생 수 — 빨간선=평균, 파란점선=중앙값</p>
+          <canvas id="histCanvas"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>등급 분포</h3>
+          <p class="sub">A(90+) · B(80~89) · C(70~79) · D(60~69) · F(&lt;60) — 만점 기준 비율</p>
+          <canvas id="rankCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

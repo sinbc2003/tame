@@ -1,0 +1,59 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.polynomial-shape",
+  "name": "다항함수 그래프 개형 — 도함수와 함께",
+  "shortDescription": "삼차·사차함수 계수를 슬라이더로 조작, 도함수와 동시에 시각화",
+  "description": "미적분Ⅰ / 미분 / 그래프의 개형 단원 동기유발 시연. 위·아래 두 좌표평면을 분할하여 위에는 다항함수 f(x), 아래에는 도함수 f'(x)를 동시에 그린다. 차수 라디오(3차/4차)와 계수 a, b, c, d 슬라이더로 그래프가 실시간 변형되며, 극값(빨강 점)·도함수 영점(파랑 점)·증감 부호 띠(상단)를 자동 표시한다. 학생은 'f' 부호가 +로 바뀌는 곳에서 f가 극소가 되는' 1:1 대응을 시각으로 동기화하며, 같은 x축으로 두 그래프가 정렬되어 즉시 비교된다.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "다항함수",
+    "그래프개형",
+    "도함수",
+    "극값",
+    "증감",
+    "미분",
+    "미적분Ⅰ",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분Ⅰ",
+    "majorUnit": "미분",
+    "minorUnit": "그래프의 개형"
+  }
+}

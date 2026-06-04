@@ -18,7 +18,13 @@
       --sage: #6B7E4E;
       --soft: #B89A6F;
       --line: #1A1A1A;
-    }
+
+
+
+
+
+
+  }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; height: 100%;
@@ -278,23 +284,23 @@
 <div class="tabs" id="tabs">
 <button class="tab" data-pattern="0">
 <span class="num">PATTERN 01</span>
-<span class="frm">(a+b)²</span>
+<span class="frm">$(a+b)^2$</span>
 </button>
 <button class="tab" data-pattern="1">
 <span class="num">PATTERN 02</span>
-<span class="frm">(a−b)²</span>
+<span class="frm">$(a-b)^2$</span>
 </button>
 <button class="tab" data-pattern="2">
 <span class="num">PATTERN 03</span>
-<span class="frm">(a+b)(a−b)</span>
+<span class="frm">$(a+b)(a-b)$</span>
 </button>
 <button class="tab" data-pattern="3">
 <span class="num">PATTERN 04</span>
-<span class="frm">(x+a)(x+b)</span>
+<span class="frm">$(x+a)(x+b)$</span>
 </button>
 <button class="tab" data-pattern="4">
 <span class="num">PATTERN 05</span>
-<span class="frm">(a+b+c)²</span>
+<span class="frm">$(a+b+c)^2$</span>
 </button>
 </div>
 <div class="canvas-wrap ea-stage">
@@ -311,21 +317,21 @@
 <h2>변수</h2>
 <div class="slider-group">
 <div class="row">
-<span class="label">a</span>
+<span class="label">$a$</span>
 <span class="val" id="aVal">3</span>
 </div>
 <input id="a" max="10" min="1" step="1" type="range" value="3"/>
 </div>
 <div class="slider-group">
 <div class="row">
-<span class="label">b</span>
+<span class="label">$b$</span>
 <span class="val" id="bVal">5</span>
 </div>
 <input id="b" max="10" min="1" step="1" type="range" value="5"/>
 </div>
 <div class="slider-group" id="cGroup" style="display:none">
 <div class="row">
-<span class="label">c</span>
+<span class="label">$c$</span>
 <span class="val" id="cVal">2</span>
 </div>
 <input id="c" max="10" min="1" step="1" type="range" value="2"/>
@@ -345,9 +351,9 @@
 <div class="panel">
 <h2>색 영역</h2>
 <div class="legend">
-<div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>a²</span></div>
-<div class="item"><span class="swatch" style="background:var(--hot)"></span><span>2ab / ab</span></div>
-<div class="item"><span class="swatch" style="background:var(--sage)"></span><span>b²</span></div>
+<div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>$a^2$</span></div>
+<div class="item"><span class="swatch" style="background:var(--hot)"></span><span>$2ab / ab$</span></div>
+<div class="item"><span class="swatch" style="background:var(--sage)"></span><span>$b^2$</span></div>
 <div class="item"><span class="swatch" style="background:var(--soft)"></span><span>기타</span></div>
 </div>
 </div>

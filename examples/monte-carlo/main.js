@@ -49,24 +49,24 @@ const MODES = {
   coin: {
     title: "동전 던지기 — 앞면이 정말 절반 나올까?",
     name: "동전 던지기",
-    lead: "시행을 늘릴수록 앞면 비율이 0.5에 가까워지는지 직접 확인해 보세요.",
+    lead: "시행을 늘릴수록 앞면 비율이 $0.5$에 가까워지는지 직접 확인해 보세요.",
     twoRow: true,
   },
   dice: {
-    title: "주사위 던지기 — 각 눈이 1/6 가까이 나올까?",
+    title: "주사위 던지기 — 각 눈이 $\\frac{1}{6}$ 가까이 나올까?",
     name: "주사위 던지기",
-    lead: "1부터 6까지 각 눈의 빈도가 이론값 1/6 ≈ 0.1667에 수렴하는지 살펴보세요.",
+    lead: "1부터 6까지 각 눈의 빈도가 이론값 $\\frac{1}{6} \\approx 0.1667$에 수렴하는지 살펴보세요.",
     twoRow: true,
   },
   pi: {
-    title: "몬테카를로로 π를 추정한다",
-    name: "π 추정 (몬테카를로)",
-    lead: "1×1 정사각형에 무작위 점을 찍고 사분원 안에 들어간 비율 × 4 ≈ π. 점이 쌓일수록 추정값이 π에 다가갑니다.",
+    title: "몬테카를로로 $\\pi$를 추정한다",
+    name: "$\\pi$ 추정 (몬테카를로)",
+    lead: "$1\\times 1$ 정사각형에 무작위 점을 찍고 사분원 안에 들어간 비율 $\\times\\, 4 \\approx \\pi$. 점이 쌓일수록 추정값이 $\\pi$에 다가갑니다.",
     twoRow: false,
   },
 };
 
-let mode = "coin";
+let mode = "pi";
 
 const state = {
   coin: {
@@ -94,6 +94,48 @@ const state = {
 let autoOn = false;
 let rafId = null;
 let frameAcc = 0;
+let logXAxis = false;     // 시간그래프 x축 로그 스케일
+let soundOn = false;
+let audioCtx = null;
+
+// --- Sound (Web Audio API) ---
+function ensureAudio() {
+  if (!soundOn) return null;
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (_) { return null; }
+  }
+  return audioCtx;
+}
+
+function playClick(freq, dur) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq || 440, ctx.currentTime);
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.06));
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + (dur || 0.06) + 0.02);
+}
+
+// --- KaTeX rendering for $...$ tokens ---
+function renderTexInString(html) {
+  // 단순 토큰 치환 — $...$ 사이를 KaTeX 인라인으로
+  if (typeof window.katex === "undefined") return html;
+  return html.replace(/\$([^$]+)\$/g, (_, tex) => {
+    try {
+      return window.katex.renderToString(tex, { throwOnError: false, strict: "ignore" });
+    } catch (_) {
+      return tex;
+    }
+  });
+}
 
 function trialsPerFrame() {
   const v = parseInt(speedSlider.value, 10);
@@ -324,7 +366,7 @@ function renderCoinTime() {
   ctx.beginPath();
   for (let i = 0; i < s.history.length; i++) {
     const pt = s.history[i];
-    const px = x0 + (x1 - x0) * (pt.n / maxN);
+    const px = x0 + (x1 - x0) * mapXAxis(pt.n, maxN);
     const py = y0 + (y1 - y0) * pt.p;
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
@@ -334,7 +376,12 @@ function renderCoinTime() {
   ctx.fillStyle = COLORS.muted;
   ctx.font = "11px D2Coding, monospace";
   ctx.textAlign = "right";
-  ctx.fillText(`N = ${maxN}`, x1, y0 + 16);
+  ctx.fillText(`N = ${maxN}${logXAxis ? " (log x)" : ""}`, x1, y0 + 16);
+}
+
+function mapXAxis(n, maxN) {
+  if (!logXAxis || maxN <= 1) return n / maxN;
+  return Math.log(n + 1) / Math.log(maxN + 1);
 }
 
 function renderDiceBars() {
@@ -405,7 +452,7 @@ function renderDiceTime() {
     ctx.beginPath();
     for (let i = 0; i < s.history.length; i++) {
       const pt = s.history[i];
-      const px = x0 + (x1 - x0) * (pt.n / maxN);
+      const px = x0 + (x1 - x0) * mapXAxis(pt.n, maxN);
       const py = y0 + (y1 - y0) * (pt.p[face] / yMax);
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
@@ -527,7 +574,7 @@ function renderPi() {
     ctx.beginPath();
     for (let i = 0; i < s.history.length; i++) {
       const pt = s.history[i];
-      const px = gx0 + (gx1 - gx0) * (pt.n / maxN);
+      const px = gx0 + (gx1 - gx0) * mapXAxis(pt.n, maxN);
       let v = pt.est;
       if (v < yMin) v = yMin;
       if (v > yMax) v = yMax;
@@ -550,21 +597,24 @@ function renderPi() {
 }
 
 // --- Stats panel ---
+function setStatsHtml(html) {
+  statsEl.innerHTML = renderTexInString(html);
+}
 function renderStats() {
   if (mode === "coin") {
     const s = state.coin;
     const r0 = s.n > 0 ? s.counts[0] / s.n : 0;
     const r1 = s.n > 0 ? s.counts[1] / s.n : 0;
     const err = s.n > 0 ? Math.abs(r0 - 0.5) : 0;
-    statsEl.innerHTML = `
+    setStatsHtml(`
       <div class="row"><span class="k">총 시행</span><span class="v">${s.n.toLocaleString()}</span></div>
       <hr>
       <div class="row"><span class="k">앞면 (H)</span><span class="v">${s.counts[0].toLocaleString()}</span></div>
       <div class="row"><span class="k">앞면 비율</span><span class="v acc">${r0.toFixed(6)}</span></div>
       <div class="row"><span class="k">뒷면 비율</span><span class="v">${r1.toFixed(6)}</span></div>
       <hr>
-      <div class="row"><span class="k">|p − 0.5|</span><span class="v suc">${err.toFixed(6)}</span></div>
-    `;
+      <div class="row"><span class="k">$|p - 0.5|$</span><span class="v suc">${err.toFixed(6)}</span></div>
+    `);
   } else if (mode === "dice") {
     const s = state.dice;
     let lines = `<div class="row"><span class="k">총 시행</span><span class="v">${s.n.toLocaleString()}</span></div><hr>`;
@@ -576,19 +626,19 @@ function renderStats() {
       lines += `<div class="row"><span class="k">눈 ${i + 1}</span><span class="v">${r.toFixed(4)} (${s.counts[i]})</span></div>`;
     }
     lines += `<hr><div class="row"><span class="k">최대 오차</span><span class="v suc">${s.n > 0 ? maxErr.toFixed(6) : "—"}</span></div>`;
-    statsEl.innerHTML = lines;
+    setStatsHtml(lines);
   } else if (mode === "pi") {
     const s = state.pi;
     const est = s.n > 0 ? (s.inside / s.n) * 4 : 0;
     const err = s.n > 0 ? Math.abs(est - Math.PI) : 0;
-    statsEl.innerHTML = `
+    setStatsHtml(`
       <div class="row"><span class="k">총 시행</span><span class="v">${s.n.toLocaleString()}</span></div>
       <div class="row"><span class="k">사분원 안</span><span class="v">${s.inside.toLocaleString()}</span></div>
       <hr>
-      <div class="row"><span class="k">추정 π</span><span class="v acc">${s.n > 0 ? est.toFixed(6) : "—"}</span></div>
-      <div class="row"><span class="k">실제 π</span><span class="v">${Math.PI.toFixed(6)}</span></div>
+      <div class="row"><span class="k">추정 $\\pi$</span><span class="v acc">${s.n > 0 ? est.toFixed(6) : "—"}</span></div>
+      <div class="row"><span class="k">실제 $\\pi$</span><span class="v">${Math.PI.toFixed(6)}</span></div>
       <div class="row"><span class="k">오차</span><span class="v suc">${s.n > 0 ? err.toFixed(6) : "—"}</span></div>
-    `;
+    `);
   }
   totalNEl.textContent = state[mode].n.toLocaleString();
 }
@@ -681,11 +731,35 @@ addBtns.forEach((b) => {
   b.addEventListener("click", () => {
     const k = parseInt(b.dataset.add, 10);
     addTrials(k);
+    // 클릭 효과음 (모드별 다른 소리)
+    if (mode === "coin") playClick(660, 0.04);
+    else if (mode === "dice") playClick(440 + Math.random() * 200, 0.05);
+    else if (mode === "pi") playClick(880, 0.03);
   });
 });
 
+const logXToggle = document.getElementById("logXToggle");
+if (logXToggle) {
+  logXToggle.addEventListener("change", () => {
+    logXAxis = logXToggle.checked;
+    render();
+  });
+}
+const soundToggle = document.getElementById("soundToggle");
+if (soundToggle) {
+  soundToggle.addEventListener("change", () => {
+    soundOn = soundToggle.checked;
+    if (soundOn) ensureAudio(); // 사용자 제스처 후 오디오 컨텍스트 시작
+  });
+}
+
 speedSlider.addEventListener("input", () => {
   speedVal.textContent = speedLabel();
+  // 슬라이더 조작만으로도 즉시 표본 추가 → 시각적 변화 보장
+  // (자동 시행이 꺼진 상태일 때 한정. 자동 중에는 루프가 처리)
+  if (!autoOn) {
+    addTrials(Math.max(1, Math.round(parseInt(speedSlider.value, 10) / 30)));
+  }
 });
 
 autoBtn.addEventListener("click", toggleAuto);
@@ -723,6 +797,11 @@ async function init() {
     } catch {}
   }
   switchMode(mode);
+  // π 모드 첫 표시: 빈 정사각형 대신 즉시 표본을 시드 → 점 분포 시각화 명확
+  if (mode === "pi" && state.pi.n === 0) {
+    trialPi(200);
+    render();
+  }
 }
 
 if (window.tame && window.tame.events) {
@@ -733,3 +812,16 @@ if (window.tame && window.tame.events) {
 }
 
 init();
+
+// 캔버스 리사이즈 자동 재렌더 (P2 패치)
+(function(){
+  try {
+    const __cs = document.querySelectorAll('canvas');
+    if (typeof ResizeObserver === 'undefined' || !__cs.length) return;
+    const __redraw = () => {
+      try { if (typeof render === 'function') render(); else if (typeof draw === 'function') draw(); else if (typeof redraw === 'function') redraw(); } catch (_) {}
+    };
+    const __ro = new ResizeObserver(__redraw);
+    __cs.forEach(c => __ro.observe(c));
+  } catch (_) {}
+})();

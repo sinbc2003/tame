@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>행렬 연산 시뮬레이터</title>
+  <link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+  <script defer src=".tame-vendor/katex/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --grid: #E2E8F0; /* added by P2 patch */
+      --axis: #475569; /* added by P2 patch */
+      --base: #94A3B8; /* added by P2 patch */
+  }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .matrix-input { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .matrix-input input { padding: 8px; border: 1px solid var(--border); border-radius: 4px; text-align: center; font-family: 'D2Coding', monospace; font-size: 14px; background: var(--surface-2); color: var(--ink); }
+    .matrix-input input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .label-row { font-family: 'D2Coding', monospace; color: var(--curve); font-weight: 600; margin: 6px 0 4px; }
+    .op-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin: 12px 0; }
+    .op-row label { display: flex; align-items: center; justify-content: center; padding: 9px 4px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; background: var(--surface-2); font-weight: 600; font-size: 14px; }
+    .op-row input[type="radio"] { display: none; }
+    .op-row input[type="radio"]:checked + span { color: var(--accent); }
+    .op-row label:has(input:checked) { background: rgba(199,93,44,0.15); border-color: var(--accent); }
+    .scalar-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px; color: var(--muted); }
+    .scalar-row input { width: 60px; padding: 6px; text-align: center; font-family: 'D2Coding', monospace; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2); color: var(--ink); }
+    .row-btn { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .row-btn button { padding: 9px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: white; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; }
+    .row-btn button.secondary { background: var(--surface-2); color: var(--ink); border-color: var(--border); }
+    .row-btn button:hover:not(:disabled) { filter: brightness(1.05); }
+    .row-btn button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stage-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    .stage-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+    .matrix { display: grid; grid-template-columns: 80px 80px; gap: 4px; padding: 8px; background: var(--surface-2); border: 2px solid var(--curve); border-radius: 8px; position: relative; }
+    .matrix .cell { padding: 16px 4px; text-align: center; background: var(--surface); border-radius: 4px; font-family: 'D2Coding', monospace; font-size: 18px; color: var(--ink); transition: background 0.25s, color 0.25s; }
+    .matrix .cell.hilite-row { background: rgba(199,93,44,0.25); color: var(--accent); font-weight: 700; }
+    .matrix .cell.hilite-col { background: rgba(212,163,92,0.30); color: var(--curve); font-weight: 700; }
+    .matrix .cell.hilite-result { background: rgba(107,126,78,0.25); color: var(--success); font-weight: 700; }
+    .matrix .cell.empty { color: var(--muted); }
+    .matrix-label { position: absolute; top: -22px; left: 4px; font-weight: 700; color: var(--curve); font-size: 14px; font-family: 'D2Coding', monospace; }
+    .op-symbol { font-size: 32px; color: var(--accent); font-weight: 700; }
+    .step-info { padding: 10px 16px; background: var(--surface-2); border-radius: 6px; font-family: 'D2Coding', monospace; font-size: 13px; color: var(--curve); min-height: 20px; max-width: 700px; text-align: center; }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">행렬 연산 시뮬레이터</h1>
+      <span class="tier-badge">Tier 3 · 기본수학1</span>
+      <span style="color:var(--muted); font-size:12px;">$2\times 2$ 행렬의 $+,\, -,\, k\times,\, \times$</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>행렬 A</h3>
+        <div class="matrix-input">
+          <input type="number" data-mat="A" data-i="0" data-j="0" value="1" min="-9" max="9" step="1" />
+          <input type="number" data-mat="A" data-i="0" data-j="1" value="2" min="-9" max="9" step="1" />
+          <input type="number" data-mat="A" data-i="1" data-j="0" value="3" min="-9" max="9" step="1" />
+          <input type="number" data-mat="A" data-i="1" data-j="1" value="4" min="-9" max="9" step="1" />
+        </div>
+
+        <h3>행렬 B</h3>
+        <div class="matrix-input">
+          <input type="number" data-mat="B" data-i="0" data-j="0" value="2" min="-9" max="9" step="1" />
+          <input type="number" data-mat="B" data-i="0" data-j="1" value="0" min="-9" max="9" step="1" />
+          <input type="number" data-mat="B" data-i="1" data-j="0" value="1" min="-9" max="9" step="1" />
+          <input type="number" data-mat="B" data-i="1" data-j="1" value="-1" min="-9" max="9" step="1" />
+        </div>
+
+        <h3>연산</h3>
+        <div class="op-row">
+          <label><input type="radio" name="op" value="add" checked /><span>$A+B$</span></label>
+          <label><input type="radio" name="op" value="sub" /><span>$A-B$</span></label>
+          <label><input type="radio" name="op" value="scalar" /><span>$k\cdot A$</span></label>
+          <label><input type="radio" name="op" value="mul" /><span>$A\cdot B$</span></label>
+        </div>
+
+        <div class="scalar-row" id="scalar-row" style="display:none;">
+          <span>$k =$</span>
+          <input type="number" id="scalar-k" value="2" min="-9" max="9" step="1" />
+        </div>
+
+        <div class="row-btn">
+          <button id="compute">결과 보기</button>
+          <button id="step" class="secondary">곱셈 단계</button>
+          <button id="reset" class="secondary">초기화</button>
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="step-info" id="step-info">두 행렬을 입력하고 연산을 선택하세요.</div>
+        <svg id="mro-svg-viz" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid meet"
+             style="display:block;width:100%;max-width:600px;height:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:8px"
+             aria-label="행렬 연산 색상 시각화"></svg>
+        <div class="stage-row">
+          <div class="matrix" id="matA">
+            <span class="matrix-label">A</span>
+            <div class="cell" data-mat="A" data-i="0" data-j="0">1</div>
+            <div class="cell" data-mat="A" data-i="0" data-j="1">2</div>
+            <div class="cell" data-mat="A" data-i="1" data-j="0">3</div>
+            <div class="cell" data-mat="A" data-i="1" data-j="1">4</div>
+          </div>
+          <div class="op-symbol" id="op-symbol">+</div>
+          <div class="matrix" id="matB">
+            <span class="matrix-label">B</span>
+            <div class="cell" data-mat="B" data-i="0" data-j="0">2</div>
+            <div class="cell" data-mat="B" data-i="0" data-j="1">0</div>
+            <div class="cell" data-mat="B" data-i="1" data-j="0">1</div>
+            <div class="cell" data-mat="B" data-i="1" data-j="1">-1</div>
+          </div>
+          <div class="op-symbol">=</div>
+          <div class="matrix" id="matR">
+            <span class="matrix-label">결과</span>
+            <div class="cell empty" data-mat="R" data-i="0" data-j="0">·</div>
+            <div class="cell empty" data-mat="R" data-i="0" data-j="1">·</div>
+            <div class="cell empty" data-mat="R" data-i="1" data-j="0">·</div>
+            <div class="cell empty" data-mat="R" data-i="1" data-j="1">·</div>
+          </div>
+        </div>
+        <div id="resultFormula" style="margin-top:14px; padding:10px 14px; background:var(--surface-2); border-radius:6px; min-height:34px; font-size:14px; text-align:center; color:var(--curve);"></div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">기본수학1 · 행렬의 연산</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

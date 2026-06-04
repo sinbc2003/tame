@@ -21,6 +21,17 @@
       --sage: #6B7E4E;
       --soft: #B89A6F;
       --warn: #C75D2C;
+    
+      /* F3 design tokens (group-wide standard, additive) */
+          --bg: var(--bg, #FAFBFD);
+          --ink: var(--ink, #0F172A);
+          --muted: var(--muted, #64748B);
+          --accent: var(--accent, #C9302C);
+          --primary: var(--primary, #1F3A5F);
+          --grid: var(--grid, #E2E8F0);
+          --axis: var(--axis, #475569);
+          --curve: var(--curve, #1F3A5F);
+          --base: var(--base, #94A3B8);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -428,7 +439,7 @@
       <span class="pill mustard">EDUSHIN · TIER1</span>
       <h1 class="ea-title">일차부등식 — 해는 영역으로</h1>
       <span class="pill" id="modePill">단일 부등식</span>
-      <span class="keyhint">1·2·3 모드 / ←→ a / ↑↓ b / R 리셋</span>
+      <span class="keyhint">1·2·3 모드 / ←→ $a$ / ↑↓ $b$ / R 리셋</span>
     </header>
 
     <main class="ea-body">
@@ -454,21 +465,21 @@
           <div id="sliderArea">
             <div class="slider-group" id="grpA">
               <div class="row">
-                <span class="label">a <sub>x의 계수</sub></span>
-                <span class="val" id="aVal">2</span>
+                <span class="label">$a$ <sub>$x$의 계수</sub></span>
+                <span class="val" id="aVal">-3</span>
               </div>
-              <input type="range" id="aSlider" min="-5" max="5" step="1" value="2" />
+              <input type="range" id="aSlider" min="-5" max="5" step="1" value="-3" data-f3="aslider" />
             </div>
             <div class="slider-group" id="grpB">
               <div class="row">
-                <span class="label">b <sub>상수항</sub></span>
+                <span class="label">$b$ <sub>상수항</sub></span>
                 <span class="val" id="bVal">3</span>
               </div>
               <input type="range" id="bSlider" min="-10" max="10" step="1" value="3" />
             </div>
             <div class="slider-group" id="grpC">
               <div class="row">
-                <span class="label">c <sub>우변</sub></span>
+                <span class="label">$c$ <sub>우변</sub></span>
                 <span class="val" id="cVal">7</span>
               </div>
               <input type="range" id="cSlider" min="-10" max="10" step="1" value="7" />
@@ -488,21 +499,21 @@
               <div class="legend-line">두 번째 부등식 (연립)</div>
               <div class="slider-group" id="grpA2">
                 <div class="row">
-                  <span class="label">a₂</span>
+                  <span class="label">$a_2$</span>
                   <span class="val" id="a2Val">-1</span>
                 </div>
                 <input type="range" id="a2Slider" min="-5" max="5" step="1" value="-1" />
               </div>
               <div class="slider-group" id="grpB2">
                 <div class="row">
-                  <span class="label">b₂</span>
+                  <span class="label">$b_2$</span>
                   <span class="val" id="b2Val">2</span>
                 </div>
                 <input type="range" id="b2Slider" min="-10" max="10" step="1" value="2" />
               </div>
               <div class="slider-group" id="grpC2">
                 <div class="row">
-                  <span class="label">c₂</span>
+                  <span class="label">$c_2$</span>
                   <span class="val" id="c2Val">-3</span>
                 </div>
                 <input type="range" id="c2Slider" min="-10" max="10" step="1" value="-3" />
@@ -526,9 +537,23 @@
             </div>
             <div class="prob-text" id="probText"></div>
             <div class="prob-soln" id="probSoln"></div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button class="toggle-btn" id="probStepBtn">다음 단계 ▸</button>
+              <button class="toggle-btn" id="probStepResetBtn">단계 초기화</button>
+            </div>
           </div>
 
           <button class="toggle-btn on" id="stepToggle">단계별 풀이: ON</button>
+
+          <!-- 부등호 뒤집힘 애니메이션 -->
+          <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--hint);">
+            <div class="row" style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;">
+              <span class="label" style="font-family:D2Coding,monospace; font-size:11px; letter-spacing:0.04em; color:var(--line);">뒤집힘 지속</span>
+              <span class="val" id="flipDurVal" style="font-family:D2Coding,monospace; font-size:13px; color:var(--accent); font-weight:800;">800 ms</span>
+            </div>
+            <input type="range" id="flipDurSlider" min="200" max="3000" step="100" value="800" />
+            <button class="toggle-btn" id="flipPlayBtn" style="margin-top:4px;">▶ 뒤집힘 재생</button>
+          </div>
         </div>
 
         <!-- Properties -->

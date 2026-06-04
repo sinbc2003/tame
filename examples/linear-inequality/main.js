@@ -26,11 +26,14 @@ const COLOR = {
 const state = {
   mode: 0,          // 0=single, 1=system, 2=problem
   // primary inequality:  a*x + b  OP  c
-  a: 2, b: 3, c: 7, op: "le",   // ≤
+  a: -3, b: 3, c: 7, op: "le" /* F3:default-a */,   // ≤
   // secondary inequality (system mode): a2*x + b2  OP2  c2
   a2: -1, b2: 2, c2: -3, op2: "le",
   showSteps: true,
   problemIdx: 0,
+  flipDurMs: 800,   // 부등호 뒤집힘 애니메이션 지속시간 (ms)
+  flipPlayingUntil: 0, // performance.now() 기준
+  problemStep: 0,    // 활용 문제 모드: 단계별 공개 (0 = 미공개, n = n단계까지)
 };
 
 // ---------- problems ----------
@@ -468,10 +471,24 @@ function drawFlipBadge(layout) {
   const showFlip = (mode === 0 || mode === 2) && a < 0 && state.showSteps;
   if (!showFlip) return;
 
+  // 재생 중이면 펄스, 아니면 정적 표시
+  const now = (typeof performance !== "undefined") ? performance.now() : Date.now();
+  const playing = state.flipPlayingUntil > now;
+  let scale = 1;
+  if (playing && state.flipDurMs > 0) {
+    const t = 1 - (state.flipPlayingUntil - now) / state.flipDurMs;
+    // 0→1→0 펄스 (sin)
+    scale = 1 + 0.18 * Math.sin(Math.PI * t);
+    markDirty(); // 다음 프레임 계속 그림
+  }
+
   const cx = layout.w / 2;
   const cy = layout.h * 0.30;
 
   // chip
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
   ctx.fillStyle = COLOR.warn;
   ctx.strokeStyle = COLOR.line;
   ctx.lineWidth = 1.5;
@@ -480,33 +497,79 @@ function drawFlipBadge(layout) {
   const tw = ctx.measureText(txt).width;
   const padW = 12, padH = 6;
   const bw = tw + padW * 2, bh = 22 + padH * 2;
-  const bx = cx - bw / 2, by = cy - bh / 2;
+  const bx = -bw / 2, by = -bh / 2;
   roundRect(ctx, bx, by, bw, bh, 6);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = COLOR.board;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(txt, cx, cy);
+  ctx.fillText(txt, 0, 0);
+  ctx.restore();
 
-  // arrow
+  // arrow (chip 아래쪽)
+  const arrowTop = cy + (bh / 2) * scale + 4;
+  const arrowBot = arrowTop + 26;
   ctx.strokeStyle = COLOR.warn;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx, by + bh + 4);
-  ctx.lineTo(cx, by + bh + 30);
+  ctx.moveTo(cx, arrowTop);
+  ctx.lineTo(cx, arrowBot);
   ctx.stroke();
   ctx.fillStyle = COLOR.warn;
   ctx.beginPath();
-  ctx.moveTo(cx, by + bh + 38);
-  ctx.lineTo(cx - 6, by + bh + 30);
-  ctx.lineTo(cx + 6, by + bh + 30);
+  ctx.moveTo(cx, arrowBot + 8);
+  ctx.lineTo(cx - 6, arrowBot);
+  ctx.lineTo(cx + 6, arrowBot);
   ctx.closePath();
   ctx.fill();
 }
 
 function opSym(op) {
   return { le: "≤", lt: "<", ge: "≥", gt: ">" }[op];
+}
+
+function drawEdgeCaseBanner(layout, sol) {
+  const cx = layout.w / 2;
+  const cy = layout.h - 30;
+  let txt;
+  if (sol && sol.all) txt = "a = 0 → 모든 실수가 해 (항상 참)";
+  else if (sol && sol.empty) txt = "a = 0 → 해 없음 (항상 거짓)";
+  else txt = "a = 0 → 부등식이 항상 참 또는 거짓";
+  ctx.fillStyle = "rgba(199,93,44,0.16)";
+  ctx.strokeStyle = COLOR.warn;
+  ctx.lineWidth = 1.4;
+  ctx.font = "700 13px Pretendard, sans-serif";
+  const tw = ctx.measureText(txt).width;
+  const bw = tw + 24, bh = 26;
+  const bx = cx - bw / 2, by = cy - bh / 2;
+  roundRect(ctx, bx, by, bw, bh, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = COLOR.warn;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(txt, cx, cy);
+}
+
+function drawEmptyIntersectionBanner(layout) {
+  const cx = layout.w / 2;
+  const cy = layout.yLine + 60;
+  const txt = "두 부등식의 공통 영역이 없습니다 (해 없음)";
+  ctx.fillStyle = "rgba(199,93,44,0.16)";
+  ctx.strokeStyle = COLOR.warn;
+  ctx.lineWidth = 1.4;
+  ctx.font = "700 13px Pretendard, sans-serif";
+  const tw = ctx.measureText(txt).width;
+  const bw = tw + 24, bh = 28;
+  const bx = cx - bw / 2, by = cy - bh / 2;
+  roundRect(ctx, bx, by, bw, bh, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = COLOR.warn;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(txt, cx, cy);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -565,6 +628,10 @@ function render() {
     });
     drawCurrentIneqOverlay(layout);
     drawFlipBadge(layout);
+    // a=0 엣지케이스 안내
+    if (state.a === 0) {
+      drawEdgeCaseBanner(layout, sol);
+    }
   } else if (state.mode === 1) {
     // System: two bands + intersection
     const s1 = solve(state.a, state.b, state.c, state.op);
@@ -591,6 +658,13 @@ function render() {
       label: "교집합 (연립의 해)",
     });
     drawCurrentIneqOverlay(layout);
+    // 교집합 공집합 시 명시적 피드백
+    if (inter.empty) {
+      drawEmptyIntersectionBanner(layout);
+    }
+    if (state.a === 0 || state.a2 === 0) {
+      drawEdgeCaseBanner(layout, null);
+    }
   } else if (state.mode === 2) {
     // Problem
     const p = PROBLEMS[state.problemIdx];
@@ -775,7 +849,8 @@ function renderSteps() {
     stepTrace.appendChild(line);
   } else if (state.mode === 2) {
     const p = PROBLEMS[state.problemIdx];
-    p.steps.forEach((s, i) => {
+    const limit = state.problemStep > 0 ? state.problemStep : p.steps.length;
+    p.steps.slice(0, limit).forEach((s, i) => {
       const line = document.createElement("div");
       const isFlip = p.flip && /방향/.test(s);
       line.className = "step-line" + (isFlip ? " flip" : "");
@@ -791,6 +866,13 @@ function renderSteps() {
       line.appendChild(op); line.appendChild(eq);
       stepTrace.appendChild(line);
     });
+    // 단계 공개 안내
+    if (state.problemStep < p.steps.length) {
+      const hint = document.createElement("div");
+      hint.style.cssText = "color:var(--hint); font-size:11px; padding:4px 6px; font-family:'D2Coding', monospace;";
+      hint.textContent = `다음 단계 공개 (${state.problemStep}/${p.steps.length}) — 우측 [다음 단계] 버튼`;
+      stepTrace.appendChild(hint);
+    }
   }
 }
 
@@ -836,7 +918,15 @@ function refresh() {
 
 // ---------- input ----------
 
-aSlider.addEventListener("input", () => { state.a = parseInt(aSlider.value, 10); refresh(); });
+aSlider.addEventListener("input", () => {
+  const prev = state.a;
+  state.a = parseInt(aSlider.value, 10);
+  // 부호가 바뀌면 (양수↔음수) 자동 재생
+  if (Math.sign(prev) !== Math.sign(state.a) && state.a !== 0 && prev !== 0) {
+    triggerFlipAnim();
+  }
+  refresh();
+});
 bSlider.addEventListener("input", () => { state.b = parseInt(bSlider.value, 10); refresh(); });
 cSlider.addEventListener("input", () => { state.c = parseInt(cSlider.value, 10); refresh(); });
 a2Slider.addEventListener("input", () => { state.a2 = parseInt(a2Slider.value, 10); refresh(); });
@@ -867,6 +957,7 @@ probRadio.addEventListener("click", (e) => {
   const btn = e.target.closest(".prob-btn");
   if (!btn) return;
   state.problemIdx = parseInt(btn.dataset.prob, 10);
+  state.problemStep = 0; // 새 문제 선택 시 단계 초기화
   refresh();
 });
 
@@ -878,6 +969,44 @@ stepToggle.addEventListener("click", () => {
 });
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function triggerFlipAnim() {
+  const now = (typeof performance !== "undefined") ? performance.now() : Date.now();
+  state.flipPlayingUntil = now + state.flipDurMs;
+  markDirty();
+}
+
+// 재생 / 단계공개 / 지속시간 슬라이더 옵션 DOM 훅
+const flipPlayBtn = document.getElementById("flipPlayBtn");
+const flipDurSlider = document.getElementById("flipDurSlider");
+const flipDurVal = document.getElementById("flipDurVal");
+const probStepBtn = document.getElementById("probStepBtn");
+const probStepResetBtn = document.getElementById("probStepResetBtn");
+
+if (flipPlayBtn) {
+  flipPlayBtn.addEventListener("click", () => triggerFlipAnim());
+}
+if (flipDurSlider) {
+  flipDurSlider.addEventListener("input", () => {
+    state.flipDurMs = parseInt(flipDurSlider.value, 10);
+    if (flipDurVal) flipDurVal.textContent = `${state.flipDurMs} ms`;
+  });
+}
+if (probStepBtn) {
+  probStepBtn.addEventListener("click", () => {
+    const p = PROBLEMS[state.problemIdx];
+    if (state.problemStep < p.steps.length) {
+      state.problemStep++;
+      renderSteps();
+    }
+  });
+}
+if (probStepResetBtn) {
+  probStepResetBtn.addEventListener("click", () => {
+    state.problemStep = 0;
+    renderSteps();
+  });
+}
 
 // keyboard
 window.addEventListener("keydown", (e) => {
@@ -908,7 +1037,7 @@ window.addEventListener("resize", markDirty);
 // ---------- storage ----------
 
 async function saveState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame?.storage) return;
   try {
     await window.tame.storage.set("state", {
       mode: state.mode,
@@ -921,7 +1050,7 @@ async function saveState() {
 }
 
 async function loadState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame?.storage) return;
   try {
     const s = await window.tame.storage.get("state");
     if (!s || typeof s !== "object") return;

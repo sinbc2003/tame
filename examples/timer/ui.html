@@ -10,6 +10,13 @@
       --fg: #F8FAFC;
       --accent: #F97316;
       --muted: #94A3B8;
+    
+      --ink: #0F172A;
+      --primary: #1F3A5F;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -79,7 +86,10 @@
 </head>
 <body>
 <div class="root ea-root"><header class="ea-header"><h1 class="ea-title">수업 타이머</h1></header>
-<div class="display ea-stage" id="display">05:00</div>
+<div class="visual-wrap" style="position:relative; width:min(58vh, 70vw); aspect-ratio:1/1; max-width:520px;">
+  <canvas id="ringCanvas" style="position:absolute; inset:0; width:100%; height:100%;"></canvas>
+  <div class="display ea-stage" id="display" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; font-size:clamp(56px, 12vh, 110px);">05:00</div>
+</div>
 <div class="label" id="label">대기</div>
 <div class="controls ea-controls">
 <button class="primary" id="startStop">시작</button>

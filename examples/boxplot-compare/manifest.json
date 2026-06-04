@@ -1,0 +1,84 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.boxplot-compare",
+  "name": "상자그림 비교 — 두 집단의 분포",
+  "shortDescription": "두 집단의 데이터를 같은 축에 상자그림으로 그려 중앙값·사분위수·이상치를 한눈에 비교",
+  "description": "두 집단의 분포를 같은 수평축 위·아래로 상자그림으로 그려 비교하는 데모. 점플롯 위에 상자가 단계별(정렬 → 중앙값 → Q1·Q3 → 수염 → 이상치)로 생성되는 과정을 애니메이션으로 보여준다. 프리셋(키, 시험점수, 통학시간) 또는 직접 입력 가능. 이상치 = Q1−1.5·IQR 미만 / Q3+1.5·IQR 초과로 자동 표시.\n\n적용 단원: 중3 자료의 정리와 해석 / 상자그림.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "상자그림",
+    "사분위수",
+    "이상치",
+    "통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 660,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "자료의 정리와 해석",
+    "minorUnit": "상자그림",
+    "grade": 3
+  },
+  "achievementStandards": [
+    {
+      "code": "9수04-08",
+      "text": "상자그림을 다룰 때는 두 집단의 분포를 비교하고 해석하는 활동에 중점을 두고, 이를 통해 상자그림의 유용성을 인식하게 한다.",
+      "domain": "자료와 가능성",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "두 집단을 같은 축에 상자그림으로 그려 사분위·이상치를 비교하는 도구로 본 기준의 활동과 일치."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수04-07",
+      "text": "분산과 표준편차를 구하고 자료의 분포를 설명할 수 있다.",
+      "domain": "자료와 가능성",
+      "subject": "수학",
+      "level": "middle",
+      "rationale": "분산·표준편차로 분포를 설명하는 단원과 보완적으로 활용 가능."
+    }
+  ]
+}

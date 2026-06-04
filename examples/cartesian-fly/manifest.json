@@ -55,8 +55,29 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "좌표평면과 그래프",
-    "minorUnit": "좌표평면",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "변화와 관계",
+    "minorUnit": "좌표평면과 그래프",
+    "subUnit": "좌표평면의 도입",
+    "grade": "중1"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-05",
+      "text": "실생활에서 좌표가 사용되는 예를 찾아보고 이를 수직선과 좌표평면 위에 표현해 보며, 그 유용성과 편리함을 인식하게 한다.",
+      "domain": "변화와 관계",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "데카르트의 파리 일화로 두 거리(좌표) 표현의 유용성을 발견하게 하는 도입 시연."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수02-06",
+      "text": "다양한 상황을 그래프로 나타내어 증가와 감소, 주기적 변화 등 변화 상태를 쉽게 파악할 수 있게 한다.",
+      "rationale": "좌표평면 사용의 후속 단계 보조."
+    }
+  ],
+  "curriculumRemappingNotes": "기존 majorUnit='좌표평면과 그래프'를 영역명 '변화와 관계'로 정정, minorUnit으로 좌표평면과 그래프를 둠. 초등 단계는 6수02 영역에 좌표 직접 성취기준이 없으므로 elementary 매핑은 권장하지 않음."
 }

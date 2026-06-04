@@ -21,12 +21,21 @@
     --accent-soft: #D4A35C;
     --sage: #6B7E4E;
     --warn: #C75D2C;
+    /* === Design-token alias (9 standard) === */
+    --primary: #1F3A5F;
+    --axis: #475569;
+    --curve: #B85A2C;
+    --base: #94A3B8;
+    --series-1: #1F3A5F;
+    --series-2: #B85A2C;
+    --series-3: #6B7E4E;
+    --series-4: #B45309;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; height: 100%;
     color: var(--ink);
-    font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace, sans-serif;
     font-size: 13px;
     -webkit-font-smoothing: antialiased;
     background-color: var(--paper);
@@ -578,19 +587,19 @@
     <div id="stageContent"></div>
 
     <div class="syn-banner" id="synBanner" style="display:none;">
-      <div class="item"><span class="lbl">f(x)</span><span class="val mono" id="curFx">—</span></div>
-      <div class="item"><span class="lbl">나누는 식</span><span class="val mono" id="curDivisor">x − a</span></div>
-      <div class="item"><span class="lbl">몫 Q(x)</span><span class="val mono" id="curQuot">—</span></div>
-      <div class="item"><span class="lbl">나머지 R</span><span class="val mono" id="curRem">—</span></div>
+      <div class="item"><span class="lbl">$f(x)$</span><span class="val mono" id="curFx">—</span></div>
+      <div class="item"><span class="lbl">나누는 식</span><span class="val mono" id="curDivisor">$x - a$</span></div>
+      <div class="item"><span class="lbl">몫 $Q(x)$</span><span class="val mono" id="curQuot">—</span></div>
+      <div class="item"><span class="lbl">나머지 $R$</span><span class="val mono" id="curRem">—</span></div>
     </div>
   </section>
 
   <aside class="controls ea-controls" id="controls">
     <div class="ctrl-group">
-      <span class="lbl">차수 (n)</span>
+      <span class="lbl">차수 ($n$)</span>
       <div class="slider-row">
         <div class="vrow">
-          <span class="label">deg f(x)</span>
+          <span class="label">$\deg f(x)$</span>
           <span class="v" id="degVal">3</span>
         </div>
         <input id="degSlider" type="range" min="2" max="5" step="1" value="3" />
@@ -603,10 +612,10 @@
     </div>
 
     <div class="ctrl-group">
-      <span class="lbl">나누는 식의 a (x − a)</span>
+      <span class="lbl">나누는 식의 $a$ ($x - a$)</span>
       <div class="slider-row">
         <div class="vrow">
-          <span class="label">a</span>
+          <span class="label">$a$</span>
           <span class="v" id="aVal">2</span>
         </div>
         <input id="aSlider" type="range" min="-10" max="10" step="0.5" value="2" />
@@ -616,10 +625,10 @@
     <div class="ctrl-group">
       <span class="lbl">예시 다항식</span>
       <div class="preset-row" id="presetRow">
-        <button class="preset-btn" data-preset="0">x³−6x²+11x−6</button>
-        <button class="preset-btn" data-preset="1">x³−7x+6</button>
-        <button class="preset-btn" data-preset="2">2x³+3x²−8x+3</button>
-        <button class="preset-btn" data-preset="3">x⁴−10x²+9</button>
+        <button class="preset-btn" data-preset="0">$x^3-6x^2+11x-6$</button>
+        <button class="preset-btn" data-preset="1">$x^3-7x+6$</button>
+        <button class="preset-btn" data-preset="2">$2x^3+3x^2-8x+3$</button>
+        <button class="preset-btn" data-preset="3">$x^4-10x^2+9$</button>
       </div>
     </div>
 

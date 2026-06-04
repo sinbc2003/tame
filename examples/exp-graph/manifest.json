@@ -5,7 +5,7 @@
   "name": "지수함수 — y = a·b^x 변환",
   "shortDescription": "y = a·b^(x−p) + q의 a·b·p·q를 슬라이더로 조작하며 지수함수의 형태·점근선·대칭을 시연",
   "description": "교사가 수업 중에 띄워놓고 a, b, p, q 네 변수를 직접 움직이며 지수함수의 그래프 변환을 시연하기 위한 도구다. 기준 곡선 y = b^x를 회색으로 함께 띄워 비교하고, b ↔ 1/b 버튼으로 y축 대칭이 어떻게 일어나는지 즉시 보여준다. 점근선 y = q를 빨간 점선으로 표시해 평행이동 q의 의미를 가시화한다.\n\n적용 단원: 고교 대수 / 지수함수와 로그함수 / 지수함수 — 그래프의 형태와 평행이동 시연.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -56,7 +56,38 @@
     "version": "2022",
     "level": "high",
     "subject": "대수",
+    "track": "일반선택",
     "majorUnit": "지수함수와 로그함수",
-    "minorUnit": "지수함수"
-  }
+    "minorUnit": "지수함수",
+    "subUnit": "그래프와 평행이동",
+    "grade": "고2-3"
+  },
+  "achievementStandards": [
+    {
+      "code": "12대수01-07",
+      "text": "지수함수와 로그함수의 그래프를 그릴 수 있고, 그 성질을 설명할 수 있다.",
+      "domain": "지수함수와 로그함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "y=a·b^(x−p)+q의 a, b, p, q 슬라이더 시연이 그래프 성질·평행이동·점근선 학습에 정확히 대응."
+    },
+    {
+      "code": "12대수01-06",
+      "text": "지수함수와 로그함수의 뜻을 알고, 이를 설명할 수 있다.",
+      "domain": "지수함수와 로그함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "기준 곡선 y=b^x를 함께 띄워 지수함수의 의미를 가시화."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12대수01-08",
+      "text": "지수함수, 로그함수를 활용하여 문제를 해결할 수 있다.",
+      "rationale": "활용 차시에서 그래프 변환 도구로 활용 가능."
+    }
+  ],
+  "curriculumRemappingNotes": "subject 표기를 '대수'로 유지(2022 일반선택 표제어), subUnit을 '그래프와 평행이동'으로 추가."
 }

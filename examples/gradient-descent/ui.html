@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>경사하강법 — 손실함수 산을 굴러내려</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --ball: #C9302C;
+    --trace: rgba(201, 48, 44, 0.5);
+    --data: #2563EB;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .stage h1 { margin: 0; font-size: 18px; color: var(--primary); }
+  .stage .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .canvases { flex: 1; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
+  canvas {
+    width: 100%; height: 100%;
+    background: white; border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: block;
+  }
+  .panel-title { font-size: 12px; color: var(--muted); margin: 0 0 4px 4px; }
+  .stat {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    background: #F1F5F9;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .stat span strong { color: var(--accent); }
+  .controls {
+    padding: 20px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 16px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0; font-size: 16px; color: var(--primary); }
+  p.lead { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    border: 1px solid var(--grid); border-radius: 8px; overflow: hidden;
+  }
+  .seg button {
+    border: 0; background: white; padding: 8px; font-size: 13px; cursor: pointer;
+    color: var(--muted);
+  }
+  .seg button.on { background: var(--primary); color: white; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  button.act {
+    padding: 9px; border-radius: 8px; border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 13px;
+  }
+  button.act.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  button.act:hover { background: #F1F5F9; }
+  button.act.primary:hover { background: #16294A; }
+  .preset { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preset button {
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 12px;
+  }
+  .info { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .info code { font-family: 'D2Coding', monospace; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+<h1>경사하강법 — 손실함수 산을 굴러내려</h1>
+<p class="sub">공이 손실함수 곡선 위에서 $-L'(a) \cdot \eta$ 만큼 매 스텝 이동합니다. $\eta$가 너무 크면 진동·발산.</p>
+<div class="canvases">
+<div style="display:flex; flex-direction:column;">
+<p class="panel-title" id="topTitle">데이터와 회귀선 (1D 모드)</p>
+<canvas id="canvasTop"></canvas>
+</div>
+<div style="display:flex; flex-direction:column;">
+<p class="panel-title">손실함수 — 공이 굴러내림</p>
+<canvas id="canvasBot"></canvas>
+</div>
+</div>
+<div class="stat">
+<span>스텝: <strong id="statStep">0</strong></span>
+<span>현재 $a$: <strong id="statA">0.00</strong></span>
+<span id="statBWrap" hidden>현재 $b$: <strong id="statB">0.00</strong></span>
+<span>$L$: <strong id="statL">0.0000</strong></span>
+<span>기울기: <strong id="statGrad">0.0000</strong></span>
+<span id="divergeWarn" hidden style="color:#C9302C; font-weight:700;">발산 경고: η가 너무 큽니다</span>
+</div>
+</div>
+<aside class="controls">
+<div>
+<h2>모드</h2>
+<p class="lead">1D는 $y = ax$의 $a$만, 2D는 $y = ax + b$의 $(a, b)$를 동시에 최적화합니다.</p>
+</div>
+<div class="seg" id="modeSeg">
+<button class="on" data-mode="1d">1D ($a$만)</button>
+<button data-mode="2d">2D ($a, b$)</button>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">초기 $a$</span>
+<span class="val" id="a0Val">3.0</span>
+</div>
+<input id="a0" max="6" min="-6" step="0.1" type="range" value="3"/>
+</div>
+<div class="slider-group" id="b0Wrap" hidden>
+<div class="row">
+<span class="label">초기 $b$</span>
+<span class="val" id="b0Val">3.0</span>
+</div>
+<input id="b0" max="6" min="-6" step="0.1" type="range" value="3"/>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">학습률 $\eta$</span>
+<span class="val" id="etaVal">0.10</span>
+</div>
+<input id="eta" max="3.00" min="0.001" step="0.001" type="range" value="0.10"/>
+</div>
+<div class="info">
+$\eta$가 0.5를 넘기면 진동, 1.0 이상이면 발산하기 쉽습니다. 데이터 점을 추가/제거하면 손실함수 형태가 바뀝니다.
+</div>
+<div class="btn-row">
+<button class="act primary" id="stepBtn">1 스텝</button>
+<button class="act" id="autoBtn">자동</button>
+<button class="act" id="resetBtn">리셋</button>
+</div>
+<div>
+<h2 style="font-size:14px; margin-bottom:6px;">데이터 프리셋</h2>
+<div class="preset" id="presetRow">
+<button data-preset="line">깨끗한 직선 ($a \approx 2$)</button>
+<button data-preset="noisy">노이즈</button>
+<button data-preset="bias">절편 있음</button>
+<button data-preset="few">소수 점</button>
+</div>
+</div>
+<p class="info">
+<strong style="color:#C9302C">캔버스를 클릭해 점 추가</strong> · Shift+클릭 제거 (위쪽 그래프). 손실함수 모양이 바로 갱신됩니다.
+</p>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

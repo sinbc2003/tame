@@ -848,7 +848,7 @@ function updateStats() {
   meanVal.textContent = fmt(m);
   varVal.textContent = isFinite(v) ? fmt(v) : (state.primaryKey === "t" && P.nu <= 2 ? "발산" : "—");
   sdVal.textContent = isFinite(sd) ? fmt(sd) : "—";
-  if (state.primaryKey === "uniform") modeVal.textContent = "[a, b] 균등";
+  if (state.primaryKey === "uniform") modeVal.textContent = "$[a, b]$ 균등";
   else if (isFinite(mode)) modeVal.textContent = fmt(mode);
   else modeVal.textContent = "—";
   medianVal.textContent = fmt(med);
@@ -957,6 +957,7 @@ function syncToggleVisuals() {
   const stdDisabled = !(state.primaryKey === "normal" || state.primaryKey === "t");
   stdToggle.disabled = stdDisabled;
   stdToggle.style.opacity = stdDisabled ? "0.4" : "";
+  stdToggle.title = stdDisabled ? "정규분포(또는 t분포)에서만 표준화/Z변환을 적용할 수 있습니다." : "";
   if (state.primaryKey === "t") {
     stdToggle.textContent = `[S] 정규수렴 비교: ${state.standardize ? "ON" : "OFF"}`;
   } else {

@@ -342,7 +342,7 @@
   <div class="ea-root ea-layout-split">
     <header class="ea-header">
       <h1 class="ea-title">이차곡선</h1>
-      <p class="ea-subtitle">포물선·타원·쌍곡선의 거리 정의를 점 P 드래그로 시각화 — 초점·준선·점근선·이심률 실시간</p>
+      <p class="ea-subtitle">포물선·타원·쌍곡선의 거리 정의를 점 $P$ 드래그로 시각화 — 초점·준선·점근선·이심률 실시간</p>
       <div class="mode-tabs" id="modeTabs">
         <button class="mode-tab active" data-mode="parabola">1 · 포물선</button>
         <button class="mode-tab" data-mode="ellipse">2 · 타원</button>
@@ -355,10 +355,10 @@
       <div class="def-badge" id="defBadge">—</div>
       <div class="stage-legend" id="legend">
         <div class="row"><span class="swatch" style="background: var(--curve)"></span> 곡선</div>
-        <div class="row"><span class="dot" style="background: var(--focus)"></span> 초점 F</div>
+        <div class="row"><span class="dot" style="background: var(--focus)"></span> 초점 $F$</div>
         <div class="row" id="lg-directrix"><span class="swatch dashed-g"></span> 준선</div>
         <div class="row" id="lg-asymp"><span class="swatch dashed-r"></span> 점근선</div>
-        <div class="row" id="lg-pt"><span class="dot" style="background: var(--accent)"></span> 점 P (드래그)</div>
+        <div class="row" id="lg-pt"><span class="dot" style="background: var(--accent)"></span> 점 $P$ (드래그)</div>
       </div>
     </main>
 
@@ -367,13 +367,13 @@
       <div class="panel" id="panel-parabola">
         <h2>모드 1 · 포물선</h2>
         <div class="info-card">
-          정의: 한 점(<span class="em-c">초점 F</span>)과 한 직선(<span style="color:var(--directrix);font-weight:700;">준선</span>)에서
+          정의: 한 점(<span class="em-c">초점 $F$</span>)과 한 직선(<span style="color:var(--directrix);font-weight:700;">준선</span>)에서
           <span class="em">같은 거리</span>인 점의 자취.
-          <br>표준형: <span class="em-b">y² = 4px</span> (초점 (p,0), 준선 x = −p)
+          <br>표준형: <span class="em-b">$y^2 = 4px$</span> (초점 $(p,0)$, 준선 $x = -p$)
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">p <span class="desc">초점 거리</span></span>
+            <span class="label">$p$ <span class="desc">초점 거리</span></span>
             <span class="val" id="pVal">1.0</span>
           </div>
           <input type="range" id="pSlider" min="-3" max="3" step="0.1" value="1" />
@@ -384,20 +384,20 @@
       <div class="panel hidden" id="panel-ellipse">
         <h2>모드 2 · 타원</h2>
         <div class="info-card">
-          정의: 두 점(<span class="em-c">초점 F₁, F₂</span>)에서의 거리 합이
-          <span class="em">2a로 일정</span>한 점의 자취.
-          <br>표준형: <span class="em-b">x²/a² + y²/b² = 1</span> (a&gt;b&gt;0, c² = a²−b²)
+          정의: 두 점(<span class="em-c">초점 $F_1, F_2$</span>)에서의 거리 합이
+          <span class="em">$2a$로 일정</span>한 점의 자취.
+          <br>표준형: <span class="em-b">$\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 1$</span> ($a>b>0$, $c^2 = a^2 - b^2$)
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">a <span class="desc">긴반지름 (장축/2)</span></span>
+            <span class="label">$a$ <span class="desc">긴반지름 (장축/2)</span></span>
             <span class="val" id="eaVal">4.0</span>
           </div>
           <input type="range" id="eaSlider" min="1.5" max="8" step="0.1" value="4" />
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">b <span class="desc">짧은반지름 (단축/2)</span></span>
+            <span class="label">$b$ <span class="desc">짧은반지름 (단축/2)</span></span>
             <span class="val" id="ebVal">2.5</span>
           </div>
           <input type="range" id="ebSlider" min="0.5" max="7" step="0.1" value="2.5" />
@@ -408,21 +408,21 @@
       <div class="panel hidden" id="panel-hyperbola">
         <h2>모드 3 · 쌍곡선</h2>
         <div class="info-card">
-          정의: 두 점(<span class="em-c">초점 F₁, F₂</span>)에서의 거리 차의 절댓값이
-          <span class="em">2a로 일정</span>한 점의 자취.
-          <br>표준형: <span class="em-b">x²/a² − y²/b² = 1</span> (c² = a²+b²)
-          <br>점근선: <span style="color:var(--asymp);font-weight:700;">y = ±(b/a)x</span>
+          정의: 두 점(<span class="em-c">초점 $F_1, F_2$</span>)에서의 거리 차의 절댓값이
+          <span class="em">$2a$로 일정</span>한 점의 자취.
+          <br>표준형: <span class="em-b">$\dfrac{x^2}{a^2} - \dfrac{y^2}{b^2} = 1$</span> ($c^2 = a^2 + b^2$)
+          <br>점근선: <span style="color:var(--asymp);font-weight:700;">$y = \pm\dfrac{b}{a}x$</span>
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">a <span class="desc">주축/2</span></span>
+            <span class="label">$a$ <span class="desc">주축/2</span></span>
             <span class="val" id="haVal">2.0</span>
           </div>
           <input type="range" id="haSlider" min="0.5" max="6" step="0.1" value="2" />
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">b <span class="desc">켤레축/2</span></span>
+            <span class="label">$b$ <span class="desc">켤레축/2</span></span>
             <span class="val" id="hbVal">2.0</span>
           </div>
           <input type="range" id="hbSlider" min="0.5" max="6" step="0.1" value="2" />
@@ -435,10 +435,25 @@
 
       <div class="divider"></div>
 
+      <h2>통합 이심률 $e$</h2>
+      <div class="info-card" style="margin-bottom: 8px">
+        $e$를 조절해 <strong>타원 → 포물선 → 쌍곡선</strong>으로 연속 변환.
+        <br>$e < 1$: 타원 · $e \approx 1$: 포물선 · $e > 1$: 쌍곡선
+      </div>
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">$e$ <span class="desc">이심률</span></span>
+          <span class="val" id="eUniVal">0.70</span>
+        </div>
+        <input type="range" id="eUniSlider" min="0" max="3" step="0.05" value="0.7" />
+      </div>
+
+      <div class="divider"></div>
+
       <h2>시각화 옵션</h2>
       <label class="toggle-row">
         <input type="checkbox" id="defToggle" checked />
-        <span>정의 시각화 — 점 P 거리선 표시</span>
+        <span>정의 시각화 — 점 $P$ 거리선 표시</span>
       </label>
       <label class="toggle-row">
         <input type="checkbox" id="focusToggle" checked />
@@ -446,7 +461,7 @@
       </label>
       <label class="toggle-row">
         <input type="checkbox" id="snapToggle" />
-        <span>점 P 곡선 위로 스냅</span>
+        <span>점 $P$ 곡선 위로 스냅</span>
       </label>
 
       <div class="divider"></div>
@@ -470,13 +485,13 @@
         <span class="value" id="status-extra"></span>
       </div>
       <div class="cell">
-        <span class="label">이심률 e</span>
+        <span class="label">이심률 $e$</span>
         <span class="value" id="status-ecc"></span>
       </div>
       <div class="keys">
         <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 곡선 ·
-        <kbd>←→</kbd> a/p ·
-        <kbd>↑↓</kbd> b ·
+        <kbd>←→</kbd> $a/p$ ·
+        <kbd>↑↓</kbd> $b$ ·
         <kbd>Space</kbd> 정의 시각화 ·
         <kbd>R</kbd> 리셋
       </div>

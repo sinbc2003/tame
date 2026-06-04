@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>근과 계수의 관계 — 비에트</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css"/>
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --primary: #1F3A5F;
+    --accent: #C9302C;
+    --grid: #E2E8F0;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #16A34A;
+    --series-4: #F97316;
+  
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
+    }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--primary);
+    text-align: center;
+    letter-spacing: -0.01em;
+  }
+  .formula .step1 { color: var(--series-2); }
+  .formula .step2 { color: var(--primary); }
+  #canvas {
+    flex: 1; min-height: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: block;
+    width: 100%;
+    cursor: grab;
+  }
+  #canvas.grabbing { cursor: grabbing; }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 10px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .modes { display: flex; gap: 6px; }
+  .modes button {
+    flex: 1; padding: 8px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .modes button.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .cards { display: grid; gap: 8px; }
+  .card {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    font-family: 'D2Coding', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .card .h { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card .v { color: var(--ink); font-weight: 600; }
+  .card.match { border: 1px solid #86EFAC; background: #F0FDF4; }
+  .card .ok { color: #16A34A; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1; padding: 9px;
+    border-radius: 8px; border: 1px solid var(--grid);
+    background: white; cursor: pointer; font-size: 14px; font-family: inherit;
+  }
+  .actions button.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .legend { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .legend span.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+  <header class="ea-header" hidden></header>
+  <div class="stage ea-stage">
+    <div class="formula" id="formula"></div>
+    <canvas id="canvas"></canvas>
+  </div>
+  <aside class="controls ea-controls">
+    <div>
+      <h2>근과 계수의 관계</h2>
+      <p class="lead">두 근 $\alpha, \beta$를 직접 잡고 흔들어 보세요. 계수 $a, b, c$가 따라 움직이며 합·곱이 두 가지 방식으로 일치함을 확인하세요.</p>
+    </div>
+    <div class="modes">
+      <button id="modeReal" class="active">실근 (수직선)</button>
+      <button id="modeComplex">켤레 복소근</button>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label" id="alphaLabel">$\alpha$ (실수)</span><span class="val" id="alphaVal">$-1.0$</span></div>
+      <input id="alpha" min="-6" max="6" step="0.1" value="-1" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label" id="betaLabel">$\beta$ (실수)</span><span class="val" id="betaVal">3.0</span></div>
+      <input id="beta" min="-6" max="6" step="0.1" value="3" type="range"/>
+    </div>
+    <div class="slider-group" id="qGroup" hidden>
+      <div class="row"><span class="label">$q$ (허수부)</span><span class="val" id="qVal">2.0</span></div>
+      <input id="q" min="0.1" max="5" step="0.1" value="2" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$a$ · 계수 스케일</span><span class="val" id="aVal">1.0</span></div>
+      <input id="a" min="-2" max="2" step="0.1" value="1" type="range"/>
+    </div>
+    <div class="cards">
+      <div class="card" id="cardSum">
+        <div class="h">근의 합</div>
+        <div>$\alpha + \beta$ = <span class="v" id="sumDirect">2.0</span></div>
+        <div>$-b/a$ = <span class="v" id="sumCoeff">2.0</span> <span class="ok">✓</span></div>
+      </div>
+      <div class="card" id="cardProd">
+        <div class="h">근의 곱</div>
+        <div>$\alpha \cdot \beta$ = <span class="v" id="prodDirect">$-3.0$</span></div>
+        <div>$c/a$ = <span class="v" id="prodCoeff">$-3.0$</span> <span class="ok">✓</span></div>
+      </div>
+      <div class="card" id="cardCoeff">
+        <div class="h">계수</div>
+        <div>$a$ = <span class="v" id="aShow">1.0</span>,  $b$ = <span class="v" id="bShow">$-2.0$</span>,  $c$ = <span class="v" id="cShow">$-3.0$</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="reset">기본값</button>
+    </div>
+    <div class="legend">
+      <div><span class="swatch" style="background: var(--series-2)"></span>$\alpha$ (드래그 가능)</div>
+      <div><span class="swatch" style="background: var(--series-3)"></span>$\beta$ (드래그 가능)</div>
+      <div><span class="swatch" style="background: var(--series-1)"></span>그래프 $y = ax^2 + bx + c$</div>
+    </div>
+  </aside>
+  <footer class="ea-status" hidden></footer>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

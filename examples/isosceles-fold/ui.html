@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>이등변삼각형 — 접어보기</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; width: 100%; display: block; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .controls {
+    padding: 24px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats { padding: 12px 14px; background: #F1F5F9; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn.primary:hover { background: #16294a; }
+  .step-card {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 76px;
+  }
+  .step-card .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .step-card .formula-mono { font-family: 'D2Coding', monospace; color: var(--accent); }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">이등변삼각형 접어보기</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">△ABC : AB = AC,  ∠B = ∠C ?</div>
+<canvas id="canvas"></canvas>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>이등변삼각형 — 접어보기</h2>
+<p class="lead">꼭지각의 이등분선을 따라 접으면 두 절반이 정확히 겹칩니다. SAS 합동으로 $\angle B = \angle C$가 증명됩니다.</p>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">꼭지각 $\angle A$</span>
+<span class="val" id="apexVal">60°</span>
+</div>
+<input id="apex" max="160" min="20" step="1" type="range" value="60"/>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">밑변 길이 BC</span>
+<span class="val" id="baseVal">6</span>
+</div>
+<input id="base" max="10" min="3" step="0.1" type="range" value="6"/>
+</div>
+<div class="toggles">
+<label><input checked id="showBisector" type="checkbox"/> 이등분선 $\overline{AM}$ 표시</label>
+<label><input checked id="showMarks" type="checkbox"/> 같은 변·각 표시 ($\overline{AB}=\overline{AC}$)</label>
+</div>
+<div class="btn-row">
+  <button class="btn primary" id="foldBtn">접기 / 펴기</button>
+</div>
+<div class="btn-row">
+  <button class="btn" id="prevStep">◀ 이전</button>
+  <button class="btn" id="nextStep">다음 ▶</button>
+</div>
+<div class="step-card" id="stepCard">
+  <span class="badge" id="stepBadge">단계 0</span>
+  <div id="stepText">버튼을 눌러 접기 시연을 시작하세요. SAS 합동 단계는 '다음'으로 진행됩니다.</div>
+</div>
+<div class="stats">
+  <span class="k">$\angle B$ (밑각)</span><span class="v" id="sB">60°</span>
+  <span class="k">$\angle C$ (밑각)</span><span class="v" id="sC">60°</span>
+  <span class="k">$\overline{AB}$</span><span class="v" id="sAB">6.00</span>
+  <span class="k">$\overline{AC}$</span><span class="v" id="sAC">6.00</span>
+</div>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

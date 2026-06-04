@@ -15,8 +15,29 @@
 
 const E_VAL = Math.E; // 2.718281828...
 
-// 보기 영역(좌표 단위)
-const VIEW = { xMin: -2.5, xMax: 6.5, yMin: -2.5, yMax: 6.5 };
+// 보기 영역(좌표 단위) — let 으로 변경하여 a 따라 자동 조정
+let VIEW = { xMin: -2.5, xMax: 6.5, yMin: -2.5, yMax: 6.5 };
+
+// 밑 a에 따라 적절한 뷰포트 계산
+function computeViewForA(a) {
+  if (a >= 8) {
+    // 큰 a: x를 -1~3, y를 -1~6 (a^x가 빠르게 커짐)
+    return { xMin: -1.5, xMax: 4.5, yMin: -1.5, yMax: 8 };
+  }
+  if (a >= 1.5) {
+    return { xMin: -2.5, xMax: 6.5, yMin: -2.5, yMax: 6.5 };
+  }
+  if (a >= 1.05) {
+    // a 가 1에 가까움: 천천히 자라므로 x 범위 확장
+    return { xMin: -3, xMax: 12, yMin: -2, yMax: 6 };
+  }
+  // a < 1: 좌측 영역(x < 0)에서 곡선이 큼 → 동일 대칭
+  if (a > 0.7) {
+    return { xMin: -3, xMax: 12, yMin: -2, yMax: 6 };
+  }
+  // 0 < a ≤ 0.7
+  return { xMin: -2.5, xMax: 6.5, yMin: -2.5, yMax: 6.5 };
+}
 
 const POINT_HIT_RADIUS = 14; // px
 
@@ -26,11 +47,12 @@ const state = {
   a: 2.0,
   aLessThan1: false,        // a < 1 모드
   showSym: true,             // y = x 대칭선
-  showDef: false,            // 로그 정의 카드
+  showDef: true,             // 로그 정의 카드 — 기본 ON
   // 드래그 점: 지수곡선 위의 x 좌표 (점 P = (px, a^px))
   px: 1.0,
   flashTimer: 0,             // 0~1, 1이면 막 클릭됨, 시간 따라 감소
   isDragging: false,
+  symAnimTimer: 0,           // y=x 대칭 강조 애니메이션 (0~1, 1=막 시작)
 };
 
 // ---------- DOM 참조 ----------
@@ -164,6 +186,10 @@ function loop() {
     dirty = true;
     needsAnim = state.flashTimer > 0;
   }
+  if (state.symAnimTimer > 0) {
+    state.symAnimTimer = Math.max(0, state.symAnimTimer - 0.012);
+    dirty = true;
+  }
   if (dirty) {
     render();
     dirty = false;
@@ -173,9 +199,52 @@ function loop() {
 
 // ---------- 렌더 ----------
 
+
+// P2 (pass7): 상단 x축 컬러 띠 — 정수 위치마다 색 마커. 학생이 좌표를 시각적으로 인식하기 쉽게.
+function drawXAxisColorBand() {
+  if (typeof cssW !== 'number' || typeof cssH !== 'number') return;
+  if (typeof VIEW === 'undefined' || !VIEW) return;
+  const cols = ['#1F3A5F','#C75D2C','#6B7E4E','#D4A35C','#B89A6F','#475569','#94A3B8','#0E9F6E'];
+  ctx.save();
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'butt';
+  let i = 0;
+  for (let x = Math.ceil(VIEW.xMin); x <= Math.floor(VIEW.xMax); x++) {
+    const px = fromX(x);
+    ctx.strokeStyle = cols[Math.abs(x) % cols.length];
+    ctx.beginPath();
+    ctx.moveTo(px - 7, 6);
+    ctx.lineTo(px + 7, 6);
+    ctx.stroke();
+    i++;
+  }
+  // 좌측 라벨
+  ctx.fillStyle = '#8B7355';
+  ctx.font = '11px D2Coding, monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('x축 색 마커', 8, 14);
+  ctx.restore();
+}
+
+
+// P2 (pass8): 가로 8색 부드러운 띠 (배수/십진 척도의 시각적 은유) — 로그함수 학습 보조
+function drawDecadeBg() {
+  if (typeof cssW !== 'number' || typeof cssH !== 'number') return;
+  const cols = ['rgba(31,58,95,0.06)','rgba(199,93,44,0.05)','rgba(107,126,78,0.06)','rgba(212,163,92,0.05)',
+                'rgba(184,154,111,0.05)','rgba(71,85,105,0.05)','rgba(148,163,184,0.06)','rgba(14,159,110,0.05)'];
+  const rows = 8;
+  const rowH = cssH / rows;
+  for (let i = 0; i < rows; i++) {
+    ctx.fillStyle = cols[i % cols.length];
+    ctx.fillRect(0, i * rowH, cssW, rowH);
+  }
+}
+
 function render() {
   ctx.clearRect(0, 0, cssW, cssH);
 
+  drawDecadeBg();
   drawGrid();
   drawAxes();
   if (state.showSym) drawSymmetryLine();
@@ -345,7 +414,8 @@ function drawExpCurve() {
     ctx.font = "bold 13px 'Pretendard', sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("y = a^x", fromX(lx) + 6, fromY(ly) - 6);
+    ctx.fillText((window.tame && window.tame.text && window.tame.text.simplifyMath ? window.tame.text.simplifyMath("y = a^x") : "y = a^x"), fromX(lx) + 6, fromY(ly) - 6);
+;
   }
 }
 
@@ -431,6 +501,33 @@ function drawPointAndMirror() {
     ctx.setLineDash([]);
   }
 
+  // y=x 대칭 강조 애니메이션: P→y=x 의 중점, P'→중점 으로 선분이 그려졌다 사라짐
+  if (state.symAnimTimer > 0) {
+    const t = 1 - state.symAnimTimer; // 0→1 (앞쪽)
+    // P 와 P' 의 y=x 위 중점 = ( (px+py)/2, (px+py)/2 )
+    const midX = (px + py) / 2;
+    const mx = fromX(midX);
+    const my = fromY(midX);
+    // P → mid 까지 선분 (t 가 늘어날수록 더 길게)
+    const grow = Math.min(1, t * 2); // 앞 절반에서 자람
+    const fade = Math.min(1, Math.max(0, 2 * (1 - t))); // 뒤쪽에서 사라짐
+    ctx.strokeStyle = `rgba(199, 93, 44, ${0.85 * fade})`;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([]);
+    // P 에서 mid 로
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + (mx - sx) * grow, sy + (my - sy) * grow);
+    ctx.stroke();
+    // P' 에서 mid 로
+    if (mpx > 0 && mpx < VIEW.xMax) {
+      ctx.beginPath();
+      ctx.moveTo(msx, msy);
+      ctx.lineTo(msx + (mx - msx) * grow, msy + (my - msy) * grow);
+      ctx.stroke();
+    }
+  }
+
   // 대칭점 깜빡임
   const flashAlpha = state.isDragging ? 0.85 : 0.4 + 0.6 * state.flashTimer;
   if (mpx > 0 && mpx < VIEW.xMax) {
@@ -504,6 +601,7 @@ function startDrag(e) {
   if (pickPoint(x, y)) {
     state.isDragging = true;
     state.flashTimer = 1;
+    state.symAnimTimer = 1;  // P 클릭 시 대칭 애니메이션 트리거
     canvas.classList.add("dragging");
     e.preventDefault();
   } else {
@@ -542,14 +640,23 @@ function clampPx(x) {
   // 점이 보기 영역 밖으로 나가지 않도록
   let lo = VIEW.xMin + 0.2;
   let hi = VIEW.xMax - 0.2;
-  // 또한 a^x 가 yMax 안에 들어오도록
+  // 또한 a^x 가 [yMin+ε, yMax-ε] 안에 들어오도록
+  // 그리고 대칭점 P' = (a^x, x) 의 x좌표 a^x > 0.05 (로그 미정의 영역 차단)
+  const yMaxClip = VIEW.yMax - 0.3;
+  const yMinClip = Math.max(0.05, 0.2); // a^x > 0 이지만 가시화 0.05 이상
   if (state.a > 1) {
-    const yMaxX = Math.log(VIEW.yMax - 0.2) / Math.log(state.a);
-    if (isFinite(yMaxX)) hi = Math.min(hi, yMaxX);
+    const xMaxFromY = Math.log(yMaxClip) / Math.log(state.a);
+    const xMinFromY = Math.log(yMinClip) / Math.log(state.a);
+    if (isFinite(xMaxFromY)) hi = Math.min(hi, xMaxFromY);
+    if (isFinite(xMinFromY)) lo = Math.max(lo, xMinFromY);
   } else if (state.a < 1 && state.a > 0) {
-    const yMaxX = Math.log(VIEW.yMax - 0.2) / Math.log(state.a);
-    if (isFinite(yMaxX)) lo = Math.max(lo, yMaxX);
+    // a<1: log(a) < 0 → 부등호 뒤집힘
+    const xMaxFromY = Math.log(yMinClip) / Math.log(state.a); // 작은 y 가 큰 x
+    const xMinFromY = Math.log(yMaxClip) / Math.log(state.a); // 큰 y 가 작은 x
+    if (isFinite(xMaxFromY)) hi = Math.min(hi, xMaxFromY);
+    if (isFinite(xMinFromY)) lo = Math.max(lo, xMinFromY);
   }
+  if (lo > hi) { lo = VIEW.xMin + 0.2; hi = VIEW.xMax - 0.2; }
   return Math.max(lo, Math.min(hi, x));
 }
 
@@ -568,6 +675,8 @@ function setA(newA) {
   state.a = newA;
   aSlider.value = String(newA);
   aVal.textContent = formatA(newA);
+  // 밑 a에 따라 VIEW 자동 조정
+  VIEW = computeViewForA(newA);
   state.px = clampPx(state.px);
   updatePointMap();
   if (state.showDef) renderDefModal();
@@ -788,3 +897,14 @@ if (window.tame && window.tame.events) {
     boot();
   }
 }
+
+// 캔버스 리사이즈 자동 재렌더 (P2 패치)
+(function(){
+  try {
+    const __c = document.querySelector('canvas');
+    if (typeof ResizeObserver !== 'undefined' && __c && typeof render === 'function') {
+      new ResizeObserver(() => { try { render(); } catch (_) {} }).observe(__c);
+    }
+  } catch (_) {}
+})();
+

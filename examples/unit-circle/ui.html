@@ -18,6 +18,10 @@
       --highlight: #D4A35C;
       --success: #6B7E4E;
       --soft: #B89A6F;
+    
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --base: #94A3B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -232,15 +236,15 @@
 <div class="stage">
 <section class="panel ea-stage">
 <div class="panel-head">
-<div class="panel-title">단위원 · P(cos θ, sin θ)</div>
-<div class="panel-sub" id="paneSubLeft">θ = 0°</div>
+<div class="panel-title">단위원 · $P(\cos\theta, \sin\theta)$</div>
+<div class="panel-sub" id="paneSubLeft">$\theta = 0°$</div>
 </div>
 <canvas id="circle"></canvas>
 </section>
 <section class="panel">
 <div class="panel-head">
-<div class="panel-title">y = sin θ · cos θ · tan θ</div>
-<div class="panel-sub" id="paneSubRight">x : 0 ~ 4π</div>
+<div class="panel-title">$y = \sin\theta \cdot \cos\theta \cdot \tan\theta$</div>
+<div class="panel-sub" id="paneSubRight">$x : 0 \sim 4\pi$</div>
 </div>
 <canvas id="graph"></canvas>
 </section>
@@ -248,11 +252,12 @@
 <div class="controls">
 <div class="ctl-block">
 <div class="ctl-row">
-<span class="ctl-label">각도 θ</span>
+<span class="ctl-label">각도 $\theta$</span>
 <span class="ctl-val" id="thetaVal">0°</span>
 </div>
 <input id="theta" max="720" min="-360" step="1" type="range" value="0"/>
 <div class="jumps ea-controls" id="jumps">
+<button class="btn primary" data-deg="60">▶ +60° 점프</button>
 <button class="btn" data-deg="0">0°</button>
 <button class="btn" data-deg="30">30°</button>
 <button class="btn" data-deg="45">45°</button>
@@ -272,10 +277,10 @@
 </div>
 </div>
 <div class="ctl-row">
-<span class="ctl-label">x축 범위</span>
+<span class="ctl-label">$x$축 범위</span>
 <div class="seg" id="rangeSeg">
-<button class="on" data-range="0_4pi">0 ~ 4π</button>
-<button data-range="-2pi_2pi">−2π ~ 2π</button>
+<button class="on" data-range="0_4pi">$0 \sim 4\pi$</button>
+<button data-range="-2pi_2pi">$-2\pi \sim 2\pi$</button>
 </div>
 </div>
 <div class="toggles">
@@ -293,10 +298,10 @@
 <div class="ctl-block ea-header">
 <h1 class="ea-title">현재 값</h1>
 <div class="values" id="valuesBox">
-<div class="row"><span class="name">θ</span><span class="num" id="vTheta">0.0000</span></div>
-<div class="row"><span class="name v-sin">sin θ</span><span class="num v-sin" id="vSin">0.0000</span></div>
-<div class="row"><span class="name v-cos">cos θ</span><span class="num v-cos" id="vCos">1.0000</span></div>
-<div class="row"><span class="name v-tan">tan θ</span><span class="num v-tan" id="vTan">0.0000</span></div>
+<div class="row"><span class="name">$\theta$</span><span class="num" id="vTheta">0.0000</span></div>
+<div class="row"><span class="name v-sin">$\sin\theta$</span><span class="num v-sin" id="vSin">0.0000</span></div>
+<div class="row"><span class="name v-cos">$\cos\theta$</span><span class="num v-cos" id="vCos">1.0000</span></div>
+<div class="row"><span class="name v-tan">$\tan\theta$</span><span class="num v-tan" id="vTan">0.0000</span></div>
 </div>
 <div class="hint">←/→ 1°씩 이동 · Space 자동회전 토글</div>
 </div>

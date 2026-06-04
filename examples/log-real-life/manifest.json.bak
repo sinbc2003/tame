@@ -1,0 +1,84 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.log-real-life",
+  "name": "상용로그 — 진도·소리·산성도",
+  "shortDescription": "상용로그가 쓰이는 세 척도(M, dB, pH)를 한 화면에서 비교",
+  "description": "지진 진도(M), 소리(dB), 수소이온농도(pH) 세 척도가 모두 상용로그를 쓰는 이유를 한 화면에서 동시에 시각화한다. 좌측은 일반(선형) 척도, 우측은 로그스케일 척도 — 같은 데이터가 어떻게 압축되는지 직관 비교. 상용로그가 왜 필요한지를 식만 보지 않고 도구로 즉시 납득.\n\n적용 단원: 대수 — 상용로그.",
+  "version": "0.1.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "상용로그",
+    "log",
+    "지진",
+    "데시벨",
+    "pH",
+    "대수",
+    "동기유발"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 740,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "majorUnit": "지수함수와 로그함수",
+    "minorUnit": "상용로그"
+  },
+  "achievementStandards": [
+    {
+      "code": "12대수01-04",
+      "text": "로그의 뜻을 알고, 그 성질을 이용하여 계산할 수 있다.",
+      "domain": "지수함수와 로그함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "진도(M)·소리(dB)·pH 세 척도를 통해 상용로그가 왜 필요한지를 직관적으로 설명한다."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12대수01-07",
+      "text": "지수함수와 로그함수의 그래프를 그릴 수 있고, 그 성질을 설명할 수 있다.",
+      "domain": "지수함수와 로그함수",
+      "subject": "대수",
+      "level": "high",
+      "rationale": "로그함수의 그래프와 성질 단원에서 실생활 활용 사례로도 활용 가능."
+    }
+  ]
+}

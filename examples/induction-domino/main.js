@@ -331,6 +331,58 @@ function drawScene(w, h) {
     drawDomino(cx, baseY, d.angle, dw, dh, d.idx, isFallen, false);
   }
 
+
+  // Scenario 2 (NO_STEP) — 귀납 누락: 첫 도미노만 쓰러지고, 나머지는 "왜 안 쓰러질까?" 말풍선
+  if (state.scn === SCN.NO_STEP && knock.active) {
+    const elapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - knock.startedAt;
+    if (elapsed > knock.fallDuration * 0.7 && N >= 2) {
+      // 두번째 도미노 위쪽에 말풍선
+      const bx = padL + x0 + 1 * gap;
+      const by = baseY - dh - 30;
+      const txt = '왜 안 쓰러질까?';
+      ctx.font = '700 13px D2Coding, monospace';
+      const tw = ctx.measureText(txt).width + 16;
+      const th = 24;
+      // 말풍선 박스
+      ctx.fillStyle = '#FFF7E5';
+      ctx.strokeStyle = '#C9302C';
+      ctx.lineWidth = 1.5;
+      const rr = 8;
+      ctx.beginPath();
+      ctx.moveTo(bx - tw/2 + rr, by - th);
+      ctx.lineTo(bx + tw/2 - rr, by - th);
+      ctx.quadraticCurveTo(bx + tw/2, by - th, bx + tw/2, by - th + rr);
+      ctx.lineTo(bx + tw/2, by - rr);
+      ctx.quadraticCurveTo(bx + tw/2, by, bx + tw/2 - rr, by);
+      ctx.lineTo(bx + 6, by);
+      ctx.lineTo(bx, by + 8);
+      ctx.lineTo(bx - 6, by);
+      ctx.lineTo(bx - tw/2 + rr, by);
+      ctx.quadraticCurveTo(bx - tw/2, by, bx - tw/2, by - rr);
+      ctx.lineTo(bx - tw/2, by - th + rr);
+      ctx.quadraticCurveTo(bx - tw/2, by - th, bx - tw/2 + rr, by - th);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#C9302C';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, bx, by - th/2);
+      // 화살표 ↘ 다음 도미노들
+      ctx.strokeStyle = 'rgba(201,48,44,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      for (let k = 2; k < Math.min(N, 6); k++) {
+        const tx2 = padL + x0 + k * gap;
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 8);
+        ctx.quadraticCurveTo((bx + tx2)/2, by + 8 - 20, tx2, baseY - dh/2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+  }
+
   // Scenario verdict caption (top of canvas)
   drawCaption(w);
 }

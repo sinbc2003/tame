@@ -1,0 +1,73 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.linear-system",
+  "name": "연립일차방정식 — 두 직선의 교점",
+  "shortDescription": "두 일차방정식 계수를 슬라이더로 바꾸며 좌표평면 위 직선의 교점이 곧 해임을 발견.",
+  "description": "두 일차방정식의 a, b, c 계수 6개를 슬라이더로 조작하면 좌표평면 위 두 직선이 즉시 움직이고 교점 위치가 갱신된다. 행렬식 D = ad − bc로 해의 종류(유일·평행·일치)를 자동 판정하고 빨강 카드로 점등한다. '소거법 시연' 버튼으로 두 식을 단계별 결합하여 풀이 과정을 보여준다.\n\n사용 단원: 중2 일차방정식과 연립일차방정식 / 연립일차방정식.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["연립방정식", "일차함수", "교점", "동기유발", "시연"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "일차방정식과 연립일차방정식",
+    "minorUnit": "연립일차방정식"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-13",
+      "text": "미지수가 2개인 연립일차방정식을 풀 수 있고, 이를 활용하여 문제를 해결할 수 있다.",
+      "domain": "문자와 식",
+      "subject": "수학",
+      "level": "middle"
+    },
+    {
+      "code": "9수02-17",
+      "text": "일차함수와 미지수가 2개인 일차방정식의 관계를 설명할 수 있다.",
+      "domain": "함수",
+      "subject": "수학",
+      "level": "middle"
+    },
+    {
+      "code": "9수02-18",
+      "text": "두 일차함수의 그래프와 연립일차방정식의 관계를 설명할 수 있다.",
+      "domain": "함수",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

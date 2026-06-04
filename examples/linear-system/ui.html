@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>연립일차방정식 — 두 직선의 교점</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 18px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em; min-height: 48px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .formula .red { color: var(--accent); }
+  .controls {
+    padding: 20px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 6px 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .eq-block { background: #F8FAFC; padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .eq-block.l1 { border-left: 4px solid var(--primary); }
+  .eq-block.l2 { border-left: 4px solid var(--accent); }
+  .eq-title { font-weight: 600; font-size: 13px; }
+  .slider-group { display: flex; flex-direction: column; gap: 2px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 500; font-size: 12px; }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 12px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; height: 18px; }
+  .verdict-card {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 2px solid var(--grid);
+    background: #F1F5F9;
+  }
+  .verdict-card.unique { border-color: #0E9F6E; background: #ECFDF5; }
+  .verdict-card.parallel { border-color: var(--accent); background: #FEF2F2; }
+  .verdict-card.same { border-color: #B45309; background: #FFFBEB; }
+  .verdict-card strong { font-family: 'D2Coding', 'Consolas', monospace; }
+  .row-btns { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 8px; border-radius: 8px;
+    border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 13px;
+  }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn.primary:hover { background: #0F172A; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula">
+    <div id="eq1Text" style="color:var(--primary)">$x + y = 4$</div>
+    <div id="eq2Text" style="color:var(--accent)">$x - y = -1$</div>
+    <div id="solText" style="color:#0E9F6E; font-size:16px;">교점: $(1, 2)$</div>
+  </div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>두 직선의 교점</h2>
+    <p class="lead">두 일차방정식의 계수를 바꾸면 그래프가 즉시 움직입니다. 교점이 연립방정식의 해입니다. $D = a_1 b_2 - a_2 b_1$ 가 $0$이면 평행 또는 일치.</p>
+  </div>
+
+  <div class="eq-block l1">
+    <div class="eq-title" id="lab1">$a_1 x + b_1 y = c_1$</div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$a_1$</span><span class="val" id="a1Val">1</span></div>
+      <input id="a1" type="range" min="-5" max="5" step="0.5" value="1"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$b_1$</span><span class="val" id="b1Val">1</span></div>
+      <input id="b1" type="range" min="-5" max="5" step="0.5" value="1"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$c_1$</span><span class="val" id="c1Val">4</span></div>
+      <input id="c1" type="range" min="-10" max="10" step="0.5" value="4"/>
+    </div>
+  </div>
+
+  <div class="eq-block l2">
+    <div class="eq-title" id="lab2">$a_2 x + b_2 y = c_2$</div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$a_2$</span><span class="val" id="a2Val">1</span></div>
+      <input id="a2" type="range" min="-5" max="5" step="0.5" value="1"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$b_2$</span><span class="val" id="b2Val">-1</span></div>
+      <input id="b2" type="range" min="-5" max="5" step="0.5" value="-1"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">$c_2$</span><span class="val" id="c2Val">-1</span></div>
+      <input id="c2" type="range" min="-10" max="10" step="0.5" value="-1"/>
+    </div>
+  </div>
+
+  <div class="verdict-card unique" id="verdict">
+    판정: <strong>유일해</strong><br/>
+    $D = a_1 b_2 - a_2 b_1 =$ <strong id="dVal">−3</strong>
+  </div>
+
+  <div class="row-btns">
+    <button class="btn primary" id="elimBtn">소거법 시연</button>
+    <button class="btn" id="resetBtn">기본값</button>
+  </div>
+  <div class="verdict-card" id="elimBox" style="display:none; font-size:12.5px;">
+    <div id="elimSteps"></div>
+  </div>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

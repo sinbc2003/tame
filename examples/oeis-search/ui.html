@@ -18,9 +18,19 @@
       --curve: #6B4F2E;
       --highlight: #D4A35C;
       --success: #6B7E4E;
+      /* === Design-token alias (9 standard) === */
+      --axis: #475569;
+      --grid: #E2E8F0;
+      --base: #94A3B8;
+      --series-1: #1F3A5F;
+      --series-2: #C75D2C;
+      --series-3: #6B7E4E;
+      --series-4: #B45309;
+      --danger: #C75D2C;
+      --text-muted: #8B7355;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif; font-size: 14px; }
     .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
     .ea-header {
       padding: 14px 22px;
@@ -139,6 +149,17 @@
       border-radius: 0 4px 4px 0;
       font-size: 13px;
     }
+    
+    .seq-spark {
+      display: block;
+      margin-top: 6px;
+      width: 100%;
+      max-width: 320px;
+      height: 36px;
+    }
+    .seq-spark polyline { fill: none; stroke: var(--series-1); stroke-width: 1.5; }
+    .seq-spark circle { fill: var(--accent); }
+    .seq-spark line.axis { stroke: var(--axis); stroke-width: 0.6; opacity: 0.4; }
     .seq-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -205,14 +226,14 @@
     <main class="ea-stage">
       <aside class="ea-controls">
         <h3>입력 (정수, 콤마 또는 공백 구분)</h3>
-        <textarea id="q" placeholder="예) 1, 1, 2, 3, 5, 8, 13"></textarea>
+        <input type="text" id="q" placeholder="예) 1, 1, 2, 3, 5, 8, 13" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:6px; font-family:'D2Coding', monospace; font-size:14px;" />
         <div class="row-btn">
-          <button id="search">검색</button>
+          <button id="search">검색 (Enter)</button>
           <button id="clear" class="secondary">지우기</button>
         </div>
 
         <div class="preset">
-          <h3>탐구할 수열 모음</h3>
+          <h3>탐구할 수열 모음 (클릭 → 입력란 채움 → 검색 클릭)</h3>
           <button data-q="1, 1, 2, 3, 5, 8, 13"><span class="num">1,1,2,3,5,8,13</span>피보나치</button>
           <button data-q="1, 3, 6, 10, 15, 21, 28"><span class="num">1,3,6,10,15</span>삼각수</button>
           <button data-q="1, 4, 9, 16, 25, 36, 49"><span class="num">1,4,9,16,25</span>제곱수</button>
@@ -221,6 +242,10 @@
           <button data-q="1, 1, 2, 5, 14, 42, 132"><span class="num">1,1,2,5,14,42</span>카탈란수</button>
           <button data-q="1, 11, 121, 1331, 14641"><span class="num">1,11,121,...</span>11의 거듭제곱</button>
           <button data-q="2, 6, 12, 20, 30, 42"><span class="num">2,6,12,20,30</span>n(n+1)</button>
+          <button data-q="1, 3, 7, 15, 31, 63, 127"><span class="num">1,3,7,15,31</span>메르센수</button>
+          <button data-q="6, 28, 496, 8128, 33550336"><span class="num">6,28,496</span>완전수</button>
+          <button data-q="1, 8, 27, 64, 125, 216"><span class="num">1,8,27,64,125</span>세제곱수</button>
+          <button data-q="2, 1, 3, 4, 7, 11, 18"><span class="num">2,1,3,4,7,11</span>뤼카수</button>
         </div>
       </aside>
 

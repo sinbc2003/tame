@@ -528,18 +528,18 @@ function renderFormulas() {
   if (state.mode === MODE.ARITH) {
     const an = arithTerm(a, d, n);
     const Sn = arithSum(a, d, n);
-    html = `<span class="lhs">a_${n} = ${a} + (${n}−1)·${d} = ${formatNumber(an)}</span><br/>` +
-           `<span class="rhs">S_${n} = ${n}·(${a} + ${formatNumber(an)})/2 = ${formatNumber(Sn)}</span>`;
+    html = `<span class="lhs">$a_{${n}} = ${a} + (${n}-1) \\cdot ${d} = ${formatNumber(an)}$</span><br/>` +
+           `<span class="rhs">$S_{${n}} = ${n} \\cdot (${a} + ${formatNumber(an)})/2 = ${formatNumber(Sn)}$</span>`;
   } else if (state.mode === MODE.GEOM) {
     const an = geomTerm(a, r, n);
     const Sn = geomSum(a, r, n);
-    html = `<span class="lhs">a_${n} = ${a} · ${r}^${n-1} = ${formatNumber(an)}</span><br/>` +
-           `<span class="rhs">S_${n} = ${a}·(${formatNumber(Math.pow(r,n))} − 1)/(${r} − 1) = ${formatNumber(Sn)}</span>`;
+    html = `<span class="lhs">$a_{${n}} = ${a} \\cdot ${r}^{${n-1}} = ${formatNumber(an)}$</span><br/>` +
+           `<span class="rhs">$S_{${n}} = ${a} \\cdot (${formatNumber(Math.pow(r,n))} - 1)/(${r} - 1) = ${formatNumber(Sn)}$</span>`;
   } else {
     const Sn = n * (n + 1) / 2;
     const Sn2 = n * (n + 1) * (2 * n + 1) / 6;
-    html = `<span class="lhs">∑(k=1..${n}) k = ${n}·${n+1}/2 = ${Sn}</span><br/>` +
-           `<span class="rhs">∑(k=1..${n}) k² = ${n}·${n+1}·${2*n+1}/6 = ${Sn2}</span>`;
+    html = `<span class="lhs">$\\sum_{k=1}^{${n}} k = ${n} \\cdot ${n+1}/2 = ${Sn}$</span><br/>` +
+           `<span class="rhs">$\\sum_{k=1}^{${n}} k^2 = ${n} \\cdot ${n+1} \\cdot ${2*n+1}/6 = ${Sn2}$</span>`;
   }
   substitutedEl.innerHTML = html;
 
@@ -552,15 +552,15 @@ function renderFormulas() {
   // status chips
   if (state.mode === MODE.ARITH) {
     const an = arithTerm(a, d, n);
-    statusGeneral.innerHTML = `일반항 a_n = a+(n−1)d, a_${n} = <strong>${formatNumber(an)}</strong>`;
+    statusGeneral.innerHTML = `일반항 $a_n = a+(n-1)d$, $a_{${n}}$ = <strong>${formatNumber(an)}</strong>`;
   } else if (state.mode === MODE.GEOM) {
     const an = geomTerm(a, r, n);
-    statusGeneral.innerHTML = `일반항 a_n = a·r^(n−1), a_${n} = <strong>${formatNumber(an)}</strong>`;
+    statusGeneral.innerHTML = `일반항 $a_n = a \\cdot r^{n-1}$, $a_{${n}}$ = <strong>${formatNumber(an)}</strong>`;
   } else {
-    statusGeneral.innerHTML = `시그마 모드 — 1부터 n까지의 합`;
+    statusGeneral.innerHTML = `시그마 모드 — 1부터 $n$까지의 합`;
   }
-  statusSum.innerHTML = `S_${n} = <strong>${formatNumber(currentSum())}</strong>`;
-  statusN.innerHTML = `n = <strong>${n}</strong>`;
+  statusSum.innerHTML = `$S_{${n}}$ = <strong>${formatNumber(currentSum())}</strong>`;
+  statusN.innerHTML = `$n$ = <strong>${n}</strong>`;
 }
 
 // --- Mode tabs ---
@@ -570,17 +570,17 @@ function setMode(idx) {
   if (state.mode === MODE.ARITH) {
     dGroup.style.display = "";
     rGroup.style.display = "none";
-    aLbl.textContent = "첫째항 a";
+    aLbl.innerHTML = "첫째항 $a$";
     sigmaExpandToggle.style.display = "none";
   } else if (state.mode === MODE.GEOM) {
     dGroup.style.display = "none";
     rGroup.style.display = "";
-    aLbl.textContent = "첫째항 a";
+    aLbl.innerHTML = "첫째항 $a$";
     sigmaExpandToggle.style.display = "none";
   } else {
     dGroup.style.display = "none";
     rGroup.style.display = "none";
-    aLbl.textContent = "첫째항 a (시그마: 미사용)";
+    aLbl.innerHTML = "첫째항 $a$ (시그마: 미사용)";
     sigmaExpandToggle.style.display = "";
   }
   modePill.textContent = `MODE ${state.mode + 1} / 3 · ${MODE_LABEL[state.mode]}`;

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.tdist-explorer",
+  "name": "정규분포와 t분포 — n에 따라 변하는 곡선",
+  "shortDescription": "표본 크기 n 슬라이더로 t분포의 두꺼운 꼬리가 표준정규로 수렴하는 모습을 시각화",
+  "description": "표준정규분포(파랑)와 자유도 ν=n−1인 t분포(빨강) 곡선을 동시에 그린다. n을 슬라이더로 키우면 t분포 꼬리가 점점 얇아져 정규분포로 수렴하는 모습을 확인할 수 있다. 임계값 슬라이더로 양쪽 꼬리 면적(p-value 영역)을 강조하여 표본이 작을 때 왜 더 큰 임계값이 필요한지를 보여 준다.\n\n적용 단원: 실용 통계 — 데이터의 활용 / 정규·t분포.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "t분포",
+    "정규분포",
+    "자유도",
+    "실용통계",
+    "추정",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "실용 통계"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1000,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "실용 통계",
+    "majorUnit": "데이터의 활용",
+    "minorUnit": "정규·t분포"
+  }
+}

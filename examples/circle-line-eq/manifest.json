@@ -5,7 +5,7 @@
   "name": "직선과 원의 방정식",
   "shortDescription": "좌표평면에서 직선·원의 방정식, 평행·대칭이동, 위치관계를 슬라이더와 드래그로 시연",
   "description": "고1 공통수학2 도형의 방정식 단원의 시연 도구. 모드 1(직선 — 두 점 드래그·기울기·일반형), 모드 2(원 — 중심 드래그·반지름·표준형↔일반형 완전제곱), 모드 3(직선과 원의 위치관계 — 점과 직선 거리 d vs 반지름 r, 만나지 않음/접함/두 점 만남 자동 분류·교점 표시). 평행이동(p, q)과 대칭이동(x축·y축·y=x·원점) 슬라이더·토글로 도형의 이동을 동시에 시연한다. 모든 식은 KaTeX로 실시간 갱신.\n\n학생들이 ① 두 점에서 직선 방정식 구하기, ② 원의 일반형 ↔ 표준형 변환(완전제곱식), ③ 직선과 원의 교점을 대수 풀이가 아닌 시각으로 이해하도록 설계되었다.\n\n적용 단원: 고1 / 공통수학2 / 도형의 방정식 / 직선·원의 방정식 (2022 개정 10공수2-01-XX). 시연·동기유발용 (audience: teacher).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -44,7 +44,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -61,7 +63,65 @@
     "version": "2022",
     "level": "high",
     "subject": "공통수학2",
+    "track": "공통과목",
     "majorUnit": "도형의 방정식",
-    "minorUnit": "직선·원의 방정식"
-  }
+    "minorUnit": "직선과 원의 방정식",
+    "subUnit": "이동과 위치 관계",
+    "grade": "고1"
+  },
+  "achievementStandards": [
+    {
+      "code": "10공수2-01-04",
+      "text": "원의 방정식을 구하고, 그래프를 그릴 수 있다.",
+      "domain": "도형의 방정식",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "원의 표준형↔일반형(완전제곱) 변환과 그래프 시연이 본 기준의 직접 활동."
+    },
+    {
+      "code": "10공수2-01-05",
+      "text": "좌표평면에서 원과 직선의 위치 관계를 판단하고, 이를 활용하여 문제를 해결할 수 있다.",
+      "domain": "도형의 방정식",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "점-직선 거리 d와 반지름 r 비교로 위치관계를 자동 분류하는 모드와 정확히 일치."
+    },
+    {
+      "code": "10공수2-01-06",
+      "text": "평행이동을 탐구하고, 실생활과 연결하여 문제를 해결할 수 있다.",
+      "domain": "도형의 방정식",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "평행이동 (p, q) 슬라이더로 도형 이동을 시연."
+    },
+    {
+      "code": "10공수2-01-07",
+      "text": "원점, x축, y축, 직선 y=x에 대한 대칭이동을 탐구하고, 실생활과 연결하여 문제를 해결할 수 있다.",
+      "domain": "도형의 방정식",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "x축·y축·y=x·원점 대칭이동 토글이 본 기준 항목과 일대일 대응."
+    },
+    {
+      "code": "10공수2-01-03",
+      "text": "점과 직선 사이의 거리를 구하고, 관련된 문제를 해결할 수 있다.",
+      "domain": "도형의 방정식",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "원과 직선의 위치관계 판정에 점-직선 거리 공식을 활용."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "10공수2-01-02",
+      "text": "두 직선의 평행 조건과 수직 조건을 탐구하고 이해한다.",
+      "rationale": "직선 모드(두 점 드래그·기울기) 보조."
+    }
+  ],
+  "curriculumRemappingNotes": "기존 minorUnit을 표제로 두고 subUnit으로 이동·위치관계를 묶음. 단일 성취기준 대신 5개 핵심 성취기준 배열 권고."
 }

@@ -24,6 +24,14 @@
       --sage: #6B7E4E;
       --soft: #B89A6F;
       --line: #1A1A1A;
+    
+      --muted: #64748B;
+      --accent: #C9302C;
+      --primary: #1F3A5F;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -438,8 +446,8 @@
           <div class="mode-grid" id="modeGrid">
             <button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>두 직선의 위치관계</span></button>
             <button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>직선·평면 위치관계</span></button>
-            <button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>정사영 (S' = S cos θ)</span></button>
-            <button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>공간벡터 합·내적·외적</span></button>
+            <button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>정사영 ($S' = S \cos\theta$)</span></button>
+            <button class="mode-btn" data-mode="3" title="외적은 교육과정 외 심화"><span class="num">[4]</span><span>공간벡터 합·내적·외적<span style="font-size:9.5px;opacity:0.6;margin-left:4px">[외적: 심화]</span></span></button>
           </div>
           <div class="panel-modes-tip" id="modeTip"></div>
         </div>
@@ -481,11 +489,11 @@
               <input class="pt-input" data-key="LB" data-axis="0" /><input class="pt-input" data-key="LB" data-axis="1" /><input class="pt-input" data-key="LB" data-axis="2" />
             </div>
             <div class="slider-group">
-              <div class="row"><span class="label">평면 기울기 α (°)</span><span class="val" id="planeAlphaVal">0</span></div>
+              <div class="row"><span class="label">평면 기울기 $\alpha$ (°)</span><span class="val" id="planeAlphaVal">0</span></div>
               <input type="range" id="planeAlpha" min="-60" max="60" step="1" value="0" />
             </div>
             <div class="slider-group">
-              <div class="row"><span class="label">평면 높이 h</span><span class="val" id="planeHVal">0</span></div>
+              <div class="row"><span class="label">평면 높이 $h$</span><span class="val" id="planeHVal">0</span></div>
               <input type="range" id="planeH" min="-3" max="3" step="0.1" value="0" />
             </div>
           </div>
@@ -493,39 +501,42 @@
           <!-- Mode 2: 정사영 -->
           <div class="ctrl-block" id="ctrl-2">
             <div class="slider-group">
-              <div class="row"><span class="label">도형과 평면 사이 각 θ (°)</span><span class="val" id="thetaVal">30</span></div>
+              <div class="row"><span class="label">도형과 평면 사이 각 $\theta$ (°)</span><span class="val" id="thetaVal">30</span></div>
               <input type="range" id="theta" min="0" max="89" step="1" value="30" />
             </div>
             <div class="slider-group">
-              <div class="row"><span class="label">도형 크기 s</span><span class="val" id="shapeSizeVal">2.0</span></div>
+              <div class="row"><span class="label">도형 크기 $s$</span><span class="val" id="shapeSizeVal">2.0</span></div>
               <input type="range" id="shapeSize" min="0.5" max="3" step="0.1" value="2.0" />
             </div>
             <div class="toggle-row">
               <button class="toggle-btn on" id="shapeKind">도형: 사각형</button>
             </div>
             <div class="vec-info">
-              <div class="vbox"><div class="lbl">원래 면적 S</div><div class="num" id="srcArea">4.00</div></div>
-              <div class="vbox"><div class="lbl">정사영 S'</div><div class="num" id="dstArea">3.46</div></div>
+              <div class="vbox"><div class="lbl">원래 면적 $S$</div><div class="num" id="srcArea">4.00</div></div>
+              <div class="vbox"><div class="lbl">정사영 $S'$</div><div class="num" id="dstArea">3.46</div></div>
             </div>
           </div>
 
           <!-- Mode 3: 공간벡터 -->
           <div class="ctrl-block" id="ctrl-3">
             <div class="point-grid">
-              <span class="pt-label">a 끝점</span>
+              <span class="pt-label">$\vec{a}$ 끝점</span>
               <input class="pt-input" data-key="VA" data-axis="0" /><input class="pt-input" data-key="VA" data-axis="1" /><input class="pt-input" data-key="VA" data-axis="2" />
-              <span class="pt-label">b 끝점</span>
+              <span class="pt-label">$\vec{b}$ 끝점</span>
               <input class="pt-input" data-key="VB" data-axis="0" /><input class="pt-input" data-key="VB" data-axis="1" /><input class="pt-input" data-key="VB" data-axis="2" />
             </div>
             <div class="toggle-row" style="margin-top:8px">
-              <button class="toggle-btn on" id="showSum">합 a+b</button>
-              <button class="toggle-btn on" id="showCross">외적 a×b</button>
+              <button class="toggle-btn on" id="showSum">합 $\vec{a}+\vec{b}$</button>
+              <button class="toggle-btn on" id="showCross" title="외적은 2022 개정 교육과정 외 심화 내용입니다">외적 $\vec{a}\times\vec{b}$ <span style="font-size:10px;opacity:0.7;font-weight:400">[심화]</span></button>
+            </div>
+            <div style="margin-top:6px;font-size:11px;color:var(--muted);line-height:1.4">
+              ※ 외적($\vec{a}\times\vec{b}$)은 <b>교육과정 외 심화</b> — 오른손 법칙·면적·법선벡터 직관 시연용
             </div>
             <div class="vec-info">
-              <div class="vbox"><div class="lbl">|a|</div><div class="num" id="vecLenA">—</div></div>
-              <div class="vbox"><div class="lbl">|b|</div><div class="num" id="vecLenB">—</div></div>
-              <div class="vbox"><div class="lbl">a·b (내적)</div><div class="num" id="vecDot">—</div></div>
-              <div class="vbox"><div class="lbl">|a×b|</div><div class="num" id="vecCrossLen">—</div></div>
+              <div class="vbox"><div class="lbl">$|\vec{a}|$</div><div class="num" id="vecLenA">—</div></div>
+              <div class="vbox"><div class="lbl">$|\vec{b}|$</div><div class="num" id="vecLenB">—</div></div>
+              <div class="vbox"><div class="lbl">$\vec{a}\cdot\vec{b}$ (내적)</div><div class="num" id="vecDot">—</div></div>
+              <div class="vbox"><div class="lbl">$|\vec{a}\times\vec{b}|$</div><div class="num" id="vecCrossLen">—</div></div>
             </div>
           </div>
         </div>

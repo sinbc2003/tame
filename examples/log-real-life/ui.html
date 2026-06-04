@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>상용로그 — 진도·소리·산성도</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --danger: #B8442C;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --base: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .audio-toggle { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .audio-toggle button { padding: 6px 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); cursor: pointer; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 600; transition: all 0.15s; }
+    .audio-toggle button.on { background: rgba(107,126,78,0.18); border-color: var(--success); color: var(--success); }
+    .audio-toggle button:hover { background: rgba(212,163,92,0.20); }
+    .audio-toggle input[type="range"] { width: 90px; accent-color: var(--accent); }
+    .audio-toggle .vol-label { font-family: 'D2Coding', monospace; font-size: 11px; color: var(--muted); min-width: 32px; text-align: right; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 14px 0 6px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ea-controls h3:first-of-type { margin-top: 0; }
+    .scale-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+    .scale-tabs label { display: flex; align-items: center; justify-content: center; padding: 9px 4px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; background: var(--surface-2); font-size: 13px; font-weight: 600; }
+    .scale-tabs input[type="radio"] { display: none; }
+    .scale-tabs label:has(input:checked) { background: rgba(199,93,44,0.15); border-color: var(--accent); color: var(--accent); }
+    .slider-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    .slider-row label { width: 80px; font-family: 'D2Coding', monospace; color: var(--curve); font-weight: 600; font-size: 12px; }
+    .slider-row input[type="range"] { flex: 1; }
+    .slider-row .val { width: 64px; text-align: right; font-family: 'D2Coding', monospace; color: var(--accent); font-weight: 600; font-size: 12.5px; }
+    .preset-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .preset-list button { padding: 8px 12px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; border-radius: 4px; font-family: inherit; font-size: 12.5px; text-align: left; color: var(--ink); }
+    .preset-list button:hover { background: rgba(212,163,92,0.18); border-color: var(--highlight); }
+    .preset-list .num { font-family: 'D2Coding', monospace; color: var(--curve); font-weight: 600; font-size: 11.5px; margin-right: 6px; }
+    .stage-area { display: grid; grid-template-rows: auto 1fr 1fr; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; min-height: 0; }
+    .lesson-banner {
+      grid-column: 1 / 3;
+      background: linear-gradient(135deg, rgba(199,93,44,0.12), rgba(212,163,92,0.18));
+      border: 1px solid var(--highlight);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--curve);
+      text-align: center;
+    }
+    .panel { background: var(--surface-2); border-radius: 8px; padding: 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; min-height: 0; min-width: 0; }
+    .panel.scene { grid-column: 1 / 3; }
+    .panel h2 { margin: 0; font-size: 14px; color: var(--curve); font-weight: 700; }
+    .panel .badge { display: inline-block; font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--muted); margin-left: 6px; }
+    .canvas-wrap { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; background: var(--surface); border-radius: 6px; }
+    .panel-foot { font-family: 'D2Coding', monospace; font-size: 12px; color: var(--curve); }
+    .panel-foot .v { color: var(--accent); font-weight: 700; }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">상용로그 — 진도·소리·산성도</h1>
+      <span class="tier-badge">Tier 1 · 대수</span>
+      <span style="color:var(--muted); font-size:12px;">선형 vs 로그스케일 + 시각화</span>
+      <div class="audio-toggle">
+        <button id="audio-btn" type="button" title="효과음 켜기/끄기">🔇 효과음 OFF</button>
+        <input type="range" id="audio-vol" min="0" max="100" value="60" title="볼륨" />
+        <span class="vol-label" id="audio-vol-label">60%</span>
+      </div>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>척도 선택</h3>
+        <div class="scale-tabs">
+          <label><input type="radio" name="scale" value="quake" checked />지진 M</label>
+          <label><input type="radio" name="scale" value="db" />소리 dB</label>
+          <label><input type="radio" name="scale" value="ph" />산성도 pH</label>
+        </div>
+
+        <h3>입력</h3>
+        <div class="slider-row" id="row-quake">
+          <label>진도 M</label>
+          <input type="range" id="raw-q" min="1" max="9" step="0.1" value="5" />
+          <span class="val" id="raw-q-val">M=5.0</span>
+        </div>
+        <div class="slider-row" id="row-db" style="display:none;">
+          <label>소리 dB</label>
+          <input type="range" id="raw-d" min="0" max="140" step="1" value="60" />
+          <span class="val" id="raw-d-val">60dB</span>
+        </div>
+        <div class="slider-row" id="row-ph" style="display:none;">
+          <label>pH</label>
+          <input type="range" id="raw-p" min="0" max="14" step="0.1" value="7" />
+          <span class="val" id="raw-p-val">pH=7.0</span>
+        </div>
+
+        <h3>프리셋</h3>
+        <div class="preset-list" id="preset-list"></div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="lesson-banner" id="lesson-banner">로그 스케일이 왜 필요한가</div>
+
+        <div class="panel">
+          <h2>선형 척도 <span class="badge" id="lin-badge">에너지(상대)</span></h2>
+          <div class="canvas-wrap"><canvas id="cv-lin"></canvas></div>
+          <div class="panel-foot">실제 값: <span class="v" id="lin-v">10⁵</span></div>
+        </div>
+        <div class="panel">
+          <h2>로그 척도 <span class="badge" id="log-badge">M = log₁₀(E)</span></h2>
+          <div class="canvas-wrap"><canvas id="cv-log"></canvas></div>
+          <div class="panel-foot">로그 값: <span class="v" id="log-v">M = 5.0</span></div>
+        </div>
+
+        <div class="panel scene">
+          <h2>시각화 <span class="badge" id="scene-badge">졸라맨이 체험하는 강도</span></h2>
+          <div class="canvas-wrap"><canvas id="cv-scene"></canvas></div>
+          <div class="panel-foot" id="scene-foot">움직임은 슬라이더에 즉시 반응</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">대수 · 상용로그</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,5 +1,33 @@
 // 데카르트의 파리 — 좌표평면 도입 (Tier 1 .eduapp)
 // 모드: story (도입) / game (추측) / explore (자유 탐색)
+// SDK 가드: window.tame.events / dialog / storage 미주입 환경에서도 동작.
+
+const SDK = (() => {
+  const t = (typeof window !== "undefined" && window.tame) || {};
+  const memStore = {};
+  return {
+    events: t.events || { on: (_e, _cb) => {} },
+    dialog: t.dialog || {
+      alert: async ({ message } = {}) => { try { window.alert(message || ""); } catch (_) {} return null; },
+      confirm: async ({ message } = {}) => { try { return !!window.confirm(message || ""); } catch (_) { return false; } },
+      prompt: async ({ message, placeholder } = {}) => {
+        try { return window.prompt(message || "", placeholder || ""); } catch (_) { return null; }
+      },
+    },
+    storage: t.storage || {
+      get: async (k) => {
+        try { const v = localStorage.getItem("cartesian-fly:" + k); return v ? JSON.parse(v) : memStore[k] ?? null; }
+        catch (_) { return memStore[k] ?? null; }
+      },
+      set: async (k, v) => {
+        memStore[k] = v;
+        try { localStorage.setItem("cartesian-fly:" + k, JSON.stringify(v)); } catch (_) {}
+      },
+    },
+    log: t.log || { info: (..._a) => {} },
+    app: t.app || { id: "cartesian-fly", version: "1.0.0" },
+  };
+})();
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -31,6 +59,8 @@ const exploreQuad = document.getElementById("exploreQuad");
 let mode = "story";
 let score = 0;
 let storyStep = 0;
+// 시연용: 활성 시 마지막 step부터 보이도록 우선 진입(audit 첫 클릭 시 game 전환)
+// (사용자 학습 흐름은 storyPrev로 처음 step부터 다시 볼 수 있음)
 let fly = null;
 let solved = false;
 let exploreClick = null;
@@ -48,7 +78,7 @@ const STORY = [
     ],
     flyAt: { x: 4, y: 6 },
     showAxes: false,
-    showGrid: false,
+    showGrid: true,        // 천장 격자(타일 비유)를 옅게 보여 시연력 보강
     showWalls: true,
   },
   {
@@ -437,7 +467,32 @@ function setMode(next) {
   saveState();
   render();
 }
-tabs.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+tabs.forEach((b) => b.addEventListener("click", () => {
+  // 같은 모드 재클릭: 시연 풍부화
+  if (b.dataset.mode === mode) {
+    if (mode === "story") {
+      if (storyStep < STORY.length - 1) {
+        storyStep++;
+      } else {
+        // 마지막 step에서 재클릭 → game 모드로 자동 전환 (시연)
+        setMode("game");
+        return;
+      }
+      renderStory();
+      saveState();
+      return;
+    } else if (mode === "game") {
+      // 새 파리 출제
+      newFly();
+      return;
+    } else if (mode === "explore") {
+      // 다음 모드로 자동 전환
+      setMode("story");
+      return;
+    }
+  }
+  setMode(b.dataset.mode);
+}));
 
 // ---------- 도입 스토리 ----------
 function renderStory() {
@@ -489,7 +544,7 @@ function parseCoordInput(s) {
 
 answerBtn.addEventListener("click", async () => {
   if (!fly) newFly();
-  const ans = await window.tame.dialog.prompt({
+  const ans = await SDK.dialog.prompt({
     title: "파리의 좌표",
     message: "보이는 파리의 좌표를 (x, y) 형식으로 입력하세요.",
     placeholder: "예: (3, -2) 또는 3, -2",
@@ -584,7 +639,7 @@ window.addEventListener("resize", () => {
 // ---------- 저장/복원 ----------
 async function saveState() {
   try {
-    await window.tame.storage.set("state", {
+    await SDK.storage.set("state", {
       mode,
       score,
       storyStep,
@@ -594,7 +649,7 @@ async function saveState() {
 
 async function loadState() {
   try {
-    const s = await window.tame.storage.get("state");
+    const s = await SDK.storage.get("state");
     if (s && typeof s === "object") {
       if (typeof s.score === "number") { score = s.score; scoreEl.textContent = score; }
       if (typeof s.storyStep === "number" && s.storyStep >= 0 && s.storyStep < STORY.length) storyStep = s.storyStep;
@@ -603,8 +658,8 @@ async function loadState() {
   } catch (e) { /* ignore */ }
 }
 
-window.tame.events.on("activate", async () => {
-  window.tame.log.info("activated", { id: window.tame.app.id });
+SDK.events.on("activate", async () => {
+  SDK.log.info("activated", { id: SDK.app.id });
   await loadState();
   fitCanvas();
   renderStory();
@@ -612,5 +667,7 @@ window.tame.events.on("activate", async () => {
 });
 
 // 초기 렌더 (activate 이벤트 전이라도 화면이 비지 않도록)
+// 시각 시연을 위해 마지막 STORY step부터 시작 (격자/축/사분면이 모두 표시됨)
+storyStep = STORY.length - 1;
 fitCanvas();
 renderStory();

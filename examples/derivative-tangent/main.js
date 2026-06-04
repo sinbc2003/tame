@@ -312,8 +312,22 @@ function renderLeft() {
     }
   }
 
-  // 접점 표시
-  drawDot(ctxF, view, w, h, a, fa, "#C75D2C", 6);
+  // 모드 3: x = a 동기화 가이드라인 (양쪽 캔버스에 일치)
+  if (state.mode === 3) {
+    const { sx } = makeMap(view, w, h);
+    ctxF.strokeStyle = "rgba(199, 93, 44, 0.35)";
+    ctxF.setLineDash([3, 4]);
+    ctxF.lineWidth = 1.5;
+    ctxF.beginPath();
+    ctxF.moveTo(sx(a), 0);
+    ctxF.lineTo(sx(a), h);
+    ctxF.stroke();
+    ctxF.setLineDash([]);
+  }
+
+  // 접점 표시 (모드 3에서는 펄스 효과로 동기화 강조)
+  const dotR = state.mode === 3 ? 6 * (1 + 0.18 * Math.sin(performance.now() / 280)) : 6;
+  drawDot(ctxF, view, w, h, a, fa, "#C75D2C", dotR);
 }
 
 function renderRight() {
@@ -323,8 +337,22 @@ function renderRight() {
   drawGrid(ctxD, view, w, h);
   drawCurve(ctxD, view, w, h, df, "#6B7E4E", 2.5);
 
-  // (a, f'(a)) 점 — f의 접점과 동시 이동
-  drawDot(ctxD, view, w, h, state.a, df(state.a), "#C75D2C", 6);
+  // 모드 3: x = a 동기화 가이드라인 (양쪽 캔버스에 일치)
+  if (state.mode === 3) {
+    const { sx } = makeMap(view, w, h);
+    ctxD.strokeStyle = "rgba(199, 93, 44, 0.35)";
+    ctxD.setLineDash([3, 4]);
+    ctxD.lineWidth = 1.5;
+    ctxD.beginPath();
+    ctxD.moveTo(sx(state.a), 0);
+    ctxD.lineTo(sx(state.a), h);
+    ctxD.stroke();
+    ctxD.setLineDash([]);
+  }
+
+  // (a, f'(a)) 점 — f의 접점과 동시 이동, 펄스 효과
+  const pulse = 1 + 0.18 * Math.sin(performance.now() / 280);
+  drawDot(ctxD, view, w, h, state.a, df(state.a), "#C75D2C", 6 * pulse);
 
   // 모드 3에서 f'(x)=0 라인
   if (state.mode === 3 && state.showCritical) {
@@ -392,8 +420,12 @@ function renderFormulas() {
       document.getElementById("eqDef"),
       { displayMode: true, throwOnError: false }
     );
+    // 실시간 접선 방정식: y = f'(a)(x-a) + f(a)
+    const slopeStr = dfa.toFixed(3);
+    const aStr = a.toFixed(2);
+    const faStr = fa.toFixed(3);
     katex.render(
-      `y - f(a) = f'(a)(x - a) \\\\[3pt] f(x) = ${F.label},\\ ${F.derivFormula}`,
+      `\\begin{aligned} y &= f'(a)(x - a) + f(a) \\\\ &= ${slopeStr}\\,(x - ${aStr}) + ${faStr} \\end{aligned} \\\\[3pt] f(x) = ${F.label},\\ ${F.derivFormula}`,
       document.getElementById("eqTangent"),
       { displayMode: true, throwOnError: false }
     );
@@ -420,12 +452,12 @@ function setMode(m) {
   if (m !== 1) { state.zoom = 1; state.zoomTarget = 1; }
 
   modeStat.textContent =
-    m === 1 ? "1 · 할선→접선" :
+    m === 1 ? "1 · 할선$\\to$접선" :
     m === 2 ? "2 · 접선 슬라이더" :
     "3 · 도함수 그래프";
 
   // 좌측 라벨
-  leftLabel.textContent = "함수 f(x)" + (m === 3 ? " (좌)" : "");
+  leftLabel.textContent = "함수 $f(x)$" + (m === 3 ? " (좌)" : "");
   markDirty();
 }
 
@@ -455,6 +487,8 @@ function loop() {
       playBtn.textContent = "자동 감소 ▶";
     }
   }
+  // 모드 3에서는 펄스 애니메이션을 위해 항상 redraw
+  if (state.mode === 3) markDirty();
   if (dirty) {
     renderLeft();
     if (state.mode === 3 || state.showDeriv) renderRight();

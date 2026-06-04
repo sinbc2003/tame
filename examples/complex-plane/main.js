@@ -343,20 +343,36 @@ function drawOperationVisual(z1, z2, op, result) {
     }
     case "mul":
     case "div": {
+      // 나눗셈에서 z2 → 0 인 경우: 정의되지 않음 텍스트 오버레이
+      if (op === "div" && cAbs(z2) < 1e-9) {
+        ctx.save();
+        ctx.fillStyle = "rgba(199, 93, 44, 0.92)";
+        ctx.font = "bold 22px 'Pretendard', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("z₂ = 0 → 정의되지 않음", ox(), oy() - 24);
+        ctx.font = "13px 'Pretendard', sans-serif";
+        ctx.fillStyle = "rgba(112, 84, 56, 0.9)";
+        ctx.fillText("0으로 나눌 수 없습니다.", ox(), oy());
+        ctx.restore();
+        break;
+      }
       // 회전 가이드: z1→result 호
       ctx.strokeStyle = COLORS.ghost;
       ctx.lineWidth = 1.2;
       ctx.setLineDash([2, 4]);
       const r1 = cAbs(z1);
       const rr = cAbs(result);
-      ctx.beginPath();
-      ctx.arc(ox(), oy(), r1 * plotScale(), -cArg(z1), -cArg(result), cArg(result) > cArg(z1));
-      ctx.stroke();
-      // 결과 반지름 원 가이드
-      ctx.strokeStyle = "rgba(184, 154, 111, 0.25)";
-      ctx.beginPath();
-      ctx.arc(ox(), oy(), rr * plotScale(), 0, Math.PI * 2);
-      ctx.stroke();
+      if (isFinite(rr)) {
+        ctx.beginPath();
+        ctx.arc(ox(), oy(), r1 * plotScale(), -cArg(z1), -cArg(result), cArg(result) > cArg(z1));
+        ctx.stroke();
+        // 결과 반지름 원 가이드
+        ctx.strokeStyle = "rgba(184, 154, 111, 0.25)";
+        ctx.beginPath();
+        ctx.arc(ox(), oy(), rr * plotScale(), 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.setLineDash([]);
       break;
     }
@@ -397,17 +413,20 @@ function render() {
     const t = (performance.now() - state.anim.t0) / state.anim.dur;
     animProgress = Math.min(1, Math.max(0, t));
     if (animProgress < 1) {
-      // 보간: z1을 r1·θ1에서 |result|·arg(result) 방향으로 보간
-      const r1 = cAbs(state.z1);
-      const a1 = cArg(state.z1);
-      const rr = cAbs(drawResult);
-      const ar = cArg(drawResult);
       const easeT = 1 - (1 - animProgress) ** 3;
-      // animPath: 곱셈은 z1에서 result로
-      const r = r1 + (rr - r1) * easeT;
-      const a = a1 + (ar - a1) * easeT;
-      drawResult = cFromPolar(r, a);
-      // 다음 프레임 요청
+      if (state.anim.kind === "conj") {
+        // 실수축 대칭 보간: z1.b → -z1.b
+        drawResult = { a: state.z1.a, b: state.z1.b * (1 - 2 * easeT) };
+      } else {
+        // 곱셈/나눗셈 보간: z1에서 result로
+        const r1 = cAbs(state.z1);
+        const a1 = cArg(state.z1);
+        const rr = cAbs(drawResult);
+        const ar = cArg(drawResult);
+        const r = r1 + (rr - r1) * easeT;
+        const a = a1 + (ar - a1) * easeT;
+        drawResult = cFromPolar(r, a);
+      }
       requestAnimationFrame(render);
     } else {
       state.anim = null;
@@ -436,9 +455,8 @@ function render() {
     drawArrow(drawResult, COLORS.result);
   }
 
-  // 절댓값 라벨
-  drawAbsLine(state.z1, COLORS.z1);
-  if (op !== "conj") drawAbsLine(state.z2, COLORS.z2);
+  // 절댓값 라벨 (캔버스 혼잡 방지: 결과만)
+  // drawAbsLine 호출은 우측 패널과 중복이므로 생략
 
   // 점들
   drawPoint(state.z1, COLORS.z1, "z₁", state.drag === "z1");
@@ -505,6 +523,11 @@ function updatePanel() {
   renderInlineHTML("vAbs", `|\\,${state.op === "conj" ? "\\overline{z_1}" : "z"}\\,| = ${fmtNum(absZ, 3)}`);
   const argDeg = (argZ * 180) / Math.PI;
   renderInlineHTML("vArg", `\\arg = ${fmtNum(argDeg, 1)}^\\circ \\;(${fmtNum(argZ, 3)}\\text{ rad})`);
+  if (isFinite(absZ) && isFinite(argZ)) {
+    renderInlineHTML("vPolar", `${fmtNum(absZ, 3)}\\,e^{i\\,${fmtNum(argZ, 3)}} = ${fmtNum(absZ, 3)}\\,(\\cos ${fmtNum(argDeg, 1)}^\\circ + i\\sin ${fmtNum(argDeg, 1)}^\\circ)`);
+  } else {
+    renderInlineHTML("vPolar", `\\text{정의되지 않음}`);
+  }
 
   // 인풋 동기화 (드래그 중이 아닐 때)
   if (state.drag !== "z1" && document.activeElement !== z1aInput && document.activeElement !== z1bInput) {
@@ -619,7 +642,12 @@ opGrid.addEventListener("click", (e) => {
 });
 
 function setOp(op) {
+  const prev = state.op;
   state.op = op;
+  // conj 모드 진입 시 반사 애니메이션
+  if (op === "conj" && prev !== "conj") {
+    state.anim = { kind: "conj", t0: performance.now(), dur: 700 };
+  }
   render();
   updatePanel();
   saveState();
@@ -652,7 +680,7 @@ resetBtn.addEventListener("click", () => reset());
 
 function playMulAnim() {
   if (state.op !== "mul" && state.op !== "div") setOp(state.op === "div" ? "div" : "mul");
-  state.anim = { t0: performance.now(), dur: 1200 };
+  state.anim = { kind: "muldiv", t0: performance.now(), dur: 1200 };
   render();
 }
 

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.circle-tangent",
+  "name": "원의 접선과 외접사각형",
+  "shortDescription": "원 밖의 점에서 그은 두 접선의 길이가 같음과 외접사각형의 변 합 성질을 드래그로 시연",
+  "description": "원의 접선의 성질을 시각으로 보여주는 데모. 외부점 P를 드래그하면 두 접선이 즉시 그어지고, 접점에서 반지름과 직각을 이룸을 직각 마커로 표시한다. '외접사각형' 모드에서는 P, Q, R, S 네 외부점에 대응하는 외접사각형의 두 대변 합이 항상 같음(PA+PB = ...)을 실시간 검증한다.\n\n적용 단원: 중3 도형의 성질 / 원의 성질 / 원의 접선.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "원",
+    "접선",
+    "외접사각형",
+    "기하",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 700,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "원의 성질",
+    "minorUnit": "원의 접선",
+    "grade": 3
+  }
+}

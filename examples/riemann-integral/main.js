@@ -118,7 +118,7 @@ const state = {
   mode: "left",
   a: 0,
   b: 2,
-  nSliderRaw: 500, // 0~1000 (log scale)
+  nSliderRaw: 252, // 0~1000 (log scale) — 252→n≈8 (작은 분할로 시작해 변화가 잘 보임)
   showSign: true,
   showExact: true,
   compare: false,
@@ -317,7 +317,7 @@ function render() {
 
   // === 메타 ===
   const dx = (v.b - v.a) / n;
-  stageMeta.textContent = `n = ${n}  ·  Δx = ${dx.toFixed(4)}  ·  ${MODE_LABEL[state.mode]}  ·  [${state.a.toFixed(2)}, ${state.b.toFixed(2)}]`;
+  stageMeta.textContent = `$n = ${n}$  ·  $\\Delta x = ${dx.toFixed(4)}$  ·  ${MODE_LABEL[state.mode]}  ·  $[${state.a.toFixed(2)}, ${state.b.toFixed(2)}]$`;
 
   // 상태 카드
   updateStatus(n, dx);
@@ -384,6 +384,8 @@ function drawBars(mode, n, v, xToPx, yToPy, outlineOnly) {
   const fn = FUNCS[state.fn];
   const a = Math.min(v.a, v.b);
   const b = Math.max(v.a, v.b);
+  // safe-domain 검사: 함수가 현재 [a, b] 구간에서 정의되지 않으면 막대를 그리지 않음
+  if (typeof fn.safe === "function" && !fn.safe(a, b)) return;
   const dx = (b - a) / n;
   const py0 = yToPy(0);
 
@@ -399,6 +401,9 @@ function drawBars(mode, n, v, xToPx, yToPy, outlineOnly) {
         const y0v = fn.f(x0);
         const y1v = fn.f(x1);
         if (!Number.isFinite(y0v) || !Number.isFinite(y1v)) continue;
+        // 발산 cap (1/x 등)
+        const yMax = Math.max(Math.abs(v.yMax), Math.abs(v.yMin)) * 4;
+        if (Math.abs(y0v) > yMax || Math.abs(y1v) > yMax) continue;
         const px0 = xToPx(x0);
         const px1 = xToPx(x1);
         const py_y0 = yToPy(y0v);
@@ -450,6 +455,8 @@ function drawBars(mode, n, v, xToPx, yToPy, outlineOnly) {
 
     const yv = fn.f(xSample);
     if (!Number.isFinite(yv)) continue;
+    // 1/x 같은 함수에서 0 부근 발산 막대 → 시야창 위로 cap
+    if (Math.abs(yv) > Math.max(Math.abs(v.yMax), Math.abs(v.yMin)) * 4) continue;
     const x0 = a + k * dx;
     const x1 = x0 + dx;
     const px0 = xToPx(x0);
@@ -629,11 +636,18 @@ function updateLabels() {
 
 function setFunction(fnKey) {
   if (!FUNCS[fnKey]) return;
+  const sameFn = (state.fn === fnKey);
+  // 함수 전환 시 자동 재생 강제 중단 (경쟁 조건 방지)
+  if (!sameFn && state.playing) {
+    stopPlay();
+  }
   state.fn = fnKey;
   const fn = FUNCS[fnKey];
-  // 권장 구간으로 reset
-  state.a = fn.defaultA;
-  state.b = fn.defaultB;
+  if (!sameFn) {
+    // 권장 구간으로 reset (다른 함수로 전환할 때만)
+    state.a = fn.defaultA;
+    state.b = fn.defaultB;
+  }
   // 슬라이더 범위 갱신
   aSlider.min = String(fn.domain.aMin);
   aSlider.max = String(fn.domain.aMax);
@@ -697,7 +711,7 @@ function stopPlay() {
     cancelAnimationFrame(state.playRafId);
     state.playRafId = null;
   }
-  playBtn.textContent = "▶ n 자동 증가 (4 → 1000)";
+  playBtn.textContent = "▶ $n$ 자동 증가 ($4 \\to 1000$)";
 }
 
 // === rAF 루프 (dirty) ===
@@ -855,7 +869,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     e.preventDefault();
     const dir = e.key === "ArrowRight" ? 1 : -1;
-    const step = e.shiftKey ? 50 : 5;
+    const step = e.shiftKey ? 100 : 25; // 변화 가시성을 위해 키 한 번에 더 크게 이동
     state.nSliderRaw = Math.max(0, Math.min(1000, state.nSliderRaw + dir * step));
     nSlider.value = String(state.nSliderRaw);
     if (state.playing) stopPlay();

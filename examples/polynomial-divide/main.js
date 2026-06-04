@@ -311,11 +311,23 @@ function renderSynthetic() {
   let html = "";
   html += '<div class="synthetic" style="--cols:' + cols + '">';
 
+  // Row 0: 자리수(차수) 헤더 — 학생이 각 칸의 의미를 즉시 인지하도록
+  html += '<div class="syn-row">';
+  html += '<div class="row-label" style="font-size:9px;">차수</div>';
+  for (let i = 0; i < n; i++) {
+    const d = n - 1 - i;
+    const lab = d === 0 ? "상수항" : (d === 1 ? "x" : "x" + supDigit(d));
+    html += '<div class="syn-cell empty" style="height:22px;font-size:11px;border:none;background:transparent;color:var(--muted);">' + lab + '</div>';
+  }
+  html += '</div>';
+
   // Row 1: divisor + coefs
   html += '<div class="syn-row">';
-  html += '<div class="syn-cell divisor">' + fmtNum(a) + '</div>';
+  html += '<div class="syn-cell divisor" title="나누는 수 a — (x − a)로 나눌 때의 a">' + fmtNum(a) + '</div>';
   for (let i = 0; i < n; i++) {
-    html += '<div class="syn-cell coef">' + fmtNum(coefs[i]) + '</div>';
+    const d = n - 1 - i;
+    const ttl = d === 0 ? '상수항 계수' : (d === 1 ? 'x항 계수' : 'x^' + d + ' 계수');
+    html += '<div class="syn-cell coef" title="' + ttl + '">' + fmtNum(coefs[i]) + '</div>';
   }
   html += '</div>';
 
@@ -330,7 +342,8 @@ function renderSynthetic() {
       const visible = showProductIdx(k);
       const cls = "syn-cell" + (visible ? " product" : " empty") +
         (highlightCell && highlightCell.row === "product" && highlightCell.k === k ? " highlight" : "");
-      html += '<div class="' + cls + '">' + (visible ? fmtNum(result.products[k]) : "·") + '</div>';
+      const ttl = '곱하기 단계: 직전 결과 × a = ' + (visible ? fmtNum(result.products[k]) : '?');
+      html += '<div class="' + cls + '" title="' + ttl + '">' + (visible ? fmtNum(result.products[k]) : "·") + '</div>';
     }
   }
   html += '</div>';
@@ -353,7 +366,27 @@ function renderSynthetic() {
       cls += " empty";
     }
     if (highlightCell && highlightCell.row === "brought" && highlightCell.k === i) cls += " highlight";
-    html += '<div class="' + cls + '">' + (visible ? fmtNum(result.broughtDown[i]) : "·") + '</div>';
+    let ttl;
+    if (i === 0) ttl = '첫 칸: 첫 계수를 그대로 가져옴 (가져오기)';
+    else if (isRem) ttl = '마지막 칸 = 나머지 R = f(a) — 나머지정리';
+    else ttl = (i + 1) + '번째 칸: 위 계수 + 곱셈 결과 (더하기 단계, 몫의 한 항 계수)';
+    html += '<div class="' + cls + '" title="' + ttl + '">' + (visible ? fmtNum(result.broughtDown[i]) : "·") + '</div>';
+  }
+  html += '</div>';
+
+  // Row 4: 결과 자리수 라벨 — 몫의 각 항 차수 + 나머지
+  html += '<div class="syn-row">';
+  html += '<div class="row-label" style="font-size:9px;">의미</div>';
+  for (let i = 0; i < n; i++) {
+    const isRem = (i === n - 1);
+    let lab;
+    if (isRem) lab = "나머지 R";
+    else {
+      const d = n - 2 - i; // 몫의 자리: 첫 칸 → x^(n-2), 두 칸 → x^(n-3), ..., 마지막 몫 칸 → 상수항
+      lab = d === 0 ? "Q 상수항" : (d === 1 ? "Q의 x" : "Q의 x" + supDigit(d));
+    }
+    const colorStyle = isRem ? "color:var(--accent);font-weight:700;" : "color:var(--muted);";
+    html += '<div class="syn-cell empty" style="height:22px;font-size:10px;border:none;background:transparent;' + colorStyle + '">' + lab + '</div>';
   }
   html += '</div>';
   html += '</div>';
@@ -626,8 +659,17 @@ function renderFactorize() {
   if (f.phase === "exhausted") {
     if (allRoots.length === f.initialCoefs.length - 1) {
       html += '<div style="margin-top:6px;color:var(--sage);font-weight:700;">완전 인수분해 완료!</div>';
+    } else if (allRoots.length === 0) {
+      // 정수/유리근 자체가 없음
+      html += '<div class="exhausted-note" style="margin-top:8px; padding:8px 10px; border-left:3px solid var(--accent); background:rgba(199,93,44,0.06); border-radius:2px;">';
+      html += '<div style="font-weight:700; color:var(--accent); margin-bottom:3px;">정수 범위 약수 없음 — 유리근 후보 모두 실패</div>';
+      html += '<div style="color:var(--muted); font-size:12px; line-height:1.5">유리근 정리(\\(\\pm p/q\\))로는 분해 불가 → 무리근(예: \\(x^2-2\\) → \\(\\pm\\sqrt{2}\\)) 또는 허수근(예: \\(x^2+1\\) → \\(\\pm i\\))을 가질 수 있음.</div>';
+      html += '</div>';
     } else if (f.currentCoefs.length > 2) {
-      html += '<div style="margin-top:6px;color:var(--muted);">유리근 후보로 더 이상 분해 불가. 남은 ' + (f.currentCoefs.length - 1) + '차식은 무리근 또는 복소근을 가짐.</div>';
+      html += '<div class="exhausted-note" style="margin-top:8px; padding:8px 10px; border-left:3px solid var(--accent); background:rgba(199,93,44,0.06); border-radius:2px;">';
+      html += '<div style="font-weight:700; color:var(--accent); margin-bottom:3px;">유리근 후보 소진</div>';
+      html += '<div style="color:var(--muted); font-size:12px; line-height:1.5">남은 ' + (f.currentCoefs.length - 1) + '차식은 무리근 또는 허수근을 가짐. 예) \\(x^2+1\\)은 \\(\\pm i\\), \\(x^2-2\\)는 \\(\\pm\\sqrt{2}\\).</div>';
+      html += '</div>';
     }
   }
   html += '</div>';
@@ -870,11 +912,28 @@ async function init() {
   setTimeout(() => { markDirty(); }, 300);
 }
 
-if (window.tame && window.tame.events) {
-  window.tame.events.on("activate", () => {
-    if (window.tame.log) window.tame.log.info("activated", { id: window.tame.app.id });
-    init();
-  });
+if (window.tame && window.tame.events && typeof window.tame.events.on === 'function') {
+  try {
+    window.tame.events.on("activate", () => {
+      try { if (window.tame?.log?.info && window.tame?.app?.id) window.tame.log.info("activated", { id: window.tame.app.id }); } catch (e) {}
+      init();
+    });
+  } catch (e) { /* SDK absent: fall through to direct init */ }
 }
 
 init();
+
+// === Resize handling: re-render KaTeX on layout/window changes ===
+(function () {
+  function rerender() { try { if (typeof markDirty === 'function') markDirty(); } catch (e) {} }
+  if (typeof ResizeObserver !== 'undefined') {
+    try {
+      const ro = new ResizeObserver(() => rerender());
+      const stageEl = document.getElementById('stage');
+      if (stageEl) ro.observe(stageEl);
+      const ctrlEl = document.getElementById('controls');
+      if (ctrlEl) ro.observe(ctrlEl);
+    } catch (e) { /* ignore */ }
+  }
+  window.addEventListener('resize', () => rerender(), { passive: true });
+})();

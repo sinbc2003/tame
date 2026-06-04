@@ -1,0 +1,62 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.quadratic-discriminant",
+  "name": "이차방정식 판별식 D — 그래프 위에서",
+  "shortDescription": "이차함수 그래프와 직선의 교점 개수를 D=(b−m)²−4a(c−n)의 부호로 실시간 분류",
+  "description": "이차함수 y=ax²+bx+c의 그래프와 직선 y=mx+n을 좌표평면에 동시에 그리고, a, b, c, m, n 다섯 개의 슬라이더로 그래프를 변형하면 교점 개수가 자동으로 분류된다.\n\n판별식 D=(b−m)²−4a(c−n)의 값과 부호를 우측 카드에 색으로 표시(+빨강 2점, 0주황 1점, −파랑 0점)하며, |D|<1e-6 이면 '접선'이 빨강 점멸로 강조된다.\n\n'직선 평행이동' 모드에서는 m을 고정한 채 n만 움직여 D=0이 되는 위치(접선 조건)를 학생이 직접 찾도록 유도한다.\n\n적용 단원: 공통수학1 방정식과 부등식 — 이차함수의 그래프와 직선의 위치 관계.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "이차방정식",
+    "판별식",
+    "공통수학1",
+    "그래프",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "공통수학1"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학1",
+    "majorUnit": "방정식과 부등식",
+    "minorUnit": "이차방정식의 근"
+  }
+}

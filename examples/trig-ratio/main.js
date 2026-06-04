@@ -313,7 +313,7 @@ function updateValuesUI() {
   valCos.textContent = fmt(cs, 3);
   valTan.textContent = fmt(tn, 3);
 
-  currentVal.textContent = `θ = ${state.thetaDeg}° → ${fmt(s, 3)} / ${fmt(cs, 3)} / ${fmt(tn, 3)}`;
+  currentVal.innerHTML = `$\\theta = ${state.thetaDeg}°$ → ${fmt(s, 3)} / ${fmt(cs, 3)} / ${fmt(tn, 3)}`;
 
   // 항등식 검증
   const idVal = s * s + cs * cs;
@@ -322,11 +322,11 @@ function updateValuesUI() {
   idStatus.textContent = `오차 ${err.toExponential(1)} — ${err < 1e-9 ? "OK" : "근사"}`;
   idStatus.classList.toggle("warn", err >= 1e-9);
 
-  topMeta.textContent = `θ = ${state.thetaDeg.toFixed(1)}° · 빗변 c = ${c.toFixed(2)} · a = ${a.toFixed(2)} · b = ${b.toFixed(2)}`;
+  topMeta.innerHTML = `$\\theta = ${state.thetaDeg.toFixed(1)}°$ · 빗변 $c = ${c.toFixed(2)}$ · $a = ${a.toFixed(2)}$ · $b = ${b.toFixed(2)}$`;
 
   // 특수각 점프 버튼 활성화 표시
   jumps.querySelectorAll(".jump-btn").forEach((btn) => {
-    btn.classList.toggle("active", parseInt(btn.dataset.deg, 10) === state.thetaDeg);
+    btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.deg) - state.thetaDeg) < 0.01);
   });
 
   renderCurrentInline();
@@ -339,7 +339,7 @@ function render() {
 
 // ---------- 이벤트 ----------
 thetaSlider.addEventListener("input", () => {
-  state.thetaDeg = parseInt(thetaSlider.value, 10);
+  state.thetaDeg = parseFloat(thetaSlider.value);
   render();
   saveState();
 });
@@ -353,7 +353,7 @@ hypSlider.addEventListener("input", () => {
 jumps.addEventListener("click", (e) => {
   const btn = e.target.closest(".jump-btn");
   if (!btn) return;
-  state.thetaDeg = parseInt(btn.dataset.deg, 10);
+  state.thetaDeg = parseFloat(btn.dataset.deg);
   thetaSlider.value = state.thetaDeg;
   render();
   saveState();

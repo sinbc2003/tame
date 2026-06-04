@@ -57,8 +57,29 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "삼각비",
-    "minorUnit": "sin·cos·tan",
-    "grade": 3
-  }
+    "track": "공통",
+    "majorUnit": "도형과 측정",
+    "minorUnit": "삼각비",
+    "subUnit": "직각삼각형의 sin·cos·tan",
+    "grade": "중3"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수03-16",
+      "text": "삼각비의 뜻을 알고, 간단한 삼각비의 값을 구할 수 있다.",
+      "domain": "도형과 측정",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "직각삼각형에서 예각 θ 슬라이더로 빗변·대변·밑변을 읽고 sin θ = 대변/빗변 등 정의를 직접 시각화하는 단원 도입의 핵심 도구."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수03-17",
+      "text": "삼각비를 활용하여 직접 측정하기 어려운 거리나 높이 등을 구해 보는 활동을 통해 유용성을 인식하고 흥미를 느낄 수 있게 한다.",
+      "rationale": "30°·45°·60° 특수각 점프와 삼각비 값 카드를 활용한 거리·높이 응용 후속 학습."
+    }
+  ],
+  "curriculumRemappingNotes": "현행 majorUnit='삼각비'는 2022 개정 영역명 '도형과 측정' 아래 minorUnit='삼각비' / subUnit='직각삼각형의 sin·cos·tan'으로 정렬. sin²θ + cos²θ = 1 항등식 검증 카드는 보충 자료로 정식 코드 매핑은 없음. grade는 '중3' 문자열로 표준화."
 }

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>원의 접선과 외접사각형</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; width: 100%; display: block; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .controls {
+    padding: 24px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .seg { display: flex; gap: 4px; padding: 4px; background: #F1F5F9; border-radius: 8px; }
+  .seg button { flex: 1; padding: 8px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .seg button.on { background: white; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats { padding: 12px 14px; background: #F1F5F9; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; }
+  .verify { padding: 10px 14px; background: rgba(31,58,95,0.08); border-radius: 8px; font-size: 13px; color: var(--primary); }
+  .verify.match { background: rgba(34,139,34,0.10); color: #2c6b2c; }
+  .verify .katex { font-size: 1em; }
+  .formula .katex { font-size: 1.1em; }
+  .stats .v .katex { font-size: 1em; }
+  .toggles .katex, .seg .katex, .label .katex { font-size: 1em; }
+  .proof { padding: 10px 12px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; font-size: 12px; color: var(--ink); line-height: 1.6; }
+  .proof h3 { margin: 0 0 6px 0; font-size: 13px; color: var(--accent); }
+  .proof ol { margin: 0; padding-left: 20px; }
+  .proof li { margin-bottom: 3px; }
+  .kbd-hint { font-size: 11px; color: var(--muted); padding: 6px 10px; background: #F8FAFC; border-radius: 6px; font-family: 'D2Coding', monospace; }
+  .kbd-hint kbd { display: inline-block; padding: 1px 5px; background: white; border: 1px solid var(--grid); border-radius: 3px; font-size: 10px; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">원의 접선</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula"></div>
+<canvas id="canvas"></canvas>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>원의 접선과 외접사각형</h2>
+<p class="lead">외부점 P를 드래그하면 두 접선과 접점이 즉시 그려집니다. 외접사각형 모드에서는 P·Q·R·S 네 점을 드래그할 수 있습니다.</p>
+</div>
+<div>
+<div class="row" style="margin-bottom:6px"><span class="label">모드</span></div>
+<div class="seg" id="modeSeg">
+  <button class="on" data-mode="tangent">두 접선의 길이</button>
+  <button data-mode="quad">외접사각형</button>
+</div>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">반지름 $r$</span>
+<span class="val" id="rVal">3.0</span>
+</div>
+<input id="r" max="5" min="1.5" step="0.1" type="range" value="3"/>
+</div>
+<div class="toggles">
+<label><input checked id="showRight" type="checkbox"/> 직각 마커 (반지름 $\perp$ 접선)</label>
+<label><input checked id="showLengths" type="checkbox"/> 길이 라벨</label>
+</div>
+<div class="stats" id="statsTangent">
+  <span class="k">$\overline{PA}$</span><span class="v" id="sPA">-</span>
+  <span class="k">$\overline{PB}$</span><span class="v" id="sPB">-</span>
+  <span class="k">$\overline{OP}$</span><span class="v" id="sOP">-</span>
+  <span class="k">$\angle OAP$</span><span class="v" id="sRight">$90°$</span>
+</div>
+<div class="stats" id="statsQuad" hidden>
+  <span class="k">$\overline{PA} + \overline{PB}$</span><span class="v" id="qPA">-</span>
+  <span class="k">$\overline{QC} + \overline{QD}$</span><span class="v" id="qQC">-</span>
+  <span class="k">합 1: $\overline{AB}+\overline{CD}$</span><span class="v" id="qSum1">-</span>
+  <span class="k">합 2: $\overline{BC}+\overline{DA}$</span><span class="v" id="qSum2">-</span>
+</div>
+<div class="verify" id="verify"></div>
+<div class="proof" id="proofTangent">
+  <h3>두 접선의 길이가 같은 이유</h3>
+  <ol>
+    <li>접선 PA와 반지름 OA가 만나는 각은 직각: <span data-tex="\angle OAP = 90°"></span></li>
+    <li>마찬가지로 <span data-tex="\angle OBP = 90°"></span></li>
+    <li>OA, OB는 같은 원의 반지름이므로 <span data-tex="\overline{OA} = \overline{OB}"></span></li>
+    <li>OP는 공통변. 직각삼각형 합동(RHS)으로 <span data-tex="\triangle OAP \equiv \triangle OBP"></span></li>
+    <li>따라서 <span data-tex="\overline{PA} = \overline{PB}"></span></li>
+  </ol>
+</div>
+<div class="proof" id="proofQuad" hidden>
+  <h3>외접사각형의 두 대변의 합 (Pitot 정리)</h3>
+  <ol>
+    <li>한 외부점에서 그은 두 접선의 길이는 같음: <span data-tex="t_P = t_Q = t_R = t_S"></span> (각 점별)</li>
+    <li>변 PQ의 길이 = (P에서 접점까지) + (Q에서 접점까지) = <span data-tex="t_P + t_Q"></span></li>
+    <li>네 변을 모두 더하면 <span data-tex="\overline{PQ}+\overline{RS} = (t_P{+}t_Q)+(t_R{+}t_S)"></span></li>
+    <li>마찬가지로 <span data-tex="\overline{QR}+\overline{SP} = (t_Q{+}t_R)+(t_S{+}t_P)"></span></li>
+    <li>두 식이 같으므로 <span data-tex="\overline{PQ}+\overline{RS} = \overline{QR}+\overline{SP}"></span></li>
+  </ol>
+</div>
+<div class="kbd-hint">
+  단축키: <kbd>1</kbd>/<kbd>2</kbd> 모드 전환 · <kbd>R</kbd> 리셋 · <kbd>+</kbd>/<kbd>-</kbd> 반지름
+</div>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

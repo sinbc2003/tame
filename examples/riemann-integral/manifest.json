@@ -5,7 +5,7 @@
   "name": "리만합과 정적분 — 분할 수가 늘어나면",
   "shortDescription": "분할 수 n을 키우면 리만합이 정적분으로 수렴하는 과정을 함수·끝점·자동 재생으로 시연",
   "description": "함수 5종(x^2, sin x, sqrt x, 1/x, -x^2+4)에 대해 적분 구간 [a, b]와 분할 수 n을 슬라이더로 조절하며 좌·우·중점·사다리꼴 리만합을 시각화한다. 분할 수가 4에서 1000까지 자동 증가하는 재생 모드, 4종 리만합 동시 비교, 음수 영역 부호 표시, 정확값과의 오차 추적을 통해 정적분의 정의 lim_{n→∞} Σ f(x_k)Δx 와 미적분 기본정리 ∫ f = F(b)-F(a)를 직관적으로 보여준다.\n\n적용 단원: 미적분 I / 적분 / 정적분·리만합.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,35 @@
     "country": "KR",
     "version": "2022",
     "level": "high",
-    "subject": "미적분I",
+    "subject": "미적분Ⅰ",
+    "track": "일반선택",
     "majorUnit": "적분",
-    "minorUnit": "정적분·리만합"
-  }
+    "minorUnit": "정적분의 정의"
+  },
+  "achievementStandards": [
+    {
+      "code": "12미적Ⅰ-03-03",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "12미적Ⅰ-03-04",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12미적Ⅱ-03-04",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "분할 수 n을 키우며 리만합이 정적분으로 수렴하는 과정은 일반선택 <미적분Ⅰ> 적분 영역 12미적Ⅰ-03-03(닫힌구간에서 연속함수 그래프와 x축이 둘러싼 도형의 넓이를 정적분으로 정의)과 12미적Ⅰ-03-04(부정적분과 정적분의 관계)에 직접 대응된다. <미적분Ⅱ> 12미적Ⅱ-03-04(정적분과 급수의 합 사이의 관계)로 심화 가능."
 }

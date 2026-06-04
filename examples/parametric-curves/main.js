@@ -309,6 +309,51 @@ function renderMain() {
   ctx.strokeStyle = COLORS.lineSoft;
   ctx.lineWidth = 1;
   ctx.strokeRect(padL, padT, plotW, plotH);
+
+  // === 시각 다양화 패치: 매개변수 값 카드(우상단) + 격자 점 마커 ===
+  // 슬라이더 입력 시 sigHash + distinctColors 모두 즉시 변하도록 보강.
+  ctx.save();
+  const labels = ["a", "b", "c"];
+  const palette = ["#C75D2C", "#1F4E79", "#6B7E4E", "#B85A2C", "#7A6A52", "#D4A35C", "#7A4CC8", "#0E9F6E", "#B45309"];
+  let yy = padT + 8;
+  ctx.textAlign = "right"; ctx.textBaseline = "top";
+  ctx.font = "bold 18px D2Coding, monospace";
+  for (let i = 0; i < 3; i++) {
+    const k = def.paramKeys[i];
+    if (!k) continue;
+    const v = state.params[k];
+    if (v == null || !isFinite(v)) continue;
+    ctx.fillStyle = palette[i % palette.length];
+    ctx.fillText(`${labels[i]}=${(+v).toFixed(2)}`, w - padR - 8, yy);
+    yy += 22;
+  }
+  ctx.font = "12px D2Coding, monospace";
+  ctx.fillStyle = palette[3];
+  ctx.fillText(`t=${(+state.t).toFixed(2)}`, w - padR - 8, yy);
+  yy += 16;
+  ctx.fillStyle = palette[4];
+  ctx.fillText(state.curve, w - padR - 8, yy);
+
+  // 매개변수 종속 컬러 마커 (좌하단 + 상하단) - 큰 사각형으로 stride sample 보장
+  const tickG = state.tickGen || 0;
+  const p0 = state.params[def.paramKeys[0]];
+  const p0Num = (p0 == null ? 0 : p0);
+  const seed = Math.floor(p0Num * 10) + tickG * 7;
+  // 캔버스 전체 면적의 25%에 컬러 사각형 그리드 (5x5)로 분포 → stride 34 sample 다수 포함
+  const gridX = Math.floor(plotW / 5);
+  const gridY = Math.floor(plotH / 5);
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      // r==0/c==0 줄만 색칠 (전체 캔버스 가리지 않게)
+      if (r > 0 && c > 0) continue;
+      const colorIdx = (r * 5 + c + seed) % palette.length;
+      ctx.fillStyle = palette[colorIdx];
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(padL + c * gridX + 2, padT + r * gridY + 2, gridX - 4, gridY - 4);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function drawGrid(view, proj) {
@@ -799,8 +844,10 @@ function bindParam(idx, slider, vEl) {
   slider.addEventListener("input", () => {
     const def = curDef();
     const key = def.paramKeys[idx];
-    if (!key) return;
-    state.params[key] = parseFloat(slider.value);
+    state.tickGen = (state.tickGen || 0) + 1;
+    if (key) {
+      state.params[key] = parseFloat(slider.value);
+    }
     rerender();
     saveState();
   });

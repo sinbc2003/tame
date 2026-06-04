@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>명제와 한정 — 모든·어떤</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --grid: #E2E8F0; /* added by P2 patch */
+      --axis: #475569; /* added by P2 patch */
+      --base: #94A3B8; /* added by P2 patch */
+  }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .seg button { border: 0; background: var(--surface-2); padding: 8px 4px; font-size: 13px; cursor: pointer; color: var(--muted); font-weight: 600; }
+    .seg button.on { background: var(--curve); color: white; }
+    .cond-row { padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; }
+    .cond-row .cap { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-family: 'D2Coding', monospace; }
+    .cond-row select { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; font-size: 13.5px; background: var(--surface); color: var(--ink); }
+    .stmt-display { padding: 12px 14px; background: rgba(212,163,92,0.18); border: 1px solid var(--highlight); border-radius: 6px; margin: 12px 0; font-size: 14px; line-height: 1.6; color: var(--curve); }
+    .stmt-display strong { color: var(--accent); }
+    .preset { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .preset button { padding: 7px 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; border-radius: 4px; font-size: 12.5px; text-align: left; color: var(--ink); }
+    .preset button:hover { background: rgba(212,163,92,0.18); border-color: var(--highlight); }
+    .row-btn { display: flex; gap: 6px; }
+    .row-btn button { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .stage-area { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; }
+    .grid-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .char-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .char-cell { aspect-ratio: 1; position: relative; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border-radius: 8px; border: 2px solid var(--border); }
+    .char-cell.true { border-color: var(--success); background: rgba(107,126,78,0.15); }
+    .char-cell.false { border-color: var(--accent); background: rgba(199,93,44,0.12); }
+    .char-cell.no-condition { opacity: 0.45; border-style: dashed; }
+    .char-cell .face { font-size: 56px; line-height: 1; }
+    .char-cell .verdict { position: absolute; top: 4px; right: 4px; font-size: 22px; font-weight: 700; font-family: 'D2Coding', monospace; }
+    .char-cell .verdict.t { color: var(--success); }
+    .char-cell .verdict.f { color: var(--accent); }
+    .char-cell .acc { position: absolute; bottom: 2px; right: 4px; font-size: 22px; line-height: 1; }
+    .char-cell.counter-highlight { animation: counter-pulse 1.4s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(199,93,44,0.45); }
+    @keyframes counter-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .char-cell .counter-tag { position: absolute; bottom: 4px; left: 4px; font-size: 10px; font-weight: 700; color: var(--accent); background: white; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--accent); }
+    .vacuous-tip {
+      margin-top: 8px;
+      background: rgba(212,163,92,0.18);
+      border: 1px solid #D4A35C;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .vacuous-tip strong { color: var(--accent); }
+    .truthtable { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .tt-card { padding: 12px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+    .tt-card .role { font-size: 11px; color: var(--muted); font-family: 'D2Coding', monospace; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tt-card .stmt { font-size: 12.5px; color: var(--ink); line-height: 1.4; margin: 4px 0 6px; }
+    .tt-card .verdict { font-family: 'D2Coding', monospace; font-size: 16px; font-weight: 700; padding: 6px; border-radius: 4px; text-align: center; }
+    .tt-card .verdict.t { color: var(--success); background: rgba(107,126,78,0.18); }
+    .tt-card .verdict.f { color: var(--accent); background: rgba(199,93,44,0.15); }
+    .tt-card.pair-a { box-shadow: 0 0 0 2px var(--accent); }
+    .tt-card.pair-b { box-shadow: 0 0 0 2px var(--success); }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">명제와 한정 — 모든·어떤</h1>
+      <span class="tier-badge">Tier 2 · 공통수학2</span>
+      <span style="color:var(--muted); font-size:12px;">캐릭터 격자에서 명제·역·이·대우의 진위를 시각 검증</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>한정자</h3>
+        <div class="seg" id="quant-seg">
+          <button class="on" data-q="all">모든</button>
+          <button data-q="some">어떤</button>
+        </div>
+
+        <div class="cond-row">
+          <div class="cap">전제 조건 (P)</div>
+          <select id="cond-p">
+            <option value="hat">모자를 쓴 사람</option>
+            <option value="glasses">안경을 쓴 사람</option>
+            <option value="red">빨강 옷을 입은 사람</option>
+            <option value="blue">파랑 옷을 입은 사람</option>
+            <option value="smile" selected>웃고 있는 사람</option>
+            <option value="all">전체</option>
+          </select>
+        </div>
+
+        <div class="cond-row">
+          <div class="cap">결론 조건 (Q)</div>
+          <select id="cond-q">
+            <option value="hat">모자를 쓴 사람</option>
+            <option value="glasses" selected>안경을 쓴 사람</option>
+            <option value="red">빨강 옷을 입은 사람</option>
+            <option value="blue">파랑 옷을 입은 사람</option>
+            <option value="smile">웃고 있는 사람</option>
+          </select>
+        </div>
+
+        <div class="stmt-display" id="stmt-display">
+          <strong>모든</strong> <span id="lbl-p">웃고 있는 사람</span>은 <span id="lbl-q">안경을 쓴 사람</span>이다.
+        </div>
+
+        <div class="vacuous-tip" id="vacuous-tip" style="display:none;">
+          <strong>공허참 (Vacuously True)</strong> — 전제 P를 만족하는 사람이 한 명도 없으므로,
+          "모든 P는 Q이다" 가 자동으로 참이 됩니다. (반례가 존재할 수 없기 때문)
+        </div>
+
+        <div class="row-btn" style="margin-bottom:8px;">
+          <button id="reroll">새 인물 생성</button>
+          <button id="add-counter">반례 추가</button>
+        </div>
+
+        <h3>예시</h3>
+        <div class="preset">
+          <button data-preset="ex1">모든 모자 → 안경</button>
+          <button data-preset="ex2">어떤 빨강 → 모자</button>
+          <button data-preset="ex3">모든 웃음 → 안경</button>
+          <button data-preset="ex4">어떤 파랑 → 모자</button>
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="grid-wrap">
+          <div class="char-grid" id="char-grid"></div>
+          <svg id="lq-svg-viz" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet"
+               style="display:block;width:100%;max-width:600px;margin:14px auto 0;height:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:8px"
+               aria-label="명제 진위 시각화"></svg>
+        </div>
+
+        <div>
+          <h3 style="margin:6px 0 8px; color: var(--muted); font-size:12px; text-transform: uppercase; letter-spacing: 0.5px;">진리표 — 명제·역·이·대우</h3>
+          <div class="truthtable">
+            <div class="tt-card pair-a">
+              <div class="role">$P \to Q$ (명제)</div>
+              <div class="stmt" id="stmt-orig"></div>
+              <div class="verdict" id="ver-orig">?</div>
+            </div>
+            <div class="tt-card pair-b">
+              <div class="role">$Q \to P$ (역)</div>
+              <div class="stmt" id="stmt-conv"></div>
+              <div class="verdict" id="ver-conv">?</div>
+            </div>
+            <div class="tt-card pair-b">
+              <div class="role">$\neg P \to \neg Q$ (이)</div>
+              <div class="stmt" id="stmt-inv"></div>
+              <div class="verdict" id="ver-inv">?</div>
+            </div>
+            <div class="tt-card pair-a">
+              <div class="role">$\neg Q \to \neg P$ (대우)</div>
+              <div class="stmt" id="stmt-contra"></div>
+              <div class="verdict" id="ver-contra">?</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">공통수학2 · 명제와 조건</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

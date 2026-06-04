@@ -17,6 +17,8 @@ const sideLenEl = document.getElementById("sideLen");
 const sNEl = document.getElementById("sN");
 const sCountEl = document.getElementById("sCount");
 const sAreaEl = document.getElementById("sArea");
+const sPerimEl = document.getElementById("sPerim");
+const sPerimRow = document.getElementById("sPerimRow");
 const sChaosPtsEl = document.getElementById("sChaosPts");
 const sChaosRow = document.getElementById("sChaosRow");
 const sCountRow = document.getElementById("sCountRow");
@@ -181,12 +183,14 @@ function chaosTick() {
   if (!chaosRunning) return;
   const speed = parseInt(chaosSpeedSlider.value, 10);
   for (let i = 0; i < speed; i++) {
-    const target = chaosVertices[Math.floor(Math.random() * 3)];
+    const vIdx = Math.floor(Math.random() * 3);
+    const target = chaosVertices[vIdx];
     chaosCurrent = {
       x: (chaosCurrent.x + target.x) / 2,
       y: (chaosCurrent.y + target.y) / 2,
     };
-    chaosPoints.push({ x: chaosCurrent.x, y: chaosCurrent.y });
+    // store which vertex was used so we can color the dot accordingly
+    chaosPoints.push({ x: chaosCurrent.x, y: chaosCurrent.y, v: vIdx });
     if (chaosPoints.length > 30000) chaosPoints.shift();
   }
   drawChaosFrame();
@@ -207,15 +211,14 @@ function drawChaosFrame() {
     ctx.fill();
   }
 
-  // points - 누적된 점에 따라 색을 다르게 (오래된 점일수록 진하게)
+  // points - color by vertex index (3 distinct hues for "토끼 게임" / chaos game).
+  // Three colors evoke the corner-attractor structure of the Sierpinski IFS.
+  const VERTEX_COLORS = ["#C75D2C", "#6B7E4E", "#A57F4C"]; // top / bottom-left / bottom-right
   const total = chaosPoints.length;
   const dotR = 0.8;
   for (let i = 0; i < total; i++) {
     const p = chaosPoints[i];
-    const ageRatio = i / total;
-    // 진한 curve → 부드러운 highlight 변주
-    const colorIdx = Math.min(STAGE_COLORS.length - 1, Math.floor(ageRatio * STAGE_COLORS.length));
-    ctx.fillStyle = STAGE_COLORS[colorIdx];
+    ctx.fillStyle = VERTEX_COLORS[(p.v ?? 0) % 3];
     ctx.fillRect(p.x - dotR, p.y - dotR, dotR * 2, dotR * 2);
   }
 
@@ -247,14 +250,19 @@ function updateStats() {
     sCountEl.textContent = Math.pow(3, n).toLocaleString();
     const ratio = Math.pow(3 / 4, n);
     sAreaEl.textContent = `${(ratio * 100).toFixed(4)}%`;
+    // 둘레 비율: 매 단계마다 길이 합이 3/2배. n=8일 때 ~25.6배 → 2562.89%.
+    const perim = Math.pow(3 / 2, n);
+    if (sPerimEl) sPerimEl.textContent = `${(perim * 100).toFixed(2)}%`;
     sChaosRow.style.display = "none";
     sCountRow.style.display = "flex";
     sAreaRow.style.display = "flex";
+    if (sPerimRow) sPerimRow.style.display = "flex";
   } else {
     sNEl.textContent = "—";
     sChaosRow.style.display = "flex";
     sCountRow.style.display = "none";
     sAreaRow.style.display = "none";
+    if (sPerimRow) sPerimRow.style.display = "none";
   }
 }
 
@@ -344,7 +352,7 @@ function setMode(next) {
     chaosField.style.display = "none";
     playBtn.disabled = false;
     maxBtn.disabled = false;
-    modeNote.innerHTML = "<strong>결정론적 분할</strong> — 정삼각형을 같은 모양 3개로 나눠 가운데를 비우길 반복합니다. n→∞일 때 면적은 0에 수렴하지만 둘레는 무한대로 발산합니다.";
+    modeNote.innerHTML = "<strong>결정론적 분할</strong> — 정삼각형을 같은 모양 3개로 나눠 가운데를 비우길 반복합니다. $n \\to \\infty$일 때 면적은 0에 수렴하지만 둘레는 무한대로 발산합니다.";
     renderedStep = currentStep;
     stepProgress = 0;
     render();

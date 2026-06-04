@@ -144,20 +144,39 @@ function buildFormula(a, p, q, asExpanded) {
     const b = -2 * a * p;
     const c = a * p * p + q;
     let s = "y = ";
-    s += a === 1 ? "" : a === -1 ? "−" : `${formatNumber(a, 2)}`;
-    s += "x²";
-    if (b !== 0) s += b > 0 ? ` + ${formatNumber(b, 2)}x` : ` − ${formatNumber(-b, 2)}x`;
-    if (c !== 0) s += c > 0 ? ` + ${formatNumber(c, 2)}` : ` − ${formatNumber(-c, 2)}`;
+    s += a === 1 ? "" : a === -1 ? "-" : `${formatNumber(a, 2)}`;
+    s += "x^2";
+    if (b !== 0) s += b > 0 ? ` + ${b === 1 ? "" : formatNumber(b, 2)}x` : ` - ${b === -1 ? "" : formatNumber(-b, 2)}x`;
+    if (c !== 0) s += c > 0 ? ` + ${formatNumber(c, 2)}` : ` - ${formatNumber(-c, 2)}`;
     return s;
   }
   let s = "y = ";
   if (a === 1) s += "";
-  else if (a === -1) s += "−";
+  else if (a === -1) s += "-";
   else s += `${formatNumber(a, 2)}`;
-  if (p === 0) s += "x²";
-  else s += `(x ${p > 0 ? "−" : "+"} ${formatNumber(Math.abs(p))})²`;
-  if (q !== 0) s += q > 0 ? ` + ${formatNumber(q)}` : ` − ${formatNumber(-q)}`;
+  if (p === 0) s += "x^2";
+  else s += `(x ${p > 0 ? "-" : "+"} ${formatNumber(Math.abs(p))})^2`;
+  if (q !== 0) s += q > 0 ? ` + ${formatNumber(q)}` : ` - ${formatNumber(-q)}`;
   return s;
+}
+
+function renderTeX(target, tex, displayMode) {
+  function tryRender() {
+    if (typeof katex === "undefined") {
+      requestAnimationFrame(tryRender);
+      return;
+    }
+    try {
+      katex.render(tex, target, {
+        displayMode: !!displayMode,
+        throwOnError: false,
+        strict: "ignore",
+      });
+    } catch (e) {
+      target.textContent = tex;
+    }
+  }
+  tryRender();
 }
 
 function render() {
@@ -177,8 +196,14 @@ function render() {
   aVal.textContent = formatNumber(a, 2);
   pVal.textContent = formatNumber(p);
   qVal.textContent = formatNumber(q);
-  formulaEl.textContent = buildFormula(a, p, q, expand.checked);
-  vertexBox.innerHTML = `꼭짓점: <strong>(${formatNumber(p)}, ${formatNumber(q)})</strong>`;
+  // KaTeX 렌더 (실패 시 plain text로 폴백)
+  renderTeX(formulaEl, buildFormula(a, p, q, expand.checked), false);
+  // a≈0 가이드
+  if (Math.abs(a) < 0.05) {
+    vertexBox.innerHTML = `<span style="color:#C9302C">⚠ a≈0이면 이차함수가 아닌 직선 y = ${formatNumber(q)}</span>`;
+  } else {
+    vertexBox.innerHTML = `꼭짓점: <strong>(${formatNumber(p)}, ${formatNumber(q)})</strong>`;
+  }
 }
 
 [aSlider, pSlider, qSlider, showBase, showVertex, showAxis, expand].forEach((el) =>

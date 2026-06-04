@@ -385,10 +385,25 @@ function tick(now) {
       updateStepDisplay();
       anim.rafId = requestAnimationFrame(tick);
     } else {
-      anim.playing = false;
-      playBtn.textContent = "다시 재생";
-      pauseBtn.disabled = true;
-      updateStepDisplay();
+      // 5단계 도달
+      const autoLoop = document.getElementById("autoLoop");
+      if (autoLoop && autoLoop.checked) {
+        // 1초 후 처음부터 다시 — anim.playing이 유지된 경우에만
+        const expectedRaf = anim.rafId;
+        setTimeout(() => {
+          if (!anim.playing) return; // 사용자가 멈춘 경우
+          anim.step = 0;
+          anim.t = 0;
+          anim.startedAt = performance.now();
+          updateStepDisplay();
+          anim.rafId = requestAnimationFrame(tick);
+        }, 1000);
+        // 루프 대기 중에는 더 이상 tick 호출하지 않음 (마지막 프레임 유지)
+      } else {
+        anim.playing = false;
+        playBtn.textContent = "▶ 다시 재생";
+        updateStepDisplay();
+      }
     }
   } else {
     anim.rafId = requestAnimationFrame(tick);
@@ -403,8 +418,8 @@ function play() {
   }
   anim.playing = true;
   anim.startedAt = performance.now() - anim.t * STEP_DURATION;
-  playBtn.textContent = "재생 중";
-  pauseBtn.disabled = false;
+  playBtn.textContent = "‖ 일시정지";
+  if (pauseBtn) pauseBtn.disabled = false;
   updateStepDisplay();
   anim.rafId = requestAnimationFrame(tick);
 }
@@ -412,8 +427,13 @@ function play() {
 function pause() {
   anim.playing = false;
   if (anim.rafId) cancelAnimationFrame(anim.rafId);
-  playBtn.textContent = "이어서 재생";
-  pauseBtn.disabled = true;
+  playBtn.textContent = "▶ 이어서 재생";
+  if (pauseBtn) pauseBtn.disabled = true;
+}
+
+function togglePlayPause() {
+  if (anim.playing) pause();
+  else play();
 }
 
 function resetAnim() {
@@ -421,18 +441,30 @@ function resetAnim() {
   if (anim.rafId) cancelAnimationFrame(anim.rafId);
   anim.step = 0;
   anim.t = 0;
-  playBtn.textContent = "재생";
-  pauseBtn.disabled = true;
+  playBtn.textContent = "▶ 재생";
+  if (pauseBtn) pauseBtn.disabled = true;
   updateStepDisplay();
   render();
 }
 
-playBtn.addEventListener("click", () => {
-  if (anim.playing) return;
-  play();
-});
-pauseBtn.addEventListener("click", pause);
+// play/pause 단일 버튼 토글
+playBtn.addEventListener("click", togglePlayPause);
+if (pauseBtn) pauseBtn.addEventListener("click", pause);
 resetBtn.addEventListener("click", resetAnim);
+
+// 프리셋
+const presetIso = document.getElementById("presetIso");
+const preset345 = document.getElementById("preset345");
+const preset512 = document.getElementById("preset512");
+function applyPreset(a, b) {
+  aSlider.value = a;
+  bSlider.value = b;
+  resetAnim();
+  saveState();
+}
+if (presetIso) presetIso.addEventListener("click", () => applyPreset(4, 4));
+if (preset345) preset345.addEventListener("click", () => applyPreset(3, 4));
+if (preset512) preset512.addEventListener("click", () => applyPreset(5, 12));
 
 [aSlider, bSlider].forEach((el) => {
   el.addEventListener("input", () => {
@@ -447,8 +479,7 @@ window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement) return;
   if (e.code === "Space") {
     e.preventDefault();
-    if (anim.playing) pause();
-    else play();
+    togglePlayPause();
   } else if (e.key === "r" || e.key === "R") {
     e.preventDefault();
     resetAnim();

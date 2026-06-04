@@ -41,7 +41,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -57,8 +59,44 @@
     "country": "KR",
     "version": "2022",
     "level": "high",
-    "subject": "경제수학",
+    "subject": "경제 수학",
+    "track": "진로선택",
     "majorUnit": "수와 경제",
-    "minorUnit": "수열과 금융"
-  }
+    "minorUnit": "이자와 금융",
+    "subUnit": "단리·복리와 등비수열",
+    "grade": "고2-3"
+  },
+  "achievementStandards": [
+    {
+      "code": "12경수01-04",
+      "text": "동일한 상황에서 단리와 복리를 적용할 때 이자와 원리합계가 어떻게 달라지는지 확인하게 한다. 또한 동일한 금액이라도 받거나 지급하는 시점이 현재인 경우와 미래인 경우 그 가치가 다를 수 있음을 이해하게 한다.",
+      "domain": "수와 경제",
+      "subject": "경제 수학",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "단리(직선)와 복리(지수) 곡선을 동시 비교하는 시연이 본 기준의 정확한 시각화."
+    },
+    {
+      "code": "12경수01-05",
+      "text": "미래의 각 시점마다 동일하게 받게 되는 금액의 현재가치가 등비수열로 표현되고 이들의 총합인 연금의 현재가치가 등비수열의 합이나 등비급수로 계산될 수 있음을 다룬다.",
+      "domain": "수와 경제",
+      "subject": "경제 수학",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "복리식 P(1+r)^n이 등비수열·지수함수와 연결됨을 함께 시연."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12대수03-03",
+      "text": "등비수열의 뜻을 알고, 일반항, 첫째항부터 제n항까지의 합을 구할 수 있다.",
+      "rationale": "<대수> 등비수열과 자연스러운 교차 매핑."
+    },
+    {
+      "code": "12대수01-08",
+      "text": "지수함수, 로그함수를 활용하여 문제를 해결할 수 있다.",
+      "rationale": "연속복리 e^{rt} 시연이 지수함수 활용과 직결."
+    }
+  ],
+  "curriculumRemappingNotes": "subject를 '경제수학' → 교육과정 표기 '경제 수학'으로 정정, track='진로선택' 추가, level은 high 유지."
 }

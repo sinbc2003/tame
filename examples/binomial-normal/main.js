@@ -311,38 +311,43 @@ function drawBars(layout, view, n, p, maxY) {
   // Width per bar in current view: spacing between consecutive integer k positions
   let prevPx = mapX(0, layout, view);
   let unitWidth = Math.abs(mapX(1, layout, view) - prevPx);
-  let barW = Math.max(1, unitWidth * 0.86);
 
   // determine which k to draw (those visible)
   let kMin = 0, kMax = n;
-  // but limit to view range for performance
   if (view.t < 1) {
     kMin = Math.max(0, Math.floor(view.xMin));
     kMax = Math.min(n, Math.ceil(view.xMax));
   }
 
+  // Group bars when n is large to reduce visual clutter.
+  // group size scales so that ~100 bars max are drawn.
+  const visibleCount = kMax - kMin + 1;
+  const groupSize = visibleCount > 100 ? Math.ceil(visibleCount / 80) : 1;
+  let barW = Math.max(1, unitWidth * groupSize * 0.86);
+
   let maxBarErr = 0;
   const sigma = view.sigma, mu = view.mu;
 
-  for (let k = kMin; k <= kMax; k++) {
-    const prob = binomialPMF(n, k, p);
-    if (prob < 1e-12) continue;
-    const px = mapX(k, layout, view);
-    const py = mapY(prob, layout, maxY);
+  for (let kStart = kMin; kStart <= kMax; kStart += groupSize) {
+    const kEnd = Math.min(kMax, kStart + groupSize - 1);
+    let prob = 0;
+    for (let k = kStart; k <= kEnd; k++) prob += binomialPMF(n, k, p);
+    // height represents per-unit density to keep comparable with normal curve
+    const probPerUnit = prob / groupSize;
+    if (probPerUnit < 1e-14) continue;
+    const kCenter = (kStart + kEnd) / 2;
+    const px = mapX(kCenter, layout, view);
+    const py = mapY(probPerUnit, layout, maxY);
 
-    // brutalist bar: black backplate + mustard fill
     const left = px - barW / 2;
-    // outer plate
     ctx.fillStyle = COLOR.ink;
     ctx.fillRect(left - 1.5, py - 1.5, barW + 3, y0 - py + 1.5);
     ctx.fillStyle = COLOR.mustard;
     ctx.fillRect(left, py, barW, y0 - py);
 
-    // compare with normal at same point (continuous reference)
-    if (sigma > 0) {
-      const dens = normalPDF(k, mu, sigma); // density at k
-      // bar height ≈ prob; normal curve (in X scale) gives "prob mass per unit width 1" ≈ density
-      const err = Math.abs(prob - dens);
+    if (sigma > 0 && groupSize === 1) {
+      const dens = normalPDF(kCenter, mu, sigma);
+      const err = Math.abs(probPerUnit - dens);
       if (err > maxBarErr) maxBarErr = err;
     }
   }
@@ -565,8 +570,8 @@ function updateStats(maxBarErr) {
   const np = n * p, n1p = n * (1 - p);
   const ok = np >= 5 && n1p >= 5;
   approxNote.textContent = ok
-    ? `근사 OK · np = ${fmt(np)} ≥ 5,  n(1−p) = ${fmt(n1p)} ≥ 5`
-    : `근사 부족 · np = ${fmt(np)},  n(1−p) = ${fmt(n1p)}  (둘 다 ≥ 5 필요)`;
+    ? `✓ 정규근사 OK · np = ${fmt(np)} ≥ 5, n(1−p) = ${fmt(n1p)} ≥ 5`
+    : `⚠ 정규근사 조건 불만족 · np = ${fmt(np)}, n(1−p) = ${fmt(n1p)} (둘 다 ≥ 5 필요)`;
   approxNote.classList.toggle("ok", ok);
   approxNote.classList.toggle("bad", !ok);
 

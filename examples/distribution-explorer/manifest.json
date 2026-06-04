@@ -5,7 +5,7 @@
   "name": "분포 탐험기 — 6가지 분포 한눈에",
   "shortDescription": "이항·정규·포아송·균등·지수·t-분포를 같은 화면에서 매개변수 슬라이더로 변형하며 형태 차이를 체감하는 시연 도구",
   "description": "확률과 통계의 '분포' 단원 도입에 사용하는 시연 도구. '분포'라고 하면 종 모양 정규분포만 떠올리는 오개념을 깨기 위해, 자주 쓰이는 6가지 분포를 한 화면에서 비교한다.\n\n다루는 분포: 이항분포 B(n,p), 정규분포 N(μ, σ²), 포아송분포 Poisson(λ), 균등분포 U(a,b), 지수분포 Exp(λ), t-분포(자유도 ν).\n\n메인 그래프에는 선택한 분포의 PMF(이산: 막대) 또는 PDF(연속: 곡선)를, 보조 그래프에는 CDF(누적분포함수)를 동시에 그린다. 다중 비교 모드를 켜면 두 분포를 같은 축에서 겹쳐 보여 형태 차이를 직접 눈으로 본다. 표준화 토글은 정규분포의 z-score 변환과, t-분포가 자유도 증가에 따라 정규분포로 수렴하는 모습을 보여준다.\n\n매개변수 슬라이더 변경에 즉시 반응하며 평균·분산·표준편차·최빈값·중앙값을 KaTeX로 표시한다.\n\n적용 단원: 고등 확률과 통계 / 분포 / 여러 분포 비교. 분포 단원 도입 동기유발용 시연.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -26,8 +26,12 @@
     "동기유발",
     "시연"
   ],
-  "subjects": ["수학"],
-  "gradeLevels": ["high"],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
   "audience": "teacher",
   "entry": {
     "type": "html",
@@ -41,13 +45,17 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
   "license": "MIT",
   "curriculum": {
@@ -55,7 +63,56 @@
     "version": "2022",
     "level": "high",
     "subject": "확률과 통계",
-    "majorUnit": "분포",
-    "minorUnit": "여러 분포 비교"
-  }
+    "track": "일반선택",
+    "majorUnit": "통계",
+    "minorUnit": "확률분포",
+    "subUnit": "여러 확률분포 비교",
+    "grade": "고2-3"
+  },
+  "achievementStandards": [
+    {
+      "code": "12확통03-01",
+      "text": "확률변수와 확률분포의 뜻을 설명할 수 있다.",
+      "domain": "통계",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "이산/연속, PMF/PDF, CDF를 한 화면에서 비교하므로 확률분포 개념의 도입에 부합."
+    },
+    {
+      "code": "12확통03-02",
+      "text": "이산확률변수의 기댓값(평균)과 표준편차를 구할 수 있다.",
+      "domain": "통계",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "이항·포아송 등 이산분포의 평균·표준편차를 KaTeX로 즉시 표시."
+    },
+    {
+      "code": "12확통03-03",
+      "text": "이항분포의 뜻과 성질을 이해하고, 평균과 표준편차를 구할 수 있다.",
+      "domain": "통계",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "이항분포 B(n,p)를 직접 매개변수 변경으로 시연."
+    },
+    {
+      "code": "12확통03-04",
+      "text": "정규분포의 뜻과 성질을 이해하고, 이항분포와의 관계를 설명할 수 있다.",
+      "domain": "통계",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "정규분포 N(μ,σ²)와 이항·t-분포의 관계 시연."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12실통03-01",
+      "text": "공학 도구를 이용하여 정규분포와 t분포 곡선의 형태나 성질을 이해하게 한다.",
+      "rationale": "<실용 통계>에서도 동일 도구로 활용 가능."
+    }
+  ],
+  "curriculumRemappingNotes": "기존 majorUnit='분포', minorUnit='여러 분포 비교'를 영역명 '통계' 아래 minorUnit='확률분포', subUnit='여러 확률분포 비교'로 위계 정리."
 }

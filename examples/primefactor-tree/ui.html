@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>소인수분해 나무 - GCD/LCM 직관 발견</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<script defer src=".tame-vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, { delimiters: [{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}], throwOnError: false });"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #0E9F6E;
+    --series-4: #B45309;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 22px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em; min-height: 32px;
+  }
+  .formula .red { color: var(--accent); }
+  .formula .gray { color: var(--muted); }
+  .controls {
+    padding: 24px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .num-row { display: flex; gap: 8px; align-items: center; }
+  .num-row input[type=number] {
+    width: 80px; padding: 6px 8px;
+    border: 1px solid var(--grid); border-radius: 6px;
+    font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px;
+  }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .result-box {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .result-box strong {
+    color: var(--ink);
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 14px;
+  }
+  .result-box .gcd { color: var(--accent); }
+  .result-box .lcm { color: var(--primary); }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula" id="formula">$a = ?, b = ?$</div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>소인수분해 나무</h2>
+    <p class="lead">두 수를 바꿔보세요. <span style="color:var(--accent);font-weight:600;">빨간 가지</span>는 두 수가 공유하는 소인수, <span style="color:var(--primary);font-weight:600;">파란 가지</span>는 한쪽에만 있는 소인수입니다. 빨강만 곱하면 GCD, 모두 곱하면 LCM.</p>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">$a$ · 왼쪽 수</span><span class="val" id="aVal">36</span></div>
+    <input id="a" type="range" min="2" max="500" step="1" value="36"/>
+    <div class="num-row"><input id="aNum" type="number" min="2" max="999" step="1" value="36"/></div>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">$b$ · 오른쪽 수</span><span class="val" id="bVal">60</span></div>
+    <input id="b" type="range" min="2" max="500" step="1" value="60"/>
+    <div class="num-row"><input id="bNum" type="number" min="2" max="999" step="1" value="60"/></div>
+  </div>
+
+  <div class="toggles">
+    <label><input id="showCommon" type="checkbox" checked/> 공통 가지 강조</label>
+    <label><input id="showLabels" type="checkbox" checked/> 중간 노드 숫자 표시</label>
+  </div>
+
+  <div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">흥미로운 프리셋</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="reset-btn" data-preset="12,18" style="margin-top:0;padding:6px 10px;font-size:12px;">12 / 18</button>
+      <button class="reset-btn" data-preset="36,48" style="margin-top:0;padding:6px 10px;font-size:12px;">36 / 48</button>
+      <button class="reset-btn" data-preset="120,180" style="margin-top:0;padding:6px 10px;font-size:12px;">120 / 180</button>
+      <button class="reset-btn" data-preset="24,36" style="margin-top:0;padding:6px 10px;font-size:12px;">24 / 36</button>
+      <button class="reset-btn" data-preset="72,108" style="margin-top:0;padding:6px 10px;font-size:12px;">72 / 108</button>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="swap" style="margin-top:0;">$a$ 와 $b$ 교환</button>
+
+  <div class="result-box" id="resultBox">
+    $a$ = <strong>36</strong> = <strong>$2^2 \times 3^2$</strong><br/>
+    $b$ = <strong>60</strong> = <strong>$2^2 \times 3 \times 5$</strong><br/>
+    GCD = <strong class="gcd">12</strong><br/>
+    LCM = <strong class="lcm">180</strong>
+  </div>
+
+  <button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

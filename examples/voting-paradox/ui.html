@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>투표의 역설 — 콩도르세와 보르다</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --c1: #2563EB;
+    --c2: #DC2626;
+    --c3: #16A34A;
+    --c4: #9333EA;
+    --c5: #EAB308;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 18px; color: var(--primary); }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .voters {
+    background: white; border-radius: 12px; padding: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .voters-head { display: flex; justify-content: space-between; align-items: center; }
+  .voters-head h2 { margin: 0; font-size: 15px; color: var(--primary); }
+  .group-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    background: #F8FAFC;
+    border-radius: 8px;
+  }
+  .group-row .count {
+    font-family: 'D2Coding', monospace;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 14px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .group-row .count input {
+    width: 50px; padding: 3px 6px; font-family: 'D2Coding', monospace;
+    border: 1px solid var(--grid); border-radius: 6px; font-size: 13px;
+  }
+  .pref-chips {
+    display: flex; gap: 4px; flex-wrap: wrap;
+  }
+  .pref-chip {
+    padding: 4px 10px; border-radius: 999px;
+    font-family: 'D2Coding', monospace; font-size: 13px;
+    cursor: grab; user-select: none;
+    border: 2px solid; background: white;
+    transition: transform 0.1s;
+  }
+  .pref-chip:active { cursor: grabbing; transform: scale(0.95); }
+  .pref-chip.dragover { outline: 2px dashed var(--primary); }
+  .group-row .del {
+    border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; padding: 0 4px;
+  }
+  .group-row .del:hover { color: var(--accent); }
+  .add-group {
+    border: 2px dashed var(--grid); background: transparent; color: var(--muted);
+    padding: 8px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  .results {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .card {
+    background: white; border-radius: 12px; padding: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { margin: 0; font-size: 14px; color: var(--primary); }
+  .card .winner {
+    font-family: 'D2Coding', monospace; font-weight: 700;
+    font-size: 20px; color: var(--accent);
+  }
+  .card .winner.cycle { color: #9333EA; font-size: 16px; }
+  .card .detail {
+    font-family: 'D2Coding', monospace;
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .matrix {
+    background: white; border-radius: 12px; padding: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .matrix h3 { margin: 0 0 8px 0; font-size: 14px; color: var(--primary); }
+  table.duels {
+    border-collapse: collapse; width: 100%; font-family: 'D2Coding', monospace; font-size: 13px;
+  }
+  table.duels th, table.duels td {
+    border: 1px solid var(--grid); padding: 6px 10px; text-align: center;
+  }
+  table.duels th { background: #F8FAFC; color: var(--primary); }
+  table.duels td.win { background: #E0F2FE; color: var(--primary); font-weight: 700; }
+  table.duels td.lose { background: #FEF2F2; color: var(--accent); }
+  table.duels td.diag { background: #F1F5F9; color: var(--muted); }
+
+  .controls {
+    padding: 20px; background: white; border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+  }
+  .controls h2 { margin: 0; font-size: 16px; color: var(--primary); }
+  p.lead { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .seg-row {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .seg-row button {
+    flex: 1; min-width: 36px; padding: 6px 8px; font-size: 13px;
+    border: 1px solid var(--grid); background: white; border-radius: 6px; cursor: pointer;
+  }
+  .seg-row button.on { background: var(--primary); color: white; border-color: var(--primary); }
+  .preset-list { display: flex; flex-direction: column; gap: 6px; }
+  .preset-list button {
+    text-align: left; padding: 9px 12px;
+    border: 1px solid var(--grid); background: white;
+    border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  .preset-list button:hover { background: #F1F5F9; }
+  .preset-list button .desc { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .info-box {
+    padding: 10px 12px; border-radius: 8px; background: #F1F5F9;
+    font-size: 12px; line-height: 1.6; color: var(--ink);
+  }
+  .alert {
+    padding: 8px 12px; border-radius: 8px; background: #FEF3C7; color: #92400E;
+    font-size: 12px; line-height: 1.5;
+  }
+  .alert.violet { background: #F3E8FF; color: #6B21A8; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+<div>
+<h1>투표의 역설 — 콩도르세와 보르다</h1>
+<p class="sub">유권자 그룹별 선호 순위에서 4가지 방식이 서로 다른 승자를 낼 수 있습니다. 칩을 드래그하여 순위를 바꿔 보세요.</p>
+</div>
+
+<div class="voters" id="votersBox">
+<div class="voters-head">
+<h2>유권자 그룹</h2>
+<button class="add-group" id="addGroupBtn">+ 그룹 추가</button>
+</div>
+<div id="groupList"></div>
+</div>
+
+<div class="results">
+<div class="card">
+<h3>① 단순 다수결 (Plurality)</h3>
+<div class="winner" id="winPlur">—</div>
+<div class="detail" id="detPlur"></div>
+</div>
+<div class="card">
+<h3>② 결선투표 (Runoff)</h3>
+<div class="winner" id="winRun">—</div>
+<div class="detail" id="detRun"></div>
+</div>
+<div class="card">
+<h3>③ 콩도르세 (Pairwise)</h3>
+<div class="winner" id="winCon">—</div>
+<div class="detail" id="detCon"></div>
+</div>
+<div class="card">
+<h3>④ 보르다 점수합 (Borda)</h3>
+<div class="winner" id="winBor">—</div>
+<div class="detail" id="detBor"></div>
+</div>
+</div>
+
+<div class="matrix">
+<h3>쌍대결 행렬 (행이 열을 이긴 표 차이)</h3>
+<table class="duels" id="duelTable"></table>
+</div>
+
+<div id="paradoxBanner"></div>
+
+</div>
+
+<aside class="controls">
+<div>
+<h2>설정</h2>
+<p class="lead">후보 수와 프리셋을 고르세요. 4 후보 모드는 더 풍부한 모순을 만들 수 있습니다.</p>
+</div>
+<div>
+<div class="lead" style="margin-bottom:6px;">후보 수</div>
+<div class="seg-row" id="kSeg">
+<button data-k="3" class="on">3</button>
+<button data-k="4">4</button>
+<button data-k="5">5</button>
+</div>
+</div>
+<div>
+<h2 style="font-size:14px;">프리셋</h2>
+<div class="preset-list" id="presetList">
+<button data-preset="condorcet3">콩도르세 사이클 (3 후보)
+<div class="desc">A&gt;B&gt;C, B&gt;C&gt;A, C&gt;A&gt;B 각 1/3</div></button>
+<button data-preset="boudaPlur">다수결 vs 보르다 충돌
+<div class="desc">A 다수결 승, 그러나 B가 보르다 승</div></button>
+<button data-preset="runoff">결선투표 역설
+<div class="desc">콩도르세 패자가 결선에서 이김</div></button>
+<button data-preset="unanimous">만장일치 (지루하지만 기준)
+<div class="desc">모두 같은 순위</div></button>
+</div>
+</div>
+<div class="info-box">
+<b>콩도르세</b> = 모든 1대1 비교에서 전승한 후보.<br>
+<b>보르다</b> = $k$ 후보일 때 1등 $(k-1)$점, 2등 $(k-2)$점 합산.<br>
+<b>사이클</b>이 생기면 콩도르세 승자가 없습니다.
+</div>
+<button class="add-group" id="resetBtn" style="border-color:var(--accent); color:var(--accent);">초기 프리셋으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

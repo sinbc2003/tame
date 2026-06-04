@@ -1,0 +1,57 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.binomial-pascal",
+  "name": "이항정리 — 파스칼 삼각형",
+  "shortDescription": "(a+b)ⁿ 전개 계수 = 파스칼 삼각형 = ₙCₖ를 한 화면에 통합",
+  "description": "확률과 통계 / 경우의 수 / 이항정리 단원 동기유발 시연. (a+b)ⁿ을 전개했을 때 각 항의 계수가 파스칼 삼각형의 행과 일치함을 보이고, n과 k 슬라이더로 특정 셀(ₙCₖ)을 빨강으로 강조하며 우측에 (a+b)ⁿ 전개식을 KaTeX 수식으로 표시한다. 모드: (1) 파스칼 삼각형 강조 — 클릭하여 셀 선택, 부모 두 셀의 파스칼 관계(C(n-1,k-1)+C(n-1,k))를 화살표로 시연. (2) 전개 비교 — n에 대한 (a+b)ⁿ 항 막대그래프(이항분포의 모양). (3) a,b 수치 대입 — 실제 수 전개. n 0~12, k 클릭, a,b 슬라이더(-3~3).",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "이항정리",
+    "파스칼삼각형",
+    "이항계수",
+    "조합",
+    "확률과통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "majorUnit": "경우의 수",
+    "minorUnit": "이항정리"
+  }
+}

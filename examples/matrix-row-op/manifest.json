@@ -1,0 +1,100 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.matrix-row-op",
+  "name": "기본수학 — 행렬 연산 시뮬레이터",
+  "shortDescription": "2×2 행렬의 덧셈·뺄셈·실수배·곱셈을 칸별 색·화살표로 시연",
+  "description": "두 2×2 행렬 A, B에 대해 +, −, k×, × 연산을 시연한다. 곱셈은 결과의 각 성분이 A의 한 행과 B의 한 열의 내적임을 빨강 음영으로 강조하며 4단계로 채운다. 행렬 곱셈의 '왜 그런 식인가'를 시각으로 이해시키는 도입 도구.\n\n적용 단원: 기본수학1 행렬 — 행렬의 연산.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "행렬",
+    "행렬의 곱",
+    "기본수학1",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기본수학1",
+    "majorUnit": "행렬",
+    "minorUnit": "행렬의 연산"
+  },
+  "achievementStandards": [
+    {
+      "code": "10공수1-04-01",
+      "text": "행렬의 뜻을 알고, 실생활 상황을 행렬로 표현할 수 있다.",
+      "domain": "행렬",
+      "subject": "공통수학1",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "2×2 행렬 A, B의 +, −, k×, × 연산을 시연 — 본 기준의 행렬 표현 기초와 일치."
+    },
+    {
+      "code": "10공수1-04-02",
+      "text": "행렬의 연산에서는 행렬의 덧셈, 뺄셈, 실수배 및 곱셈을 다루고, 행과 열의 수가 각각 2를 넘지 않는 범위에서 행렬의 곱셈을 할 수 있게 한다.",
+      "domain": "행렬",
+      "subject": "공통수학1",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "곱셈 4단계 시연으로 행과 열의 내적 정의를 시각으로 풀어준다."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "10기수1-04-01",
+      "text": "행렬의 뜻을 알고, 실생활 상황을 행렬로 표현할 수 있다.",
+      "domain": "다항식",
+      "subject": "기본수학1",
+      "level": "high",
+      "rationale": "기본수학1 행렬 단원에도 동일하게 활용 가능."
+    },
+    {
+      "code": "10기수1-04-02",
+      "text": "행렬의 연산에서는 행렬의 덧셈, 뺄셈, 실수배 및 곱셈을 다루고, 행과 열의 수가 각각 2를 넘지 않는 범위에서 행렬의 곱셈을 할 수 있게 한다.",
+      "domain": "다항식",
+      "subject": "기본수학1",
+      "level": "high",
+      "rationale": "기본수학1 행렬 연산 단원에도 동일하게 활용 가능."
+    }
+  ]
+}

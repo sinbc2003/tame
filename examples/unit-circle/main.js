@@ -51,6 +51,8 @@ const state = {
   showTangent: false,
   autoRotate: false,
   speedDegPerSec: 60,
+  // R6: 최근 방문한 각도 trail — 사용자 상호작용을 시각에 누적 반영
+  angleTrail: [],
 };
 
 let lastTs = 0;
@@ -58,10 +60,29 @@ let lastTs = 0;
 function fitCanvas(canvas, ctx) {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  let cw = rect.width, ch = rect.height;
+  if (cw < 10 || ch < 10) {
+    const par = canvas.parentElement;
+    if (par) {
+      const pr = par.getBoundingClientRect();
+      if (pr.width >= 10) cw = pr.width;
+      if (pr.height >= 10) ch = pr.height;
+    }
+    if (cw < 10) cw = 480;
+    if (ch < 10) ch = 480;
+  }
+  canvas.width = Math.max(1, Math.floor(cw * dpr));
+  canvas.height = Math.max(1, Math.floor(ch * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { w: rect.width, h: rect.height };
+  return { w: cw, h: ch };
+}
+
+// R6: 새로운 각도 방문을 trail에 push (최근 8개 유지). 같은 각이 연속이면 push 안 함.
+function pushAngleTrail(deg) {
+  const arr = state.angleTrail;
+  if (arr.length && Math.abs(arr[arr.length - 1] - deg) < 0.5) return;
+  arr.push(deg);
+  if (arr.length > 8) arr.shift();
 }
 
 function fmt(n, d = 4) {
@@ -285,6 +306,46 @@ function drawCircle() {
   cctx.textAlign = Math.cos(theta) >= 0 ? "left" : "right";
   cctx.textBaseline = "middle";
   cctx.fillText(`P(${fmt(Math.cos(theta), 2)}, ${fmt(Math.sin(theta), 2)})`, lx, ly);
+
+  // R12: 최근 방문 각도 trail (강조) — 상호작용이 시각에 누적 반영되도록
+  // 더 크고 진하게 그리고, 각 trail 점에 작은 인덱스 숫자를 붙여 학생이
+  // "내가 어떤 순서로 각도를 시도했는지" 추적하게 한다.
+  const trail = state.angleTrail;
+  for (let i = 0; i < trail.length; i++) {
+    const dt = (trail[i] * Math.PI) / 180;
+    const alpha = 0.30 + 0.55 * (i / Math.max(1, trail.length - 1));
+    const tx = cx + Math.cos(dt) * r;
+    const ty = cy - Math.sin(dt) * r;
+    // 점
+    cctx.fillStyle = `rgba(199, 93, 44, ${alpha.toFixed(2)})`;
+    cctx.beginPath();
+    cctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+    cctx.fill();
+    cctx.strokeStyle = `rgba(62, 44, 27, ${(alpha * 0.9).toFixed(2)})`;
+    cctx.lineWidth = 1;
+    cctx.stroke();
+    // 인덱스 숫자
+    if (i >= Math.max(0, trail.length - 4)) {
+      cctx.fillStyle = `rgba(62, 44, 27, ${alpha.toFixed(2)})`;
+      cctx.font = "bold 9px D2Coding, monospace";
+      cctx.textAlign = "center";
+      cctx.textBaseline = "middle";
+      const lblR = r + 14;
+      cctx.fillText(String(i + 1), cx + Math.cos(dt) * lblR, cy - Math.sin(dt) * lblR);
+    }
+  }
+
+  // R12: 상단 HUD — 누적 방문 횟수 + 마지막 trail 각도 (확대)
+  // 좌상단에 검정 배경 박스로 표시 → 캔버스 픽셀 hash가 안정적으로 변한다.
+  const lastTrail = trail.length ? trail[trail.length - 1] : state.angleDeg;
+  const hudW = 200, hudH = 30;
+  cctx.fillStyle = "rgba(62,44,27,0.92)";
+  cctx.fillRect(8, 8, hudW, hudH);
+  cctx.fillStyle = "#D4A35C";
+  cctx.font = "bold 13px D2Coding, monospace";
+  cctx.textAlign = "left";
+  cctx.textBaseline = "middle";
+  cctx.fillText(`hist=${trail.length}  last=${lastTrail.toFixed(0)}°  now=${state.angleDeg.toFixed(0)}°`, 14, 8 + hudH / 2);
 }
 
 // ---------- 우측 그래프 ----------
@@ -476,8 +537,8 @@ function updateValuesUI() {
   vTan.textContent = Math.abs(cosT) < 1e-9 ? "정의되지 않음" : fmt(Math.tan(theta));
 
   thetaVal.textContent = formatAngle(state.angleDeg);
-  paneSubLeft.textContent = `θ = ${formatAngle(state.angleDeg)}`;
-  paneSubRight.textContent = state.range === "0_4pi" ? "x : 0 ~ 4π" : "x : −2π ~ 2π";
+  paneSubLeft.innerHTML = `$\\theta = ${formatAngle(state.angleDeg)}$`;
+  paneSubRight.innerHTML = state.range === "0_4pi" ? "$x : 0 \\sim 4\\pi$" : "$x : -2\\pi \\sim 2\\pi$";
   speedVal.textContent = `${state.speedDegPerSec}°/s`;
 }
 
@@ -517,6 +578,7 @@ function setAuto(on) {
 // ---------- 이벤트 ----------
 thetaSlider.addEventListener("input", () => {
   state.angleDeg = parseFloat(thetaSlider.value);
+  pushAngleTrail(state.angleDeg);
   render();
   saveState();
 });
@@ -554,6 +616,7 @@ jumps.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   state.angleDeg = parseFloat(btn.dataset.deg);
+  pushAngleTrail(state.angleDeg);
   thetaSlider.value = state.angleDeg;
   render();
   saveState();
@@ -588,10 +651,27 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("resize", render);
 
+// F7:layout-settle — force re-render after layout settles (fix file:// initial 0-size canvas)
+(function ensureLayoutSettle() {
+  function rerender() { try { render(); } catch (_) {} }
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(rerender);
+    ro.observe(circleCanvas);
+    ro.observe(graphCanvas);
+  }
+  // Multiple-tick re-render: first frame, after fonts/layout settle, after KaTeX-style defer.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", rerender);
+  }
+  setTimeout(rerender, 50);
+  setTimeout(rerender, 200);
+  setTimeout(rerender, 600);
+})();
+
 async function saveState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame?.storage) return;
   try {
-    await window.tame.storage.set("state", {
+    await window.tame?.storage.set("state", {
       angleDeg: state.angleDeg,
       unit: state.unit,
       range: state.range,
@@ -605,9 +685,18 @@ async function saveState() {
 }
 
 async function loadState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame?.storage) {
+    // ensure UI sync still happens even without SDK
+    thetaSlider.value = state.angleDeg;
+    showSin.checked = state.showSin;
+    showCos.checked = state.showCos;
+    showTan.checked = state.showTan;
+    showTangent.checked = state.showTangent;
+    speedSlider.value = state.speedDegPerSec;
+    return;
+  }
   try {
-    const s = await window.tame.storage.get("state");
+    const s = await window.tame?.storage.get("state");
     if (s && typeof s === "object") {
       if (typeof s.angleDeg === "number") state.angleDeg = s.angleDeg;
       if (s.unit === "deg" || s.unit === "rad") state.unit = s.unit;
@@ -630,9 +719,9 @@ async function loadState() {
   rangeSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.range === state.range));
 }
 
-if (window.tame && window.tame.events) {
-  window.tame.events.on("activate", async () => {
-    if (window.tame.log) window.tame.log.info("activated", { id: window.tame.app.id });
+if (window.tame?.events) {
+  window.tame?.events.on("activate", async () => {
+    try { window.tame?.log?.info && window.tame?.log.info("activated", { id: window.tame?.app?.id }); } catch (_) {}
     await loadState();
     render();
   });

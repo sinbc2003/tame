@@ -1,0 +1,91 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.venn-set-ops",
+  "name": "벤다이어그램 — 집합 연산",
+  "shortDescription": "원 영역을 클릭해 합·교·여·차집합과 드모르간 법칙을 시각으로 검증",
+  "description": "두/세 집합 벤다이어그램의 영역을 클릭해 채우고, 식(A∩B, A∪B, A^c, A−B, …)을 입력하면 해당 영역이 자동 채워진다. 드모르간 법칙 모드에서는 (A∪B)^c와 A^c∩B^c가 같은 영역임을 좌·우 동시 비교로 확인한다.\n\n적용 단원: 공통수학2 집합과 명제 — 집합의 연산.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "집합",
+    "벤다이어그램",
+    "드모르간",
+    "공통수학2",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "공통수학2",
+    "majorUnit": "집합과 명제",
+    "minorUnit": "집합의 연산"
+  },
+  "achievementStandards": [
+    {
+      "code": "10공수2-02-03",
+      "text": "집합의 연산은 합집합, 교집합, 여집합, 차집합을 다루고, 집합의 연산에 관한 교환법칙, 결합법칙, 분배법칙, 드모르간의 법칙은 벤 다이어그램으로 확인하는 정도로 간단히 다룬다.",
+      "domain": "집합과 명제",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "벤 다이어그램으로 합집합/교집합/여집합/차집합 영역을 직접 색칠 토글하여 4가지 연산과 드모르간 법칙을 시각 확인."
+    },
+    {
+      "code": "10공수2-02-01",
+      "text": "집합의 개념을 이해하고, 집합을 표현할 수 있다.",
+      "domain": "집합과 명제",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "집합 A·B(·C) 자체와 그 영역 표현의 도입 시각화."
+    },
+    {
+      "code": "10공수2-02-02",
+      "text": "두 집합 사이의 포함관계를 판단할 수 있다.",
+      "domain": "집합과 명제",
+      "subject": "공통수학2",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "벤 다이어그램의 영역 포함을 통한 부분집합 관계 직관."
+    }
+  ]
+}

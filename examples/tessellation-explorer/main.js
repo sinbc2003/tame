@@ -58,10 +58,21 @@ function interiorAngleDeg(n) { return ((n - 2) * 180) / n; }
 function fitCanvas(canvas, ctx) {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.max(1, Math.round(rect.width * dpr));
-  canvas.height = Math.max(1, Math.round(rect.height * dpr));
+  let cw = rect.width, ch = rect.height;
+  if (cw < 10 || ch < 10) {
+    const par = canvas.parentElement;
+    if (par) {
+      const pr = par.getBoundingClientRect();
+      if (pr.width >= 10) cw = pr.width;
+      if (pr.height >= 10) ch = pr.height;
+    }
+    if (cw < 10) cw = 480;
+    if (ch < 10) ch = 480;
+  }
+  canvas.width = Math.max(1, Math.round(cw * dpr));
+  canvas.height = Math.max(1, Math.round(ch * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return rect;
+  return { width: cw, height: ch, left: rect.left, top: rect.top };
 }
 
 function clear(ctx, w, h, color) {
@@ -114,11 +125,12 @@ function drawGridAxes(ctx, w, h) {
   }
 }
 
-// 정삼각형 격자 (3.3.3.3.3.3)
+// 정삼각형 격자 (3.3.3.3.3.3) — 옵션: 에셔 변형 (변에 sin bump cut-and-paste)
 function renderTriangles(ctx, w, h) {
   const s = 56; // 변
   const hRow = (Math.sqrt(3) / 2) * s;
   const fill = toggleFill.checked;
+  const escher = toggleEscher.checked;
   const lw = 3;
   const cols = Math.ceil(w / s) + 2;
   const rows = Math.ceil(h / hRow) + 2;
@@ -131,14 +143,50 @@ function renderTriangles(ctx, w, h) {
       const upPts = [[x0, y0 + hRow], [x0 + s, y0 + hRow], [x0 + s / 2, y0]];
       // 아래 향한 삼각형
       const dnPts = [[x0 + s / 2, y0], [x0 + s + s / 2, y0], [x0 + s, y0 + hRow]];
-      if (fill) {
-        fillPoly(ctx, upPts, COLORS.tri);
-        fillPoly(ctx, dnPts, COLORS.mustard);
+      if (escher) {
+        drawEscherTriTile(ctx, upPts, COLORS.tri, fill, lw);
+        drawEscherTriTile(ctx, dnPts, COLORS.mustard, fill, lw);
+      } else {
+        if (fill) {
+          fillPoly(ctx, upPts, COLORS.tri);
+          fillPoly(ctx, dnPts, COLORS.mustard);
+        }
+        strokePoly(ctx, upPts, lw);
+        strokePoly(ctx, dnPts, lw);
       }
-      strokePoly(ctx, upPts, lw);
-      strokePoly(ctx, dnPts, lw);
     }
   }
+}
+
+// 정삼각형용 에셔 변형:
+// 한 변을 sin bump 곡선으로 변형하되, 인접 변과 정합되도록 회전/대칭 처리.
+// 정삼각형 → 한 꼭짓점 회전축 기반: 변 1을 곡선화하면 변 2, 3는 자동으로 회전 정합.
+function drawEscherTriTile(ctx, pts, color, fill, lw) {
+  const seg = 16;
+  // 변 길이
+  const sLen = Math.hypot(pts[1][0]-pts[0][0], pts[1][1]-pts[0][1]);
+  const amp = sLen * 0.13;
+  const out = [];
+  for (let i = 0; i < 3; i++) {
+    const A = pts[i];
+    const B = pts[(i+1)%3];
+    const dx = B[0]-A[0], dy = B[1]-A[1];
+    // 외향 normal (clockwise: (dy, -dx) 또는 (-dy, dx) — 폴리 방향에 따름)
+    // pts가 시계방향(downward triangle 첫 변이 위)이면 외향은 -dy, dx
+    const nx = -dy / sLen, ny = dx / sLen;
+    // 변마다 부호 교차로 정합 안 됨. 정삼각형은 회전대칭 → 같은 형태 적용.
+    // 안전한 정합: 변의 절반은 외향 bump, 절반은 내향 bump (S-curve).
+    for (let j = 0; j < seg; j++) {
+      const t = j / seg;
+      const px = A[0] + t * dx;
+      const py = A[1] + t * dy;
+      // S-curve: sin(2πt) → 절반은 +, 절반은 -
+      const off = amp * Math.sin(2 * Math.PI * t);
+      out.push([px + nx * off, py + ny * off]);
+    }
+  }
+  if (fill) fillPoly(ctx, out, color);
+  strokePoly(ctx, out, lw);
 }
 
 // 정사각형 격자 (4.4.4.4) — 옵션: 에셔 변형
@@ -191,12 +239,13 @@ function drawEscherTile(ctx, x0, y0, s, color, fill, lw) {
   strokePoly(ctx, pts, lw);
 }
 
-// 정육각형 격자 (6.6.6)
+// 정육각형 격자 (6.6.6) — 옵션: 에셔 변형
 function renderHexagons(ctx, w, h) {
   const r = 36;
   const dx = Math.sqrt(3) * r;
   const dy = 1.5 * r;
   const fill = toggleFill.checked;
+  const escher = toggleEscher.checked;
   const lw = 3;
   const cols = Math.ceil(w / dx) + 2;
   const rows = Math.ceil(h / dy) + 2;
@@ -206,10 +255,40 @@ function renderHexagons(ctx, w, h) {
       const cx = col * dx + xOff;
       const cy = row * dy;
       const pts = regularPoly(cx, cy, r, 6, -Math.PI / 2);
-      if (fill) fillPoly(ctx, pts, COLORS.hex);
-      strokePoly(ctx, pts, lw);
+      if (escher) drawEscherHexTile(ctx, pts, COLORS.hex, fill, lw);
+      else {
+        if (fill) fillPoly(ctx, pts, COLORS.hex);
+        strokePoly(ctx, pts, lw);
+      }
     }
   }
+}
+
+// 정육각형용 에셔 변형: 마주보는 변끼리 평행이동 정합 (3쌍)
+// 변 i와 변 i+3을 동일한 곡선으로 변형 → 한 타일을 평행이동했을 때 정합.
+function drawEscherHexTile(ctx, pts, color, fill, lw) {
+  const seg = 14;
+  const sLen = Math.hypot(pts[1][0]-pts[0][0], pts[1][1]-pts[0][1]);
+  const amp = sLen * 0.20;
+  const out = [];
+  // 6변 중 0,1,2번 변에는 외향 bump, 3,4,5번 변(마주보는 변)에는 동일한 형태로 내향 bump
+  // 즉, 인접 타일과 정합되도록 +amp / -amp 부호를 마주보는 변끼리 반전.
+  for (let i = 0; i < 6; i++) {
+    const A = pts[i];
+    const B = pts[(i+1)%6];
+    const dx = B[0]-A[0], dy = B[1]-A[1];
+    const nx = -dy / sLen, ny = dx / sLen; // 외향 normal
+    const sign = (i < 3) ? 1 : -1;
+    for (let j = 0; j < seg; j++) {
+      const t = j / seg;
+      const px = A[0] + t * dx;
+      const py = A[1] + t * dy;
+      const off = sign * amp * Math.sin(Math.PI * t);
+      out.push([px + nx * off, py + ny * off]);
+    }
+  }
+  if (fill) fillPoly(ctx, out, color);
+  strokePoly(ctx, out, lw);
 }
 
 // 준정다각형 3.6.3.6 (트라이헥사고날)
@@ -564,6 +643,27 @@ function renderAll() {
   else if (mode === 4) renderSqOct(pCtx, pRect.width, pRect.height);
   else if (mode === 5) renderTryPolygons(pCtx, pRect.width, pRect.height);
 
+  // 한국어 발문 — 패턴별 학습 안내 (좌상단)
+  pCtx.save();
+  const Q = [
+    "정삼각형 6개로 360° = 60°×6 — 평면을 빈틈없이 채운다",
+    "정사각형 4개로 360° = 90°×4 — 가장 흔한 타일 패턴",
+    "정육각형 3개로 360° = 120°×3 — 벌집 구조",
+    "준정 {3.6.3.6}: 60°+120°+60°+120° = 360° — 두 종류 혼합",
+    "준정 {4.8.8}: 90°+135°+135° = 360° — 트럭 타일",
+    "정n각형 단일: (n−2)·180°/n 가 360°를 정확히 나눠야 가능",
+  ];
+  const qText = Q[mode] || "";
+  pCtx.font = "bold 12px 'D2Coding', monospace";
+  const tw = pCtx.measureText(qText).width;
+  pCtx.fillStyle = "rgba(26,26,26,0.85)";
+  pCtx.fillRect(8, 8, Math.min(pRect.width - 16, tw + 18), 24);
+  pCtx.fillStyle = COLORS.paper;
+  pCtx.textAlign = "left";
+  pCtx.textBaseline = "middle";
+  pCtx.fillText(qText, 17, 20);
+  pCtx.restore();
+
   renderVertexClose(vCtx, vRect.width, vRect.height);
   updateStatusAndKaTeX();
 }
@@ -621,10 +721,10 @@ function updateStatusAndKaTeX() {
     verdictPill.textContent = "평면 채움 OK";
     verdictPill.className = "pill";
   } else if (total > 360) {
-    verdictPill.textContent = `겹침 (${(total - 360).toFixed(1)}° 초과)`;
+    verdictPill.textContent = `겹침 ($${(total - 360).toFixed(1)}°$ 초과)`;
     verdictPill.className = "pill fail";
   } else {
-    verdictPill.textContent = `빈틈 (${(360 - total).toFixed(1)}°)`;
+    verdictPill.textContent = `빈틈 ($${(360 - total).toFixed(1)}°$)`;
     verdictPill.className = "pill warn";
   }
 
@@ -641,11 +741,31 @@ function updateStatusAndKaTeX() {
     const ang = (tryN - 2) * 180 / tryN;
     const k = Math.floor(360 / ang);
     const remain = 360 - ang * k;
+    const ratio = 360 / ang; // 정수면 가능
     const okFrac = (Math.abs(remain) < 0.001);
-    const tex = okFrac
-      ? `\\dfrac{(${tryN}-2)\\cdot 180^{\\circ}}{${tryN}} = ${ang.toFixed(2)}^{\\circ}, \\quad ${ang.toFixed(2)}^{\\circ} \\times ${k} = 360^{\\circ}`
-      : `\\dfrac{(${tryN}-2)\\cdot 180^{\\circ}}{${tryN}} = ${ang.toFixed(2)}^{\\circ}, \\quad ${ang.toFixed(2)}^{\\circ} \\times ${k} = ${(ang * k).toFixed(2)}^{\\circ} \\;(\\text{잔여 } ${remain.toFixed(2)}^{\\circ})`;
+    // 360/내각 의 분수 표현 (정밀)
+    // 내각 = (n-2)·180/n. 360/((n-2)·180/n) = 360n / ((n-2)·180) = 2n / (n-2)
+    const num = 2 * tryN;
+    const den = tryN - 2;
+    const g = (function gcd(a,b){return b===0?a:gcd(b,a%b);})(num, den);
+    const sn = num / g, sd = den / g;
+    let tex;
+    if (okFrac) {
+      tex = `\\dfrac{(${tryN}-2)\\cdot 180^{\\circ}}{${tryN}} = ${ang.toFixed(2)}^{\\circ}, \\;\\; \\dfrac{360^{\\circ}}{${ang.toFixed(2)}^{\\circ}} = \\dfrac{2 \\cdot ${tryN}}{${tryN}-2} = ${sn}${sd===1?'':'/'+sd} \\;\\Rightarrow\\; \\text{가능}`;
+    } else {
+      tex = `\\dfrac{(${tryN}-2)\\cdot 180^{\\circ}}{${tryN}} = ${ang.toFixed(2)}^{\\circ}, \\;\\; \\dfrac{360^{\\circ}}{${ang.toFixed(2)}^{\\circ}} = \\dfrac{2 \\cdot ${tryN}}{${tryN}-2} = \\dfrac{${sn}}{${sd}} \\;(\\text{정수 아님}) \\Rightarrow \\text{불가능}`;
+    }
     katex.render(tex, tryFormula, { displayMode: false, throwOnError: false });
+
+    // 불가능 이유 텍스트 박스 (KaTeX 박스 아래)
+    const reasonEl = document.getElementById("tryReason");
+    if (reasonEl) {
+      if (okFrac) {
+        reasonEl.innerHTML = `<span style="color:#6B7E4E;font-weight:700;">가능</span>: 내각 ${ang.toFixed(2)}°, 360÷${ang.toFixed(2)} = ${sn}${sd===1?'':'/'+sd} (정수) → 한 꼭짓점에 ${k}개를 정확히 모음.`;
+      } else {
+        reasonEl.innerHTML = `<span style="color:#C75D2C;font-weight:700;">불가능</span>: 내각 ${ang.toFixed(2)}°, 360÷${ang.toFixed(2)} = ${sn}/${sd} (정수 아님) → 한 꼭짓점에 ${k}개를 모으면 ${(ang*k).toFixed(2)}° (잔여 ${remain.toFixed(2)}°).`;
+      }
+    }
   }
 }
 
@@ -655,7 +775,8 @@ function setMode(next) {
   if (next < 0 || next >= PATTERNS.length) return;
   mode = next;
   tabs.forEach((t, i) => t.classList.toggle("active", i === next));
-  tryPanel.style.display = (next === 5) ? "" : "none";
+  // F7: tryPanel은 항상 보이도록 한다 (n 슬라이더가 어느 모드에서나 즉시 mode 5로 진입시키는 진입점).
+  tryPanel.style.display = "";
   markDirty();
   saveState();
 }
@@ -689,8 +810,8 @@ btnReset.addEventListener("click", () => {
 });
 
 btnHelp.addEventListener("click", () => {
-  if (window.tame && window.tame.dialog) {
-    window.tame.dialog.alert({
+  if (window.tame && window.tame?.dialog) {
+    window.tame?.dialog.alert({
       title: "키보드 단축키",
       message: "1~5: 패턴 / 6: 시도 모드 / ←,→: n ±1 / G: 격자 / C: 색 / R: 리셋"
     });
@@ -731,15 +852,25 @@ window.addEventListener("keydown", (e) => {
 
 window.addEventListener("resize", markDirty);
 
+// F7:layout-settle — file:// 환경에서 초기 layout 0-size 또는 KaTeX defer 적재 후 재렌더 보장
+if (typeof ResizeObserver !== "undefined") {
+  const ro = new ResizeObserver(() => markDirty());
+  ro.observe(patternCanvas);
+  ro.observe(vertexCanvas);
+}
+setTimeout(markDirty, 60);
+setTimeout(markDirty, 220);
+setTimeout(markDirty, 600);
+
 // ======================== 영속화 ========================
 
 let saveTimer = null;
 async function saveState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame?.storage) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
-      await window.tame.storage.set("state", {
+      await window.tame?.storage.set("state", {
         mode, tryN,
         fill: toggleFill.checked,
         grid: toggleGrid.checked,
@@ -749,13 +880,13 @@ async function saveState() {
   }, 200);
 }
 
-if (window.tame && window.tame.events) {
-  window.tame.events.on("activate", async () => {
+if (window.tame?.events) {
+  window.tame?.events.on("activate", async () => {
     try {
-      window.tame.log && window.tame.log.info && window.tame.log.info("activated", { id: window.tame.app && window.tame.app.id });
+      window.tame?.log && window.tame?.log.info && window.tame?.log.info("activated", { id: window.tame?.app && window.tame?.app.id });
     } catch (e) { /* ignore */ }
     try {
-      const s = await window.tame.storage.get("state");
+      const s = await window.tame?.storage.get("state");
       if (s && typeof s === "object") {
         if (typeof s.mode === "number" && s.mode >= 0 && s.mode < PATTERNS.length) mode = s.mode;
         if (typeof s.tryN === "number" && s.tryN >= 3 && s.tryN <= 12) tryN = s.tryN;

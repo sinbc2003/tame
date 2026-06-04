@@ -1,0 +1,59 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.rational-fn-asymptote",
+  "name": "기본수학 — 유리함수 y=k/x의 점근선",
+  "shortDescription": "y=k/x의 그래프와 두 점근선(x축, y축)을 추적점으로 시각화",
+  "description": "유리함수 y=k/x의 그래프를 k 슬라이더로 변형하고, x→0+, x→∞에서의 추적점 애니메이션으로 점근선의 의미를 시각화한다. |k|가 클수록 곡선이 점근선에서 멀어진다는 사실도 직관적으로 확인.\n\n적용 단원: 기본수학2 함수와 그래프 — 유리함수.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "유리함수",
+    "점근선",
+    "기본수학2",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "기본수학2",
+    "majorUnit": "함수와 그래프",
+    "minorUnit": "유리함수"
+  }
+}

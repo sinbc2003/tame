@@ -289,8 +289,8 @@
       <canvas id="canvas"></canvas>
       <div class="legend">
         <div class="row"><span class="swatch" id="legend-curve" style="background: var(--curve)"></span> 현재 식</div>
-        <div class="row"><span class="swatch" style="background: var(--soft)"></span> 기준 <span class="mono">y = b^x</span></div>
-        <div class="row"><span class="swatch dashed"></span> 점근선 <span class="mono">y = q</span></div>
+        <div class="row"><span class="swatch" style="background: var(--soft)"></span> 기준 <span class="mono">$y = b^x$</span></div>
+        <div class="row"><span class="swatch dashed"></span> 점근선 <span class="mono">$y = q$</span></div>
       </div>
     </main>
 
@@ -299,7 +299,7 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">a <span class="desc">계수</span></span>
+          <span class="label">$a$ <span class="desc">계수</span></span>
           <span class="val" id="aVal">1.0</span>
         </div>
         <input type="range" id="a" min="-3" max="3" step="0.1" value="1" />
@@ -307,16 +307,16 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">b <span class="desc">밑(밑수)</span></span>
+          <span class="label">$b$ <span class="desc">밑(밑수)</span></span>
           <span class="val" id="bVal">2.00</span>
         </div>
         <input type="range" id="b" min="0.1" max="5" step="0.05" value="2" />
-        <div class="b-warning hidden" id="bWarn">b = 1: 상수함수 (y = a + q)</div>
+        <div class="b-warning hidden" id="bWarn">$b = 1$: 상수함수 ($y = a + q$)</div>
       </div>
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">p <span class="desc">좌우 평행이동</span></span>
+          <span class="label">$p$ <span class="desc">좌우 평행이동</span></span>
           <span class="val" id="pVal">0.0</span>
         </div>
         <input type="range" id="p" min="-5" max="5" step="0.1" value="0" />
@@ -324,23 +324,24 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">q <span class="desc">상하 평행이동·점근선</span></span>
+          <span class="label">$q$ <span class="desc">상하 평행이동·점근선</span></span>
           <span class="val" id="qVal">0.0</span>
         </div>
         <input type="range" id="q" min="-5" max="5" step="0.1" value="0" />
       </div>
 
       <div class="btn-row">
-        <button class="ea-btn primary" id="invertBtn" title="b → 1/b 로 토글 — y축 대칭 발견">b ↔ 1/b</button>
+        <button class="ea-btn primary" id="invertBtn" title="b → 1/b 로 토글 — y축 대칭 발견">$b \leftrightarrow 1/b$</button>
+        <button class="ea-btn" id="autoPlayBtn" title="b 값을 점진적으로 증감하며 자동 시연">자동 ▶</button>
         <button class="ea-btn" id="resetBtn" title="모든 값 초기화">리셋</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="ea-toggle">
-        <label><input type="checkbox" id="showBase" checked /> 기준 곡선 <span class="mono">y = b^x</span> 표시</label>
-        <label><input type="checkbox" id="showAsymptote" checked /> 점근선 <span class="mono">y = q</span> 표시</label>
-        <label><input type="checkbox" id="showAnchor" checked /> 기준점 <span class="mono">(p, a + q)</span> 강조</label>
+        <label><input type="checkbox" id="showBase" checked /> 기준 곡선 <span class="mono">$y = b^x$</span> 표시</label>
+        <label><input type="checkbox" id="showAsymptote" checked /> 점근선 <span class="mono">$y = q$</span> 표시</label>
+        <label><input type="checkbox" id="showAnchor" checked /> 기준점 <span class="mono">$(p, a + q)$</span> 강조</label>
       </div>
 
       <div class="divider"></div>
@@ -356,7 +357,7 @@
 
     <footer class="ea-status">
       <div class="now" id="now"></div>
-      <div class="keys">←/→ b 미세 · Shift+←/→ p · ↑/↓ q · R 리셋 · Space 기준곡선</div>
+      <div class="keys">←/→ $b$ 미세 · Shift+←/→ $p$ · ↑/↓ $q$ · R 리셋 · Space 기준곡선</div>
     </footer>
   </div>
 

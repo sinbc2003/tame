@@ -26,6 +26,48 @@ const COLORS = {
 
 // === 좌표계 ===
 const VIEW = { xMin: -10, xMax: 10, yMin: -7, yMax: 7 };
+const VIEW_BASE = { xMin: -10, xMax: 10, yMin: -7, yMax: 7 };
+
+// 자동 줌: 원/직선이 화면 밖으로 나가지 않도록 VIEW 조정
+function adjustView() {
+  // gather points/extents
+  const pts = [];
+  if (state.mode === "circle" || state.mode === "both") {
+    // current circle bounding (after possible translation/symmetry)
+    const tCenter = currentCircleCenter ? currentCircleCenter() : { a: state.a, b: state.b };
+    const r = state.r;
+    pts.push({ x: tCenter.a - r, y: tCenter.b - r });
+    pts.push({ x: tCenter.a + r, y: tCenter.b + r });
+  }
+  if (state.mode === "line" || state.mode === "both") {
+    pts.push({ x: state.x1, y: state.y1 });
+    pts.push({ x: state.x2, y: state.y2 });
+  }
+  if (pts.length === 0) {
+    Object.assign(VIEW, VIEW_BASE);
+    return;
+  }
+  let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+  for (const p of pts) {
+    if (p.x < xMin) xMin = p.x;
+    if (p.x > xMax) xMax = p.x;
+    if (p.y < yMin) yMin = p.y;
+    if (p.y > yMax) yMax = p.y;
+  }
+  // pad
+  const padX = Math.max(2, (xMax - xMin) * 0.15);
+  const padY = Math.max(2, (yMax - yMin) * 0.15);
+  xMin -= padX; xMax += padX; yMin -= padY; yMax += padY;
+  // ensure base view is included
+  xMin = Math.min(xMin, VIEW_BASE.xMin);
+  xMax = Math.max(xMax, VIEW_BASE.xMax);
+  yMin = Math.min(yMin, VIEW_BASE.yMin);
+  yMax = Math.max(yMax, VIEW_BASE.yMax);
+  VIEW.xMin = xMin; VIEW.xMax = xMax; VIEW.yMin = yMin; VIEW.yMax = yMax;
+}
+
+// helper that may be defined later — guarded
+let currentCircleCenter = null;
 
 // === DOM ===
 const canvas = document.getElementById("canvas");
@@ -375,6 +417,14 @@ function markDirty() { dirty = true; }
 
 function render() {
   fitCanvas();
+  // attach helper used by adjustView
+  currentCircleCenter = () => {
+    try {
+      const Tc = applyTransform({ kind: "circle", a: state.a, b: state.b, r: state.r });
+      return { a: Tc.a, b: Tc.b };
+    } catch { return { a: state.a, b: state.b }; }
+  };
+  adjustView();
   drawAxes();
 
   const showLine = state.mode === "line" || state.mode === "both";
@@ -456,8 +506,9 @@ function texLineEq() {
   // 일반형
   const { A, B, C } = lineCoeffs(T.x1, T.y1, T.x2, T.y2);
   let gen = "";
-  const ta = fmt(A, 2), tb = fmt(B, 2), tc = fmt(C, 2);
-  gen = `${ta}x ${B >= 0 ? "+" : "-"} ${fmt(Math.abs(B), 2)}y ${C >= 0 ? "+" : "-"} ${fmt(Math.abs(C), 2)} = 0`;
+  const aLead = (Math.abs(A - 1) < 1e-9) ? "" : (Math.abs(A + 1) < 1e-9) ? "-" : fmt(A, 2);
+  const bMid = (Math.abs(Math.abs(B) - 1) < 1e-9) ? "" : fmt(Math.abs(B), 2);
+  gen = `${aLead}x ${B >= 0 ? "+" : "-"} ${bMid}y ${C >= 0 ? "+" : "-"} ${fmt(Math.abs(C), 2)} = 0`;
   return { slope: s, gen, m, n, A, B, C, T };
 }
 
@@ -471,8 +522,8 @@ function texCircleStandard() {
   const E = -2 * T.b;
   const F = T.a * T.a + T.b * T.b - T.r * T.r;
   let gen = "x^2 + y^2";
-  if (Math.abs(D) > 1e-9) gen += D > 0 ? ` + ${fmt(D, 2)}x` : ` - ${fmt(-D, 2)}x`;
-  if (Math.abs(E) > 1e-9) gen += E > 0 ? ` + ${fmt(E, 2)}y` : ` - ${fmt(-E, 2)}y`;
+  if (Math.abs(D) > 1e-9) gen += D > 0 ? ` + ${Math.abs(D - 1) < 1e-9 ? "" : fmt(D, 2)}x` : ` - ${Math.abs(D + 1) < 1e-9 ? "" : fmt(-D, 2)}x`;
+  if (Math.abs(E) > 1e-9) gen += E > 0 ? ` + ${Math.abs(E - 1) < 1e-9 ? "" : fmt(E, 2)}y` : ` - ${Math.abs(E + 1) < 1e-9 ? "" : fmt(-E, 2)}y`;
   if (Math.abs(F) > 1e-9) gen += F > 0 ? ` + ${fmt(F, 2)}` : ` - ${fmt(-F, 2)}`;
   gen += " = 0";
   return { std, gen, T, D, E, F };
@@ -485,7 +536,7 @@ function texCircleSteps(D, E, F) {
   const halfE = E / 2;
   const r2 = halfD * halfD + halfE * halfE - F;
   const lines = [];
-  lines.push(`x^2 + y^2 ${D >= 0 ? "+" : "-"} ${fmt(Math.abs(D), 2)}x ${E >= 0 ? "+" : "-"} ${fmt(Math.abs(E), 2)}y ${F >= 0 ? "+" : "-"} ${fmt(Math.abs(F), 2)} = 0`);
+  lines.push(`x^2 + y^2 ${D >= 0 ? "+" : "-"} ${Math.abs(Math.abs(D) - 1) < 1e-9 ? "" : fmt(Math.abs(D), 2)}x ${E >= 0 ? "+" : "-"} ${Math.abs(Math.abs(E) - 1) < 1e-9 ? "" : fmt(Math.abs(E), 2)}y ${F >= 0 ? "+" : "-"} ${fmt(Math.abs(F), 2)} = 0`);
   lines.push(`\\bigl(x ${halfD >= 0 ? "+" : "-"} ${fmt(Math.abs(halfD), 2)}\\bigr)^2 - ${fmt(halfD * halfD, 2)} + \\bigl(y ${halfE >= 0 ? "+" : "-"} ${fmt(Math.abs(halfE), 2)}\\bigr)^2 - ${fmt(halfE * halfE, 2)} ${F >= 0 ? "+" : "-"} ${fmt(Math.abs(F), 2)} = 0`);
   lines.push(`\\bigl(x ${halfD >= 0 ? "+" : "-"} ${fmt(Math.abs(halfD), 2)}\\bigr)^2 + \\bigl(y ${halfE >= 0 ? "+" : "-"} ${fmt(Math.abs(halfE), 2)}\\bigr)^2 = ${fmt(r2, 2)}`);
   return lines;
@@ -526,18 +577,28 @@ function updateTextOutputs() {
     const { d } = pointLineDistance(Tc.a, Tc.b, A, B, C);
     const r = Tc.r;
     relationBadge.style.display = "";
+    let newClass;
     if (Math.abs(d - r) < 0.05) {
       relationBadge.textContent = `접함 (d ≈ r = ${fmt(r, 2)})`;
-      relationBadge.className = "relation-badge touching";
+      newClass = "relation-badge touching";
     } else if (d < r) {
       relationBadge.textContent = `두 점에서 만남 (d=${fmt(d, 2)} < r=${fmt(r, 2)})`;
-      relationBadge.className = "relation-badge crossing";
+      newClass = "relation-badge crossing";
     } else {
       relationBadge.textContent = `만나지 않음 (d=${fmt(d, 2)} > r=${fmt(r, 2)})`;
-      relationBadge.className = "relation-badge apart";
+      newClass = "relation-badge apart";
+    }
+    // flash on class change
+    if (state._lastRelClass !== newClass) {
+      relationBadge.className = newClass + " flash";
+      setTimeout(() => { relationBadge.className = newClass; }, 600);
+      state._lastRelClass = newClass;
+    } else {
+      relationBadge.className = newClass;
     }
   } else {
     relationBadge.style.display = "none";
+    state._lastRelClass = null;
   }
 
   // KaTeX 갱신

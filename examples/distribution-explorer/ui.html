@@ -392,7 +392,7 @@
         <p class="ea-subtitle">분포는 종 모양 하나가 아니다 · 이산↔연속 / 대칭↔비대칭 / 유한↔무한</p>
       </div>
       <div class="header-hint">
-        1~6 분포 선택 · ←/→ 매개변수1 · ↑/↓ 매개변수2 · C 비교 · S 표준화 · D 이산↔연속 · R 리셋
+        1~6 분포 선택 · ←/→ 매개변수1 · ↑/↓ 매개변수2 · C 비교 · S 표준화 · D 이산$\leftrightarrow$연속 · R 리셋
       </div>
     </header>
 
@@ -412,12 +412,12 @@
         <div class="panel">
           <h2>분포 선택 (주)</h2>
           <div class="dist-grid" id="distGridPrimary">
-            <button class="dist-btn" data-dist="binomial"><span class="num">[1]</span><span>이항 B(n,p)</span><span class="kind">이산</span></button>
-            <button class="dist-btn" data-dist="normal"><span class="num">[2]</span><span>정규 N(μ,σ²)</span><span class="kind">연속</span></button>
-            <button class="dist-btn" data-dist="poisson"><span class="num">[3]</span><span>포아송 Poi(λ)</span><span class="kind">이산</span></button>
-            <button class="dist-btn" data-dist="uniform"><span class="num">[4]</span><span>균등 U(a,b)</span><span class="kind">연속</span></button>
-            <button class="dist-btn" data-dist="exponential"><span class="num">[5]</span><span>지수 Exp(λ)</span><span class="kind">연속</span></button>
-            <button class="dist-btn" data-dist="t"><span class="num">[6]</span><span>t-분포 t(ν)</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="binomial"><span class="num">[1]</span><span>이항 $B(n,p)$</span><span class="kind">이산</span></button>
+            <button class="dist-btn" data-dist="normal"><span class="num">[2]</span><span>정규 $N(\mu,\sigma^2)$</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="poisson"><span class="num">[3]</span><span>포아송 $\mathrm{Poi}(\lambda)$</span><span class="kind">이산</span></button>
+            <button class="dist-btn" data-dist="uniform"><span class="num">[4]</span><span>균등 $U(a,b)$</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="exponential"><span class="num">[5]</span><span>지수 $\mathrm{Exp}(\lambda)$</span><span class="kind">연속</span></button>
+            <button class="dist-btn" data-dist="t"><span class="num">[6]</span><span>$t$-분포 $t(\nu)$</span><span class="kind">연속</span></button>
           </div>
         </div>
 
@@ -449,12 +449,12 @@
           <div id="secondarySection" style="display:none; margin-top:6px">
             <h2 style="margin-top: 6px">분포 선택 (보조)</h2>
             <div class="dist-grid" id="distGridSecondary">
-              <button class="dist-btn secondary" data-dist2="binomial">이항 B</button>
-              <button class="dist-btn secondary" data-dist2="normal">정규 N</button>
+              <button class="dist-btn secondary" data-dist2="binomial">이항 $B$</button>
+              <button class="dist-btn secondary" data-dist2="normal">정규 $N$</button>
               <button class="dist-btn secondary" data-dist2="poisson">포아송</button>
-              <button class="dist-btn secondary" data-dist2="uniform">균등 U</button>
-              <button class="dist-btn secondary" data-dist2="exponential">지수 Exp</button>
-              <button class="dist-btn secondary" data-dist2="t">t-분포</button>
+              <button class="dist-btn secondary" data-dist2="uniform">균등 $U$</button>
+              <button class="dist-btn secondary" data-dist2="exponential">지수 $\mathrm{Exp}$</button>
+              <button class="dist-btn secondary" data-dist2="t">$t$-분포</button>
             </div>
           </div>
           <div class="ea-toggle" style="margin-top: 8px">
@@ -468,15 +468,15 @@
           <h2>현재 통계</h2>
           <div class="stat-grid">
             <div class="stat">
-              <div class="lhs">평균 E(X)</div>
+              <div class="lhs">평균 $E(X)$</div>
               <div class="num" id="meanVal">—</div>
             </div>
             <div class="stat">
-              <div class="lhs">분산 V(X)</div>
+              <div class="lhs">분산 $V(X)$</div>
               <div class="num" id="varVal">—</div>
             </div>
             <div class="stat">
-              <div class="lhs">표준편차 σ</div>
+              <div class="lhs">표준편차 $\sigma$</div>
               <div class="num" id="sdVal">—</div>
             </div>
             <div class="stat">
@@ -504,7 +504,7 @@
           <div class="item"><span class="swatch line"></span><span>연속 곡선 PDF (주)</span></div>
           <div class="item"><span class="swatch line2"></span><span>비교 분포 (보조)</span></div>
           <div class="item"><span class="swatch dashed"></span><span>CDF</span></div>
-          <div class="item"><span class="swatch" style="background:var(--accent); height:14px"></span><span>평균 μ</span></div>
+          <div class="item"><span class="swatch" style="background:var(--accent); height:14px"></span><span>평균 $\mu$</span></div>
         </div>
       </div>
       <div class="panel" style="min-width: 320px">

@@ -371,6 +371,11 @@
       <div class="brand">작도 <span class="eq">시뮬레이터</span></div>
       <p class="lead">눈금 없는 자와 컴퍼스로 — 한 단계씩.</p>
 
+      <button class="ea-tab" id="demo-load" style="background:#FFFCF1;border-color:var(--accent);color:var(--accent);font-weight:700;">
+        <span class="num">데모</span>
+        <span class="ttl">예시 점 + 자동 진행 ▶</span>
+      </button>
+
       <button class="ea-tab" data-mode="0" role="tab">
         <span class="num">모드 1</span>
         <span class="ttl">수직이등분선</span>
@@ -428,8 +433,10 @@
       </div>
 
       <div class="ea-control-group" id="info-card">
-        <p class="group-title">합동 조건</p>
-        <div class="def-list">
+        <p class="group-title" style="cursor:pointer; user-select:none;" id="cong-toggle">
+          <span id="cong-toggle-arrow">▼</span> 합동 조건
+        </p>
+        <div class="def-list" id="cong-def-list">
           <div class="def-item"><span class="def-key">SSS</span><span id="def-sss"></span></div>
           <div class="def-item"><span class="def-key">SAS</span><span id="def-sas"></span></div>
           <div class="def-item"><span class="def-key">ASA</span><span id="def-asa"></span></div>

@@ -22,6 +22,13 @@
       --pt-p: #C75D2C;
       --pt-ab: #6B4F2E;
       --pt-o: #8B7355;
+    
+      /* F3 design tokens (additive — 별도 namespace로 충돌 회피) */
+          --primary: #1F3A5F;
+          --grid: #E2E8F0;
+          --axis: #475569;
+          --curve: #1F3A5F;
+          --base: #94A3B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -34,6 +41,8 @@
       line-height: 1.55;
     }
     .katex { font-size: 1.05em; color: var(--line); }
+    kbd { font-family: D2Coding, monospace; font-size: 11px; background: var(--hint-soft); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--hint); margin: 0 1px; color: var(--ink); }
+
     .katex-display { margin: 8px 0; }
 
     .ea-root {
@@ -369,7 +378,7 @@
   <div class="ea-root">
     <header class="ea-header">
       <h1 class="ea-title">원주각 정리 <span class="eq">—</span> 호에 대한 각의 비밀</h1>
-      <p class="ea-subtitle">호 AB가 결정되면, P가 어디 있어도 <b style="color: var(--accent);">∠APB</b>는 일정하다</p>
+      <p class="ea-subtitle">호 AB가 결정되면, P가 어디 있어도 <b style="color: var(--accent);">$\angle APB$</b>는 일정하다</p>
       <span class="meta">중3 · 원의 성질 · 원주각</span>
     </header>
 
@@ -380,8 +389,8 @@
         <div class="stage-overlay">
           <div class="legend">
             <span><span class="swatch arc"></span> 호 AB</span>
-            <span><span class="swatch insc"></span> 원주각 ∠APB</span>
-            <span><span class="swatch cent"></span> 중심각 ∠AOB</span>
+            <span><span class="swatch insc"></span> 원주각 $\angle APB$</span>
+            <span><span class="swatch cent"></span> 중심각 $\angle AOB$</span>
           </div>
           <div><span class="mode-tag" id="mode-tag">모드 1 — 원주각의 일정성</span></div>
         </div>
@@ -403,7 +412,7 @@
             <div class="mode-num">M1</div>
             <div class="mode-body">
               <div class="mode-ttl">원주각의 일정성</div>
-              <div class="mode-desc">P를 호 위에서 드래그 → ∠APB 항상 일정</div>
+              <div class="mode-desc">P를 호 위에서 드래그 → $\angle APB$ 항상 일정</div>
             </div>
           </label>
           <label data-mode="2">
@@ -411,7 +420,7 @@
             <div class="mode-num">M2</div>
             <div class="mode-body">
               <div class="mode-ttl">중심각 vs 원주각</div>
-              <div class="mode-desc">같은 호에 대한 두 각, 항상 2 : 1</div>
+              <div class="mode-desc">같은 호에 대한 두 각, 항상 $2 : 1$</div>
             </div>
           </label>
           <label data-mode="3">
@@ -419,7 +428,7 @@
             <div class="mode-num">M3</div>
             <div class="mode-body">
               <div class="mode-ttl">반원 = 직각</div>
-              <div class="mode-desc">AB가 지름이면 ∠APB = 90°</div>
+              <div class="mode-desc">AB가 지름이면 $\angle APB = 90°$</div>
             </div>
           </label>
           <label data-mode="4">
@@ -427,7 +436,7 @@
             <div class="mode-num">M4</div>
             <div class="mode-body">
               <div class="mode-ttl">내접사각형</div>
-              <div class="mode-desc">마주보는 두 각의 합 = 180°</div>
+              <div class="mode-desc">마주보는 두 각의 합 $= 180°$</div>
             </div>
           </label>
         </div>
@@ -435,6 +444,21 @@
 
       <div class="wb-card">
         <h3>옵션</h3>
+        
+        <div class="slider-group" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+          <div class="row" style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="label" style="font-family:'D2Coding',monospace;font-size:12px;color:var(--line)">호 AB 중심각 · $\theta°$</span>
+            <span class="val" id="arc-len-val" style="font-family:'D2Coding',monospace;font-weight:700;color:var(--accent)">120°</span>
+          </div>
+          <input id="arc-len-slider" type="range" min="20" max="320" step="1" value="120" style="width:100%;accent-color:var(--accent)" />
+        </div>
+        <div class="slider-group" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+          <div class="row" style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="label" style="font-family:'D2Coding',monospace;font-size:12px;color:var(--line)">P 위치 · °</span>
+            <span class="val" id="p-pos-val" style="font-family:'D2Coding',monospace;font-weight:700;color:var(--accent)">270°</span>
+          </div>
+          <input id="p-pos-slider" type="range" min="0" max="360" step="1" value="270" style="width:100%;accent-color:var(--accent)" />
+        </div>
         <label class="ea-toggle" id="multi-toggle-row">
           <input type="checkbox" id="multi-toggle" />
           <span>여러 점 동시 표시 (모드 1)</span>
@@ -444,6 +468,7 @@
           <span>각도 트레이스 (Space로 재생)</span>
         </label>
         <div class="btn-row">
+          <button class="ea-btn primary" id="cycle-mode-btn">다음 모드 (M)</button>
           <button class="ea-btn" id="reset-btn">처음부터 (R)</button>
         </div>
       </div>
@@ -486,7 +511,7 @@
         <span class="lbl">비율</span>
         <span class="val" id="stat-ratio">2 : 1 ✓</span>
       </span>
-      <span class="hint" id="status-hint">키보드: 1·2·3·4 모드 / ←→ P 이동 / ↑↓ 호 길이 / Space 트레이스 / R 리셋</span>
+      <details class="hint" id="shortcut-help" style="cursor:pointer;"><summary><strong>키보드 단축키</strong> (펼치기)</summary><div style="padding:6px 0;line-height:1.7;"><kbd>1</kbd>~<kbd>4</kbd>: 모드 전환 · <kbd>←</kbd><kbd>→</kbd>: P 이동 · <kbd>↑</kbd><kbd>↓</kbd>: 호 길이 · <kbd>Space</kbd>: 트레이스 · <kbd>R</kbd>: 리셋</div></details>
     </footer>
   </div>
 

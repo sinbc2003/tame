@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>두 직선의 평행·수직 조건</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --line1: #C75D2C;
+      --line2: #2E6B4F;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ea-controls h3.l1 { color: var(--line1); }
+    .ea-controls h3.l2 { color: var(--line2); }
+    .slider-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-group .label { font-weight: 600; font-size: 13px; color: var(--ink); }
+    .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+    .slider-group input[type=range] { width: 100%; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; margin: 12px 0 8px; font-size: 13px; }
+    .toggle-row input { margin: 0; }
+    .row-btn { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .row-btn button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600; }
+    .row-btn button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .row-btn button:hover:not(:disabled) { filter: brightness(1.05); }
+    .stage-area { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+    canvas { width: 100%; height: 100%; background: var(--surface); border-radius: 8px; display: block; box-shadow: inset 0 0 0 1px var(--border); }
+    .canvas-wrap { flex: 1; min-height: 380px; }
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .stat-card .key { font-size: 11px; color: var(--muted); font-family: 'D2Coding', monospace; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-card .val { font-family: 'D2Coding', monospace; font-size: 17px; font-weight: 700; color: var(--curve); margin-top: 2px; }
+    .stat-card.flag-perp .val { color: var(--accent); }
+    .stat-card.flag-perp { background: rgba(199,93,44,0.18); border-color: var(--accent); }
+    .stat-card.flag-par .val { color: var(--success); }
+    .stat-card.flag-par { background: rgba(107,126,78,0.18); border-color: var(--success); }
+    .verdict { padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; background: var(--surface-2); color: var(--muted); border: 1px dashed var(--border); }
+    .verdict.perp { background: rgba(199,93,44,0.18); color: var(--accent); border-color: var(--accent); border-style: solid; }
+    .verdict.par { background: rgba(107,126,78,0.18); color: var(--success); border-color: var(--success); border-style: solid; }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+    .legend { display: flex; gap: 12px; font-size: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .legend .dot { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+    .legend .dot.l1 { background: var(--line1); }
+    .legend .dot.l2 { background: var(--line2); }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">두 직선의 평행·수직 조건</h1>
+      <span class="tier-badge">Tier 2 · 공통수학2</span>
+      <span style="color:var(--muted); font-size:12px;">$m_1 \cdot m_2 = -1 \iff$ 수직, $m_1 = m_2 \iff$ 평행</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3 class="l1">직선 $\ell_1$  ($y = m_1 x + b_1$)</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">$m_1$ (기울기)</span><span class="val" id="m1Val">1.00</span></div>
+          <input id="m1" type="range" min="-10" max="10" step="0.05" value="1" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">$b_1$ ($y$절편)</span><span class="val" id="b1Val">0.0</span></div>
+          <input id="b1" type="range" min="-5" max="5" step="0.1" value="0" />
+        </div>
+
+        <h3 class="l2">직선 $\ell_2$  ($y = m_2 x + b_2$)</h3>
+        <div class="slider-group">
+          <div class="row"><span class="label">$m_2$ (기울기)</span><span class="val" id="m2Val">-1.00</span></div>
+          <input id="m2" type="range" min="-10" max="10" step="0.05" value="-1" />
+        </div>
+        <div class="slider-group">
+          <div class="row"><span class="label">$b_2$ ($y$절편)</span><span class="val" id="b2Val">0.0</span></div>
+          <input id="b2" type="range" min="-5" max="5" step="0.1" value="0" />
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="auto-detect" checked />
+          <span>자동 검출 ($m_1 \cdot m_2 \approx -1$, $m_1 \approx m_2$)</span>
+        </label>
+
+        <div class="row-btn">
+          <button id="snap-perp" class="primary">$m_2 \leftarrow -1/m_1$ (수직)</button>
+          <button id="snap-par">$m_2 \leftarrow m_1$ (평행)</button>
+        </div>
+        <div class="row-btn">
+          <button data-preset="ex1">예: 1, 1</button>
+          <button data-preset="ex2">예: 2, $-0.5$</button>
+          <button data-preset="ex3">예: 0.5, $-2$</button>
+          <button data-preset="ex4">예: 3, 1</button>
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="canvas-wrap"><canvas id="board"></canvas></div>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="key">$m_1$</div><div class="val" id="card-m1">1.00</div></div>
+          <div class="stat-card"><div class="key">$m_2$</div><div class="val" id="card-m2">$-1.00$</div></div>
+          <div class="stat-card" id="card-prod-wrap"><div class="key">$m_1 \cdot m_2$</div><div class="val" id="card-prod">$-1.00$</div></div>
+          <div class="stat-card" id="card-diff-wrap"><div class="key">$|m_1 \cdot m_2 + 1|$</div><div class="val" id="card-diff">0.00</div></div>
+        </div>
+        <div class="verdict" id="verdict">두 직선의 위치 관계를 확인하세요.</div>
+        <div class="legend">
+          <span><span class="dot l1"></span>$\ell_1$</span>
+          <span><span class="dot l2"></span>$\ell_2$</span>
+          <span style="color:var(--muted);">교점에서의 사잇각: <strong id="theta">90.0°</strong></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">공통수학2 · 두 직선의 위치관계</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

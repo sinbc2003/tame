@@ -347,7 +347,7 @@
         <p class="ea-subtitle">두 변수의 상관계수가 크다고 인과가 있지는 않다. 혼란변수·우연·역인과 가능성.</p>
       </div>
       <div class="hint">
-        <kbd>1</kbd>~<kbd>4</kbd> 사례 ·
+        <kbd>1</kbd>~<kbd>5</kbd> 사례 ·
         <kbd>C</kbd> 색칠 ·
         <kbd>D</kbd> 분리 ·
         <kbd>S</kbd> 시드 ·
@@ -382,7 +382,8 @@
               <button class="ea-btn case-btn active" data-case="0">1. 아이스크림 ↔ 익사</button>
               <button class="ea-btn case-btn" data-case="1">2. 신발 크기 ↔ 독해력</button>
               <button class="ea-btn case-btn" data-case="2">3. TV ↔ 시력 저하</button>
-              <button class="ea-btn case-btn" data-case="3">4. 우연의 가짜 상관</button>
+              <button class="ea-btn case-btn" data-case="3">4. 흡연 ↔ 폐암 (인과 O)</button>
+              <button class="ea-btn case-btn" data-case="4">5. 우연의 가짜 상관</button>
             </div>
           </div>
 
@@ -405,8 +406,8 @@
           <h3 class="panel-label">표본·시드</h3>
           <div class="ea-control-group">
             <div class="ea-slider">
-              <div class="vrow"><span class="label">표본 크기 n</span><span class="v" id="sampleVal">200</span></div>
-              <input type="range" id="sampleSlider" min="0" max="2" step="1" value="1" />
+              <div class="vrow"><span class="label">표본 크기 $n$</span><span class="v" id="sampleVal">100</span></div>
+              <input type="range" id="sampleSlider" min="0" max="2" step="1" value="0" />
             </div>
             <div class="ea-slider">
               <div class="vrow"><span class="label">시드 (랜덤)</span><span class="v" id="seedVal">42</span></div>
@@ -428,8 +429,12 @@
             <span class="formula-eq" id="eqR"></span>
           </div>
           <div class="formula-row">
-            <span class="formula-label">회귀계수 b</span>
+            <span class="formula-label">회귀계수 $b$</span>
             <span class="formula-eq" id="eqB"></span>
+          </div>
+          <div class="formula-row">
+            <span class="formula-label">상관계수 정의</span>
+            <span class="formula-eq" id="eqRdef">$r = \dfrac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2 \cdot \sum (y_i - \bar{y})^2}}$</span>
           </div>
           <div class="formula-row">
             <span class="formula-label">회귀선</span>
@@ -440,15 +445,15 @@
             <span class="formula-eq" id="eqR2"></span>
           </div>
           <div class="formula-row">
-            <span class="formula-label">현재 사례 r (관측)</span>
+            <span class="formula-label">현재 사례 $r$ (관측)</span>
             <span class="formula-eq" id="eqRobs"></span>
           </div>
           <div class="formula-row">
-            <span class="formula-label">분리 후 그룹별 r</span>
+            <span class="formula-label">분리 후 그룹별 $r$</span>
             <span class="formula-eq" id="eqRgrp"></span>
           </div>
           <div class="formula-warn" id="causalWarn">
-            상관 → 인과 결론은 RCT(무작위 통제 실험) 등 추가 조건 필요.
+            상관 $\to$ 인과 결론은 RCT(무작위 통제 실험) 등 추가 조건 필요.
           </div>
         </div>
 
@@ -456,11 +461,11 @@
         <div class="vigen-card">
           <h3 class="panel-label">Tyler Vigen 우스꽝스러운 가짜 상관</h3>
           <ul class="vigen-list">
-            <li>수영장 익사 수 ↔ 니콜라스 케이지 영화 출연 수 <span class="vr">r ≈ 0.67</span></li>
-            <li>미국 마가린 소비량 ↔ 메인주 이혼율 <span class="vr">r ≈ 0.99</span></li>
-            <li>치즈 1인당 소비 ↔ 침대 시트에 엉켜 사망 <span class="vr">r ≈ 0.95</span></li>
-            <li>미국 우유 소비 ↔ 박사학위 수여 수 <span class="vr">r ≈ 0.95</span></li>
-            <li>1인당 닭고기 소비 ↔ 미국 원유 수입 <span class="vr">r ≈ 0.89</span></li>
+            <li>수영장 익사 수 ↔ 니콜라스 케이지 영화 출연 수 <span class="vr">$r \approx 0.67$</span></li>
+            <li>미국 마가린 소비량 ↔ 메인주 이혼율 <span class="vr">$r \approx 0.99$</span></li>
+            <li>치즈 1인당 소비 ↔ 침대 시트에 엉켜 사망 <span class="vr">$r \approx 0.95$</span></li>
+            <li>미국 우유 소비 ↔ 박사학위 수여 수 <span class="vr">$r \approx 0.95$</span></li>
+            <li>1인당 닭고기 소비 ↔ 미국 원유 수입 <span class="vr">$r \approx 0.89$</span></li>
           </ul>
         </div>
       </aside>
@@ -474,17 +479,17 @@
         <span class="stat-sub" id="vCaseSub">—</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">표본 수 n</span>
+        <span class="stat-label">표본 수 $n$</span>
         <span class="stat-val" id="vN">—</span>
         <span class="stat-sub">관측치</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">상관계수 r</span>
+        <span class="stat-label">상관계수 $r$</span>
         <span class="stat-val" id="vR">—</span>
         <span class="stat-sub" id="vRsub">전체</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">결정계수 r²</span>
+        <span class="stat-label">결정계수 $r^2$</span>
         <span class="stat-val" id="vR2">—</span>
         <span class="stat-sub">설명력</span>
       </div>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>함수 기계 — 입력·출력의 일대일</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 22px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em; min-height: 32px;
+  }
+  .formula .red { color: var(--accent); }
+  .controls {
+    padding: 24px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .radios { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .radios label { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 8px; border-radius: 6px; }
+  .radios label:hover { background: #F1F5F9; }
+  .radios .rule {
+    font-family: 'D2Coding', 'Consolas', monospace;
+  }
+  .input-controls { display: flex; flex-direction: column; gap: 6px; background: #F8FAFC; padding: 12px; border-radius: 8px; }
+  .input-controls .row { display: flex; gap: 8px; align-items: center; }
+  .input-controls input[type=number] {
+    flex: 1; padding: 6px 8px;
+    border: 1px solid var(--grid); border-radius: 6px;
+    font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px;
+  }
+  .btn {
+    padding: 6px 12px; border-radius: 6px;
+    border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 13px;
+  }
+  .btn:hover { background: #F1F5F9; }
+  .btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn.primary:hover { background: #0F172A; }
+  .ball-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    min-height: 32px; padding: 6px;
+    background: white; border: 1px solid var(--grid); border-radius: 6px;
+  }
+  .ball-chip {
+    background: var(--primary); color: white;
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 12px; padding: 3px 9px; border-radius: 12px;
+    cursor: pointer;
+  }
+  .ball-chip:hover { background: var(--accent); }
+  .verdict-card {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    border: 2px solid var(--grid);
+    background: #F1F5F9;
+  }
+  .verdict-card.ok { border-color: #0E9F6E; background: #ECFDF5; }
+  .verdict-card.bad { border-color: var(--accent); background: #FEF2F2; }
+  .verdict-card strong { font-family: 'D2Coding', 'Consolas', monospace; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula" id="formula">$f(x) = 2x + 1$</div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>함수 기계</h2>
+    <p class="lead">공을 넣고 규칙을 골라보세요. <span style="color:var(--accent);font-weight:600;">같은 입력</span>에서 두 출력이 나오면 <strong>함수가 아닙니다</strong>.</p>
+  </div>
+
+  <div class="radios">
+    <label><input type="radio" name="rule" value="linear" checked/><span class="rule">$f(x) = 2x + 1$</span></label>
+    <label><input type="radio" name="rule" value="square"/><span class="rule">$f(x) = x^2$</span></label>
+    <label><input type="radio" name="rule" value="abs"/><span class="rule">$f(x) = |x|$</span></label>
+    <label><input type="radio" name="rule" value="pmsqrt"/><span class="rule">$x \to \pm\sqrt{x}$ (관계, 함수 아님)</span></label>
+  </div>
+
+  <div class="input-controls">
+    <div class="row">
+      <input id="newBall" type="number" step="1" placeholder="입력 x" value="3"/>
+      <button class="btn primary" id="addBtn">+ 추가</button>
+    </div>
+    <div class="row" style="flex-direction:column; align-items:stretch; gap:4px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px;">
+        <span>슬라이더로 입력 x 추가</span>
+        <span id="quickVal" style="color:var(--accent); font-family:'D2Coding',monospace;">5</span>
+      </div>
+      <input id="quickX" type="range" min="-9" max="9" step="1" value="5" style="width:100%;"/>
+    </div>
+    <div>입력 공 (클릭하여 제거):</div>
+    <div class="ball-list" id="ballList"></div>
+  </div>
+
+  <div class="verdict-card ok" id="verdict">
+    판정: <strong>함수 ✓</strong><br/>
+    각 입력에 출력이 정확히 1개씩 대응합니다.
+  </div>
+
+  <button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

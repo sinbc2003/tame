@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>RSA 암호 미니 — 작은 수로 보는 공개키</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --pub: #2563EB;
+    --priv: #DC2626;
+    --neut: #475569;
+    --paper: #FCF8EB;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font-size: 18px; color: var(--primary); }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  .step-card {
+    background: white; border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid var(--grid);
+    display: flex; flex-direction: column; gap: 6px;
+    opacity: 0.45; transition: opacity 0.2s, border-color 0.2s;
+  }
+  .step-card.active { opacity: 1; border-left-color: var(--accent); }
+  .step-card .head {
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .step-card .num {
+    background: var(--primary); color: white; padding: 2px 8px;
+    border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .step-card.active .num { background: var(--accent); }
+  .step-card .title { font-size: 14px; font-weight: 600; color: var(--primary); }
+  .step-card .desc { color: var(--muted); font-size: 12px; }
+  .step-card .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 16px; color: var(--ink);
+    padding: 8px 12px; background: var(--paper); border-radius: 8px;
+    margin-top: 4px; word-break: break-all;
+  }
+  .step-card .formula .pub { color: var(--pub); font-weight: 700; }
+  .step-card .formula .priv { color: var(--priv); font-weight: 700; }
+  .step-card .formula .err { color: var(--accent); font-weight: 700; }
+
+  .key-box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .key-card {
+    border-radius: 12px; padding: 12px 14px;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-top: 3px solid;
+  }
+  .key-card.pub { border-color: var(--pub); }
+  .key-card.priv { border-color: var(--priv); }
+  .key-card h3 {
+    margin: 0 0 6px 0; font-size: 13px;
+  }
+  .key-card.pub h3 { color: var(--pub); }
+  .key-card.priv h3 { color: var(--priv); }
+  .key-card .val {
+    font-family: 'D2Coding', monospace;
+    font-size: 15px; font-weight: 700; color: var(--ink);
+  }
+  .key-card .val .lock {
+    font-size: 11px; color: var(--muted); margin-left: 6px;
+  }
+
+  .controls {
+    padding: 20px; background: white; border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+  }
+  h2 { margin: 0; font-size: 16px; color: var(--primary); }
+  p.lead { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .e-pick {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .e-pick button {
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--grid); background: white; cursor: pointer;
+    font-family: 'D2Coding', monospace; font-size: 12.5px;
+  }
+  .e-pick button.on { background: var(--primary); color: white; border-color: var(--primary); }
+  .msg-input {
+    display: flex; gap: 6px;
+  }
+  .msg-input input {
+    flex: 1; padding: 6px 8px; border: 1px solid var(--grid); border-radius: 6px;
+    font-family: 'D2Coding', monospace; font-size: 14px;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  button.act {
+    padding: 9px; border-radius: 8px; border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 13px;
+  }
+  button.act.primary { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .info-box {
+    padding: 10px 12px; border-radius: 8px; background: #F1F5F9;
+    font-size: 12px; line-height: 1.55; color: var(--ink);
+  }
+  .factor-vis {
+    background: white; border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .factor-vis h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--primary); }
+  .factor-vis .row {
+    font-family: 'D2Coding', monospace; font-size: 13px; line-height: 1.7;
+  }
+  .factor-vis .ops { color: var(--accent); font-weight: 700; }
+  .factor-vis .secs { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+<div>
+<h1>RSA 암호 미니 — 작은 수로 보는 공개키</h1>
+<p class="sub">소수 p, q를 골라 RSA 키 한 쌍을 만들고, 평문 m을 직접 암호화·복호화해 보세요. 파란 = 공개키, 빨강 = 개인키.</p>
+</div>
+
+<div class="key-box">
+<div class="key-card pub">
+<h3>🔓 공개키 (n, e)</h3>
+<div class="val" id="keyPub">— <span class="lock">누구나 볼 수 있음</span></div>
+</div>
+<div class="key-card priv">
+<h3>🔒 개인키 (n, d)</h3>
+<div class="val" id="keyPriv">— <span class="lock">절대 비밀</span></div>
+</div>
+</div>
+
+<div class="step-card" id="step1" data-step="1">
+<div class="head"><span class="num">1</span><span class="title">두 소수 p, q 선택</span></div>
+<div class="desc">큰 소수일수록 깰 수 없는 암호가 됩니다. 시연이므로 작은 소수를 사용.</div>
+<div class="formula" id="f1">p = ?, q = ?</div>
+</div>
+
+<div class="step-card" id="step2" data-step="2">
+<div class="head"><span class="num">2</span><span class="title">$n = p \cdot q$, $\varphi(n) = (p-1)(q-1)$</span></div>
+<div class="desc">n은 공개되지만, 큰 n을 다시 $p \cdot q$로 인수분해하기 어렵다는 것이 RSA의 핵심.</div>
+<div class="formula" id="f2">$n = ?$, $\varphi(n) = ?$</div>
+</div>
+
+<div class="step-card" id="step3" data-step="3">
+<div class="head"><span class="num">3</span><span class="title">공개 지수 $e$ 선택 ($\gcd(e, \varphi(n)) = 1$)</span></div>
+<div class="desc">관례적으로 65537을 쓰지만 시연용으로 작은 e를 사용합니다.</div>
+<div class="formula" id="f3">e = ?</div>
+</div>
+
+<div class="step-card" id="step4" data-step="4">
+<div class="head"><span class="num">4</span><span class="title">개인 지수 $d = e^{-1} \bmod \varphi(n)$ (확장 유클리드)</span></div>
+<div class="desc">$e \cdot d \equiv 1 \pmod{\varphi(n)}$을 만족하는 $d$.</div>
+<div class="formula" id="f4">d = ?</div>
+</div>
+
+<div class="step-card" id="step5" data-step="5">
+<div class="head"><span class="num">5</span><span class="title">평문 $m$ → 암호문 $c = m^e \bmod n$</span></div>
+<div class="desc">반복 제곱 거듭제곱법으로 큰 지수 거듭제곱을 빠르게 처리합니다.</div>
+<div class="formula" id="f5">c = ?</div>
+</div>
+
+<div class="step-card" id="step6" data-step="6">
+<div class="head"><span class="num">6</span><span class="title">암호문 $c$ → 평문 $m = c^d \bmod n$</span></div>
+<div class="desc">개인키 d만 있으면 같은 모듈러 산술로 원래 m이 그대로 복원됩니다 (페르마–오일러 정리).</div>
+<div class="formula" id="f6">m' = ?</div>
+</div>
+
+<div class="factor-vis">
+<h3>n을 인수분해해 본다면? (시뮬레이션)</h3>
+<div class="row" id="factorVis">시도 횟수와 예상 시간을 표시합니다.</div>
+</div>
+
+</div>
+
+<aside class="controls">
+<div>
+<h2>설정</h2>
+<p class="lead">소수 슬라이더는 사전에 등록된 작은 소수만 선택됩니다.</p>
+</div>
+
+<div class="slider-group">
+<div class="row">
+<span class="label">p (소수)</span>
+<span class="val" id="pVal">11</span>
+</div>
+<input id="pSlider" type="range" min="0" max="0" step="1" value="0"/>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">q (소수, $p \ne q$)</span>
+<span class="val" id="qVal">13</span>
+</div>
+<input id="qSlider" type="range" min="0" max="0" step="1" value="0"/>
+</div>
+
+<div>
+<div class="lead" style="margin-bottom:6px;">공개 지수 e (자동 후보)</div>
+<div class="e-pick" id="ePick"></div>
+</div>
+
+<div>
+<div class="lead" style="margin-bottom:6px;">평문 $m$ ($0 \le m < n$)</div>
+<div class="msg-input">
+<input type="number" id="mInput" min="0" value="42"/>
+<span id="mHint" style="margin-left:8px; color:#64748B; font-size:12px; font-family:'D2Coding',monospace;">$0 \le m < n$</span>
+</div>
+</div>
+
+<div class="btn-row">
+<button class="act" id="prevStepBtn">‹ 이전</button>
+<button class="act primary" id="nextStepBtn">다음 ›</button>
+</div>
+<button class="act" id="autoBtn">전체 단계 자동 진행</button>
+
+<div class="info-box">
+<b>왜 안전한가?</b> 큰 n(2048비트 RSA에서 약 617자리)을 p, q로 인수분해하는 알고리즘은 현실적 시간 안에 풀 수 없습니다. 이 데모의 작은 n은 즉시 풀리지만 — 그게 핵심입니다. 자릿수가 늘면 어떻게 폭발하는지 우측 표를 보세요.
+</div>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

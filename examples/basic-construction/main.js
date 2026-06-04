@@ -528,10 +528,14 @@ function computeGeometry() {
     let c = state.inputs.c || 6;
     // 삼각부등식 검사
     const valid = a + b > c && b + c > a && a + c > b;
-    // 스케일: 적절히 캔버스 안으로
-    const maxLen = Math.max(a, b, c);
+    // 스케일: 호(반지름 c, b)가 캔버스 밖으로 나가지 않도록 동적 계산
+    // BC 가로폭 = a, 호의 좌우 확장 = max(b, c). 세로 = 호 반지름 max(b, c).
+    const horizExtent = a + 2 * Math.max(b, c);
+    const vertExtent = Math.max(b, c) * 1.2 + 1;
     const margin = 80;
-    const scale = Math.min((W - 2 * margin) / maxLen, (H - 2 * margin) / maxLen) * 0.9;
+    const scaleH = (W - 2 * margin) / horizExtent;
+    const scaleV = (H - 2 * margin) / vertExtent;
+    const scale = Math.min(scaleH, scaleV) * 0.95;
     // 실제 BC 그리기 (수평)
     const Bp = { x: cx - (a * scale) / 2, y: cy + 60 };
     const Cp = { x: cx + (a * scale) / 2, y: cy + 60 };
@@ -555,9 +559,13 @@ function computeGeometry() {
     const b = state.inputs.b || 5;
     const Adeg = state.inputs.A || 60;
     const Arad = (Adeg * Math.PI) / 180;
-    const maxLen = Math.max(b, c);
+    // SAS: AB(=c)와 AC(=b)를 포함, 각도에 따라 b는 위쪽으로 sin(A) * b 만큼 솟음
+    const horizExtent = c + Math.max(b * Math.abs(Math.cos(Arad)), 0);
+    const vertExtent = Math.abs(b * Math.sin(Arad)) + 1;
     const margin = 80;
-    const scale = Math.min((W - 2 * margin) / maxLen, (H - 2 * margin) / maxLen) * 0.85;
+    const scaleH = (W - 2 * margin) / horizExtent;
+    const scaleV = (H - 2 * margin) / vertExtent;
+    const scale = Math.min(scaleH, scaleV) * 0.9;
     const Ap = { x: cx - (c * scale) / 2, y: cy + 60 };
     const Bp = { x: Ap.x + c * scale, y: Ap.y };
     const Cp = { x: Ap.x + Math.cos(-Arad) * b * scale, y: Ap.y + Math.sin(-Arad) * b * scale };
@@ -1121,8 +1129,39 @@ badToggle.addEventListener("change", () => {
 
 // ---------- 이벤트 바인딩 ----------
 tabBtns.forEach((b) => {
+  if (!b.dataset.mode) return; // 데모 버튼은 별도 처리
   b.addEventListener("click", () => setMode(parseInt(b.dataset.mode, 10)));
 });
+
+// 데모 버튼 — 예시 점 자동 배치 + 마지막 단계까지 진행 (강의·감사 가시성)
+const demoBtn = document.getElementById("demo-load");
+if (demoBtn) {
+  demoBtn.addEventListener("click", () => {
+    const mode = MODES[state.mode];
+    if (!mode || !mode.needPoints) return;
+    const rect = canvas.getBoundingClientRect();
+    const cw = rect.width || 600, chh = rect.height || 400;
+    state.points = [];
+    if (mode.id === 0) {
+      state.points.push({ x: cw * 0.30, y: chh * 0.55 });
+      state.points.push({ x: cw * 0.70, y: chh * 0.50 });
+    } else if (mode.id === 1) {
+      state.points.push({ x: cw * 0.40, y: chh * 0.60 });
+      state.points.push({ x: cw * 0.75, y: chh * 0.30 });
+      state.points.push({ x: cw * 0.30, y: chh * 0.25 });
+    } else {
+      state.points.push({ x: cw * 0.30, y: chh * 0.65 });
+      state.points.push({ x: cw * 0.70, y: chh * 0.65 });
+      state.points.push({ x: cw * 0.50, y: chh * 0.30 });
+    }
+    ensureGeometry();
+    state.step = MODES[state.mode].steps.length;
+    state.animProgress = 1;
+    saveState();
+    renderUI();
+    markDirty();
+  });
+}
 prevBtn.addEventListener("click", prevStep);
 nextBtn.addEventListener("click", nextStep);
 autoBtn.addEventListener("click", toggleAuto);
@@ -1178,12 +1217,27 @@ async function restoreState() {
   }
 }
 
+// ---------- 합동 조건 카드 토글 ----------
+function setupCongruenceToggle() {
+  const toggle = document.getElementById("cong-toggle");
+  const list = document.getElementById("cong-def-list");
+  const arrow = document.getElementById("cong-toggle-arrow");
+  if (!toggle || !list) return;
+  let collapsed = false;
+  toggle.addEventListener("click", () => {
+    collapsed = !collapsed;
+    list.style.display = collapsed ? "none" : "";
+    if (arrow) arrow.textContent = collapsed ? "▶" : "▼";
+  });
+}
+
 // ---------- 부트 ----------
 async function boot() {
   await restoreState();
   fitCanvas();
   initInputsForMode();
   renderCongruenceDefs();
+  setupCongruenceToggle();
   renderUI();
   ensureGeometry();
   markDirty();

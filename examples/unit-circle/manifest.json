@@ -56,7 +56,31 @@
     "version": "2022",
     "level": "high",
     "subject": "대수",
+    "track": "일반선택",
     "majorUnit": "삼각함수",
-    "minorUnit": "단위원·sin·cos·tan"
-  }
+    "minorUnit": "삼각함수의 정의",
+    "subUnit": "단위원과 sin·cos·tan",
+    "grade": "고2"
+  },
+  "achievementStandards": [
+    {
+      "code": "12대수02-02",
+      "text": "삼각함수의 개념은 중학교에서 학습한 삼각비와 연계하여 이해하게 하며, 삼각함수의 성질은 삼각함수의 그래프의 성질을 이해하는 데 필요한 정도로 간단히 다룬다.",
+      "domain": "삼각함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "단위원 위 점 P(cosθ, sinθ)와 sin·cos·tan 곡선을 동시 표시하여 삼각함수의 정의를 단위원으로 확장하는 단원 도입의 핵심 도구."
+    },
+    {
+      "code": "12대수02-01",
+      "text": "일반각과 호도법의 뜻을 알고, 그 관계를 설명할 수 있다.",
+      "domain": "삼각함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "단위원 위 자동회전·특수각 점프로 일반각을 시각화하여 호도법 도입의 동기를 제공한다."
+    }
+  ],
+  "curriculumRemappingNotes": "현행 description은 '공통수학2 / 미적분 ? 삼각함수 단원'으로 표기되어 있으나 2022 개정에서 단위원 기반 삼각함수 정의는 일반선택 <대수>의 '삼각함수' 영역에 위치. minorUnit='단위원·sin·cos·tan'을 minorUnit='삼각함수의 정의' / subUnit='단위원과 sin·cos·tan'으로 정렬."
 }

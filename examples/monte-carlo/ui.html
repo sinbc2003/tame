@@ -4,6 +4,8 @@
 <head>
 <meta charset="utf-8"/>
 <title>확률 시뮬레이터 — 큰 수의 법칙</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
 <style>
     :root {
       --bg: #F5EFE0;
@@ -18,7 +20,10 @@
       --highlight: #D4A35C;
       --success: #6B7E4E;
       --soft: #B89A6F;
-    }
+      --grid: #E2E8F0; /* added by P2 patch */
+      --axis: #475569; /* added by P2 patch */
+      --base: #94A3B8; /* added by P2 patch */
+  }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; height: 100%;
@@ -274,7 +279,7 @@
 <div class="tabs">
 <button class="active" data-mode="coin">동전 던지기</button>
 <button data-mode="dice">주사위 던지기</button>
-<button data-mode="pi">π 추정 (몬테카를로)</button>
+<button data-mode="pi">$\pi$ 추정 (몬테카를로)</button>
 </div>
 <div class="canvases two-row" id="canvases">
 <div class="panel ea-stage" id="mainPanel">
@@ -321,6 +326,14 @@
 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 모드 전환 ·
         <kbd>Space</kbd> 자동 토글 · <kbd>R</kbd> 초기화
       </div>
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+  <label style="font-size:12px; display:flex; align-items:center; gap:6px;">
+    <input type="checkbox" id="logXToggle" /> <span>시간그래프 x축 로그</span>
+  </label>
+  <label style="font-size:12px; display:flex; align-items:center; gap:6px;">
+    <input type="checkbox" id="soundToggle" /> <span>소리</span>
+  </label>
+</div>
 <button class="reset-btn" id="reset">초기화</button>
 </aside>
 </div>

@@ -444,30 +444,46 @@ function drawOpResult(L) {
   ctx.fillStyle = COLOR.success;
   ctx.fillText(label, px, ly + padH + 1);
 
-  // find nearest word to result
-  let nearestIdx = -1, nearestDist = Infinity;
+  // find k-NN (k=3) words to result
+  const cand = [];
   for (let i = 0; i < WORDS.length; i++) {
+    if (state.opResult.fromIdx && state.opResult.fromIdx.indexOf(i) >= 0) continue;
     const p = effectivePos(i);
     const d = Math.hypot(p.x - x, p.y - y);
-    if (d < nearestDist) { nearestDist = d; nearestIdx = i; }
+    cand.push({ i, d });
   }
-  if (nearestIdx >= 0 && nearestDist < 4) {
-    const np = effectivePos(nearestIdx);
+  cand.sort((a, b) => a.d - b.d);
+  const knn = cand.slice(0, 3);
+  // 첫 번째 = 가장 가까움 (강조), 나머지 두 개 = 보조
+  for (let r = 0; r < knn.length; r++) {
+    const it = knn[r];
+    const np = effectivePos(it.i);
     const npx = fromX(np.x, L), npy = fromY(np.y, L);
-    ctx.strokeStyle = "rgba(107,126,78,0.6)";
-    ctx.lineWidth = 1.5;
+    const alpha = r === 0 ? 0.8 : 0.4;
+    ctx.strokeStyle = `rgba(107,126,78,${alpha})`;
+    ctx.lineWidth = r === 0 ? 1.8 : 1.2;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.lineTo(npx, npy);
     ctx.stroke();
     ctx.setLineDash([]);
+  }
 
-    ctx.font = "700 11px Pretendard, sans-serif";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = COLOR.success;
-    ctx.fillText(`≈ ${WORDS[nearestIdx].name}`, px + 14, py - 22);
+  // k-NN 라벨 박스 (px+14, py-22 시작, 위로 쌓기)
+  ctx.font = "700 11px Pretendard, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  const labelLines = knn.map((it, r) => `${r === 0 ? "≈" : `${r + 1}.`} ${WORDS[it.i].name} (d=${it.d.toFixed(2)})`);
+  let lblY = py - 32;
+  for (let r = 0; r < labelLines.length; r++) {
+    const txt = labelLines[r];
+    const tw2 = ctx.measureText(txt).width;
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillRect(px + 12, lblY - 8, tw2 + 8, 16);
+    ctx.fillStyle = r === 0 ? COLOR.success : COLOR.ink;
+    ctx.fillText(txt, px + 16, lblY);
+    lblY += 16;
   }
 }
 
@@ -739,6 +755,18 @@ function computeOp(op) {
 
 opAdd.addEventListener("click", () => computeOp("add"));
 opSub.addEventListener("click", () => computeOp("sub"));
+
+// t-SNE 안내 툴팁 토글
+const tsneTipBtn = document.getElementById("tsneTipBtn");
+const tsneTipPanel = document.getElementById("tsneTipPanel");
+if (tsneTipBtn && tsneTipPanel) {
+  tsneTipBtn.addEventListener("click", () => {
+    tsneTipPanel.style.display = tsneTipPanel.style.display === "none" ? "block" : "none";
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#tsneTooltip")) tsneTipPanel.style.display = "none";
+  });
+}
 
 resetBtn.addEventListener("click", () => {
   Object.assign(state, JSON.parse(JSON.stringify(DEFAULT_STATE)));

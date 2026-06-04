@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>평균값 정리·롤의 정리</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --secant: #2563EB;
+    --tangent: #C9302C;
+    --base: #94A3B8; /* added by P2 patch */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .canvas-card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+  .canvas-card h3 { margin: 0; padding: 10px 14px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--grid); }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 17px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13.5px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13.5px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; accent-color: var(--accent); }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-btn {
+    padding: 8px 6px; border-radius: 8px; border: 1px solid var(--grid);
+    background: #F8FAFC; color: var(--primary); cursor: pointer; font-size: 12px;
+    font-family: 'D2Coding', monospace;
+  }
+  .preset-btn:hover { background: #F1F5F9; }
+  .preset-btn.on { background: var(--primary); color: white; border-color: var(--primary); }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats {
+    padding: 12px 14px; background: #F1F5F9; border-radius: 8px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px;
+  }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; }
+  .stats .v.match { color: #1F7A4D; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+  .legend {
+    display: flex; gap: 12px; font-size: 12px; color: var(--muted);
+    align-items: center; padding-left: 4px;
+  }
+  .legend .swatch {
+    display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">평균값 정리·롤의 정리</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">$f'(c) = \dfrac{f(b) - f(a)}{b - a}$</div>
+<div class="legend">
+  <span><span class="swatch" style="background:#1F3A5F"></span>곡선 $f(x)$</span>
+  <span><span class="swatch" style="background:#2563EB"></span>할선 (평균변화율)</span>
+  <span><span class="swatch" style="background:#C9302C"></span>접선 at $c$</span>
+</div>
+<div class="canvas-card">
+  <h3 id="cardTitle">평균값 정리: 할선과 평행한 접선이 $[a,b]$에 반드시 존재</h3>
+  <canvas id="canvas"></canvas>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>곡선 프리셋</h2>
+<p class="lead">캔버스에서 $a$ 또는 $b$ 점을 드래그할 수 있습니다. '롤 모드'를 켜면 $f(b) = f(a)$가 되도록 함수가 자동 보정되어 접선의 기울기가 $0$인 $c$를 보여줍니다.</p>
+</div>
+<div class="preset-grid" id="presetGrid">
+  <button class="preset-btn on" data-key="cubic">$x^3 - 3x$</button>
+  <button class="preset-btn" data-key="quad">$0.5x^2$</button>
+  <button class="preset-btn" data-key="sine">$\sin x$</button>
+  <button class="preset-btn" data-key="exp">$e^x - 2$</button>
+  <button class="preset-btn" data-key="quartic">$0.1(x^4-6x^2)$</button>
+  <button class="preset-btn" data-key="bumpy">$x + \sin(2x)$</button>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$a$</span><span class="val" id="aVal">-2.0</span></div>
+  <input id="aSlider" type="range" min="-50" max="50" step="1" value="-20"/>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$b$</span><span class="val" id="bVal">2.0</span></div>
+  <input id="bSlider" type="range" min="-50" max="50" step="1" value="20"/>
+</div>
+<div class="toggles">
+  <label title="활성화 시 곡선이 평행 이동되어 f(a)=f(b)가 됩니다 (롤의 정리: f'(c)=0인 c가 존재)"><input type="checkbox" id="tRolle"/> 롤 모드 ($f(b)=f(a)$ 자동 보정) <span style="color:#8B7355; font-size:11px;">ℹ</span></label>
+  <label><input type="checkbox" id="tSecant" checked/> 할선 표시</label>
+  <label><input type="checkbox" id="tTangent" checked/> 접선 표시 ($c$ 자동 계산)</label>
+  <label><input type="checkbox" id="tAllC"/> 모든 $c$ 표시</label>
+  <label title="캔버스를 클릭/드래그하여 c를 직접 시도해 봅니다. 정답에 가까우면 ✓ 가 뜹니다."><input type="checkbox" id="tExplore"/> 탐구 모드 — c 직접 찾기 <span style="color:#8B7355; font-size:11px;">ℹ</span></label>
+</div>
+<div class="stats">
+  <span class="k">$f(a)$</span><span class="v" id="sFa">−</span>
+  <span class="k">$f(b)$</span><span class="v" id="sFb">−</span>
+  <span class="k">평균변화율</span><span class="v" id="sAvg">−</span>
+  <span class="k">$f'(c)$</span><span class="v match" id="sFpc">−</span>
+  <span class="k">$c$ (찾은 값)</span><span class="v" id="sC">−</span>
+  <span class="k">$c$ 개수</span><span class="v" id="sCN">−</span>
+</div>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

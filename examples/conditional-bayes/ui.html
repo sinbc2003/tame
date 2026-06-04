@@ -384,7 +384,7 @@
       <span class="badge">EDUSHIN · TIER1</span>
       <div>
         <h1 class="ea-title">조건부 확률과 베이즈</h1>
-        <p class="ea-subtitle">P(A|B) ≠ P(B|A) — 직관과 계산이 갈라지는 순간</p>
+        <p class="ea-subtitle">$P(A \mid B) \ne P(B \mid A)$ — 직관과 계산이 갈라지는 순간</p>
       </div>
       <div class="ea-tabs">
         <button class="ea-tab active" data-mode="0">1. 희귀병 검사</button>
@@ -406,7 +406,7 @@
             <h2>희귀병 검사 — 슬라이더</h2>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label" data-active="prev">유병률 P(병)</span>
+                <span class="label" data-active="prev">유병률 $P(\text{병})$</span>
                 <span class="val" id="prevVal">1.0%</span>
               </div>
               <input type="range" id="prevSlider" min="1" max="300" step="1" value="10" />
@@ -414,7 +414,7 @@
             </div>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label" data-active="sens">민감도 P(+|병)</span>
+                <span class="label" data-active="sens">민감도 $P(+ \mid \text{병})$</span>
                 <span class="val" id="sensVal">99%</span>
               </div>
               <input type="range" id="sensSlider" min="50" max="100" step="1" value="99" />
@@ -422,7 +422,7 @@
             </div>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label" data-active="spec">특이도 P(−|정상)</span>
+                <span class="label" data-active="spec">특이도 $P(- \mid \text{정상})$</span>
                 <span class="val" id="specVal">99%</span>
               </div>
               <input type="range" id="specSlider" min="50" max="100" step="1" value="99" />
@@ -439,11 +439,11 @@
             <h2>몬티 홀 — 시뮬레이션</h2>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label">문 개수 N</span>
+                <span class="label">문 개수 $N$</span>
                 <span class="val" id="doorVal">3</span>
               </div>
               <input type="range" id="doorSlider" min="3" max="10" step="1" value="3" />
-              <div class="desc">3 ~ 10 (N개 중 1개 자동차)</div>
+              <div class="desc">3 ~ 10 ($N$개 중 1개 자동차)</div>
             </div>
             <div class="ea-control-group">
               <div class="row">
@@ -463,14 +463,14 @@
             <h2>스팸 필터 — 슬라이더</h2>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label" data-active="prior">사전 P(스팸)</span>
+                <span class="label" data-active="prior">사전 $P(\text{스팸})$</span>
                 <span class="val" id="priorVal">30%</span>
               </div>
               <input type="range" id="priorSlider" min="1" max="99" step="1" value="30" />
             </div>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label" data-active="pws">P(단어|스팸)</span>
+                <span class="label" data-active="pws">$P(\text{단어} \mid \text{스팸})$</span>
                 <span class="val" id="pwsVal">80%</span>
               </div>
               <input type="range" id="pwsSlider" min="1" max="99" step="1" value="80" />
@@ -478,7 +478,7 @@
             </div>
             <div class="ea-control-group">
               <div class="row">
-                <span class="label" data-active="pwh">P(단어|햄)</span>
+                <span class="label" data-active="pwh">$P(\text{단어} \mid \text{햄})$</span>
                 <span class="val" id="pwhVal">5%</span>
               </div>
               <input type="range" id="pwhSlider" min="1" max="99" step="1" value="5" />
@@ -513,7 +513,7 @@
     <footer class="ea-status">
       <div class="panel">
         <div class="big-result">
-          <span class="lbl" id="resultLabel">P(병 | +)</span>
+          <span class="lbl" id="resultLabel">$P(\text{병} \mid +)$</span>
           <span class="val" id="resultVal">—</span>
           <span class="sub" id="resultSub">—</span>
         </div>

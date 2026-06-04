@@ -1,0 +1,66 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.primefactor-tree",
+  "name": "소인수분해 나무 - GCD/LCM 직관 발견",
+  "shortDescription": "두 자연수를 입력하면 소인수분해 나무가 그려지고 공통 가지(빨강)·고유 가지(파랑)에서 GCD·LCM을 즉시 읽어낸다.",
+  "description": "두 자연수의 소인수분해 트리를 좌·우에 그리고, 공통 인수를 빨강으로 강조하여 최대공약수(GCD)와 최소공배수(LCM)를 직관적으로 발견하게 한다. 슬라이더로 두 수를 바꾸면 트리가 즉시 갱신되며, '교환 가능한 단계'를 연출하여 학생이 30초 안에 GCD = 공통 인수의 곱, LCM = 합집합 인수의 곱임을 깨닫게 한다.\n\n사용 단원: 중1 수와 연산 / 최대공약수·최소공배수.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["소인수분해", "최대공약수", "최소공배수", "GCD", "LCM"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "수와 연산",
+    "minorUnit": "최대공약수·최소공배수"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수01-02",
+      "text": "초등학교에서 학습한 최대공약수와 최소공배수의 개념을 바탕으로 소인수분해를 이용하여 최대공약수와 최소공배수를 구할 수 있다. 최대공약수와 최소공배수는 자연수의 소인수분해를 이용하는 범위에서 다루며, 최대공약수와 최소공배수의 응용 문제는 다루지 않는다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle"
+    },
+    {
+      "code": "9수01-01",
+      "text": "소인수분해의 뜻을 알고, 자연수를 소인수분해 할 수 있다.",
+      "domain": "수와 연산",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

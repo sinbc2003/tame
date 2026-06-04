@@ -441,6 +441,17 @@ function drawModeSum(L) {
   if (Math.abs(k) > 0.01) {
     drawArrow(L, 0, 0, k * a1, k * a2, COLOR.soft, { lineWidth: 4 });
     drawTipLabel(L, k * a1, k * a2, `${fmt(k,1)}a`, COLOR.paper2);
+  } else {
+    // k = 0: 영벡터 — 화살표 정의 불가, 안내 텍스트만 표시
+    const cx = fromX(0, L);
+    const cy = fromY(0, L);
+    ctx.save();
+    ctx.fillStyle = "rgba(199, 93, 44, 0.85)";
+    ctx.font = "bold 11px 'D2Coding', monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("k = 0 → 0a = 영벡터 (방향 정의 불가)", cx + 10, cy + 6);
+    ctx.restore();
   }
 
   // a, b
@@ -473,7 +484,13 @@ function drawModeDot(L) {
   drawArrow(L, 0, 0, state.a1, state.a2, COLOR.mustard);
   drawArrow(L, 0, 0, state.b1, state.b2, COLOR.sage);
 
-  drawAngleArc(L, state.a1, state.a2, state.b1, state.b2, COLOR.hot);
+  // 내적 부호별 호 색: 양수=파랑(예각), 음수=빨강(둔각), 0=회색(직각)
+  const cosV = cosTheta();
+  let arcCol;
+  if (Math.abs(cosV) < 0.02) arcCol = "#94A3B8";
+  else if (cosV > 0) arcCol = "#1F4E79";
+  else arcCol = "#C9302C";
+  drawAngleArc(L, state.a1, state.a2, state.b1, state.b2, arcCol);
 
   drawTipLabel(L, state.a1, state.a2, `a (${fmt(state.a1)}, ${fmt(state.a2)})`, COLOR.mustard);
   drawTipLabel(L, state.b1, state.b2, `b (${fmt(state.b1)}, ${fmt(state.b2)})`, COLOR.sage);
@@ -544,6 +561,11 @@ function drawModeProj(L) {
   }
 }
 
+// 수직 달성 플래시 상태 (mode 3 진입 시 한 번만)
+let perpFlashLevel = 0;     // 0..1
+let perpWasPerp = false;
+let perpLastTs = 0;
+
 function drawModePerp(L) {
   drawArrow(L, 0, 0, state.a1, state.a2, COLOR.mustard);
   drawArrow(L, 0, 0, state.b1, state.b2, COLOR.sage);
@@ -552,15 +574,60 @@ function drawModePerp(L) {
 
   // when nearly perpendicular, draw small square mark
   const d = dot();
-  const scale = (magA() + magB()) || 1;
   const isPerp = Math.abs(d) < 0.5 && magA() > 0.1 && magB() > 0.1;
   if (isPerp) drawRightAngleMark(L, state.a1, state.a2, state.b1, state.b2);
+
+  // 수직 달성 시 1회 녹색 플래시 트리거
+  if (isPerp && !perpWasPerp) {
+    perpFlashLevel = 1;
+    perpLastTs = performance.now();
+  }
+  perpWasPerp = isPerp;
+
+  // 플래시 감쇠
+  if (perpFlashLevel > 0) {
+    const now = performance.now();
+    const dt = (now - perpLastTs) / 1000;
+    perpLastTs = now;
+    perpFlashLevel = Math.max(0, perpFlashLevel - dt * 1.2);
+    if (perpFlashLevel > 0) {
+      // 캔버스 외곽 글로우
+      const cw = L.w, ch = L.h;
+      ctx.save();
+      ctx.strokeStyle = `rgba(107, 126, 78, ${0.65 * perpFlashLevel})`;
+      ctx.lineWidth = 6 * perpFlashLevel + 2;
+      ctx.strokeRect(2, 2, cw - 4, ch - 4);
+      ctx.restore();
+      // 감쇠 애니메이션을 위해 다음 프레임 예약
+      requestAnimationFrame(() => render());
+    }
+  }
 
   drawTipLabel(L, state.a1, state.a2, `a (${fmt(state.a1)}, ${fmt(state.a2)})`, COLOR.mustard);
   drawTipLabel(L, state.b1, state.b2, `b (${fmt(state.b1)}, ${fmt(state.b2)})`, COLOR.sage);
 
   drawEndDot(L, state.a1, state.a2, COLOR.mustard, state.active === "a");
   drawEndDot(L, state.b1, state.b2, COLOR.sage, state.active === "b");
+
+  // ✓ 배지 (캔버스 우상단)
+  if (isPerp) {
+    const bx = L.w - 80, by = 16;
+    ctx.save();
+    ctx.fillStyle = COLOR.sage;
+    ctx.strokeStyle = COLOR.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") ctx.roundRect(bx, by, 64, 28, 4);
+    else ctx.rect(bx, by, 64, 28);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px 'D2Coding', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✓ a⊥b", bx + 32, by + 14);
+    ctx.restore();
+  }
 
   if (state.showNum) {
     const cx = fromX(0, L), cy = fromY(0, L);

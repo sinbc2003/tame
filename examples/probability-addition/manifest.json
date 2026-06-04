@@ -1,0 +1,60 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.probability-addition",
+  "name": "확률의 덧셈정리 — 격자로 보는 P(A∪B)",
+  "shortDescription": "표본공간을 격자로 시각화하고 두 사건 영역을 드래그해 P(A∪B)=P(A)+P(B)-P(A∩B)를 직관 발견",
+  "description": "10×10 격자(또는 6×6 주사위 격자)에 두 사건 A, B의 직사각형 영역을 드래그로 지정한다. A는 파랑, B는 주황으로 채워지며 교집합 칸은 자홍으로 표시된다. P(A), P(B), P(A∩B), P(A∪B), 여사건 P(A^c) 카드가 동시에 갱신되어 'A의 칸 + B의 칸 = A∪B의 칸 + A∩B의 칸'이 시각적으로 드러난다. 주사위 두 개 프리셋으로 (합=7), (곱<10) 등 친숙한 사건도 즉시 확인.\n\n적용 단원: 확률과 통계 — 확률의 덧셈정리. 단원 도입 동기유발용.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "확률",
+    "덧셈정리",
+    "표본공간",
+    "사건",
+    "여사건",
+    "확률과통계",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": ["수학"],
+  "gradeLevels": ["high"],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "확률과 통계",
+    "track": "일반선택",
+    "majorUnit": "확률",
+    "minorUnit": "덧셈정리"
+  }
+}

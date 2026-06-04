@@ -5,7 +5,7 @@
   "name": "사인법칙·코사인법칙 — 일반 삼각형 풀기",
   "shortDescription": "일반 삼각형 + 외접원에서 사인법칙·코사인법칙·넓이 3종·피타고라스 환원을 한 화면에서 시각화",
   "description": "고등 대수 / 삼각함수의 활용 단원 시연용 앱. 일반 삼각형의 세 꼭짓점을 드래그하면 변·각·외접원·넓이가 동시에 갱신된다. 모드 4개: ① 사인법칙 — 세 비 a/sinA = b/sinB = c/sinC = 2R 가 모두 같음을 외접원과 함께 시각화 ② 코사인법칙 — 세 식 (a², b², c²)을 동시 표시하고 SAS/SSS 입력으로 미지의 변·각을 풀이 ③ 넓이 3종 — (1/2)ab·sinC, abc/(4R), 헤론공식이 같은 값을 반환함을 검증 ④ 피타고라스 환원 — 한 각을 90°로 토글해 cos 90° = 0 → 코사인법칙이 피타고라스 정리로 환원되는 모습. 학생 어려움(법칙 사용 시점 혼동, 2R 직관, 일반화 시각) 해결.\n\n적용 단원: 고1 / 대수 / 삼각함수의 활용 / 사인법칙·코사인법칙 — 시연용.",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -60,8 +60,27 @@
     "version": "2022",
     "level": "high",
     "subject": "대수",
+    "track": "일반선택",
     "majorUnit": "삼각함수",
-    "minorUnit": "사인·코사인법칙",
-    "grade": 1
-  }
+    "minorUnit": "사인법칙과 코사인법칙"
+  },
+  "achievementStandards": [
+    {
+      "code": "12대수02-03",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12대수02-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "2022 개정에서 사인법칙·코사인법칙은 일반선택 '대수' 삼각함수 영역의 12대수02-03(사인법칙과 코사인법칙으로 변·각·넓이 구하기)으로 이동했다. 외접원 반지름 2R 도입과 삼각형 넓이 공식까지 정확히 같은 성취기준에 포함된다."
 }

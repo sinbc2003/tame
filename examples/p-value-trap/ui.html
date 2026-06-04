@@ -40,12 +40,62 @@
 
     .ea-root {
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       gap: 14px;
       padding: 16px 20px 18px;
       height: 100vh;
       min-width: 0;
     }
+    .ea-root.no-banner {
+      grid-template-rows: auto 1fr auto;
+    }
+    .myth-banner {
+      background: rgba(199, 93, 44, 0.10);
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: myth-slide 0.32s ease-out;
+    }
+    @keyframes myth-slide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .myth-tag {
+      font-family: 'D2Coding', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: white;
+      background: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+    .myth-text {
+      font-size: 13px;
+      color: var(--line);
+      line-height: 1.5;
+      flex: 1 1 auto;
+    }
+    .myth-close {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .myth-close:hover { background: var(--accent); color: white; }
 
     /* ---------- Header ---------- */
     .ea-header {
@@ -419,33 +469,40 @@
   <div class="ea-root">
     <!-- ===== Header ===== -->
     <header class="ea-header">
-      <h1 class="ea-title">p-value 함정 — 5%의 의미</h1>
+      <h1 class="ea-title">p-value 함정 — $5\%$의 의미</h1>
       <span class="pill">동기유발 · 가설 검정</span>
-      <p class="ea-subtitle">공정한 동전을 던지면 p &lt; α 가 정확히 α 비율로 발생한다</p>
-      <span class="hint-inline">←/→ n · ↑/↓ α · 1·0·c 시행 · A 자동 · R 리셋</span>
+      <p class="ea-subtitle">공정한 동전을 던지면 $p &lt; \alpha$ 가 정확히 $\alpha$ 비율로 발생한다</p>
+      <span class="hint-inline">←/→ $n$ · ↑/↓ $\alpha$ · 1·0·c 시행 · A 자동 · R 리셋</span>
     </header>
+
+    <!-- ===== 핵심 오개념 배너 (5실험 도달 시 노출) ===== -->
+    <div id="myth-banner" class="myth-banner" style="display:none">
+      <span class="myth-tag">핵심</span>
+      <span class="myth-text"><b>p-value $\ne$ $H_0$이 참일 확률</b> — p-value는 $H_0$이 <b>참이라고 가정했을 때</b> 데이터가 나올 확률입니다. 공정한 동전($H_0$ 참)인데도 $p &lt; \alpha$가 약 $\alpha$ 비율로 나타나는 것을 직접 확인하세요.</span>
+      <button class="myth-close" id="mythBannerClose" title="닫기">&times;</button>
+    </div>
 
     <!-- ===== Main 4-column ===== -->
     <div class="ea-main">
 
-      <!-- 1. 동전 결과 -->
+      <!-- 1. 동전 결과 (canvas) -->
       <section class="ea-stage" id="coinStage">
         <h2>현재 시행 — 동전 던지기</h2>
-        <div class="stage-sub" id="coinSub">n = 30, 앞면 = —, p̂ = —</div>
-        <div class="coin-row" id="coinRow"></div>
+        <div class="stage-sub" id="coinSub">$n = 30$, 앞면 $= -$, $\hat{p} = -$</div>
+        <canvas id="coinCanvas"></canvas>
       </section>
 
       <!-- 2. 표본분포 -->
       <section class="ea-stage" id="distStage">
-        <h2>표본분포 — H₀: p = 0.5</h2>
-        <div class="stage-sub" id="distSub">정규근사 N(0.5, 0.5(1−0.5)/n)</div>
+        <h2>표본분포 — $H_0:\, p = 0.5$</h2>
+        <div class="stage-sub" id="distSub">정규근사 $N(0.5,\, 0.5(1-0.5)/n)$</div>
         <canvas id="distCanvas"></canvas>
       </section>
 
       <!-- 3. 100실험 누적 p-value -->
       <section class="ea-stage" id="expStage">
         <h2>100 실험 누적 — p-value 막대</h2>
-        <div class="stage-sub" id="expSub">y축: p-value · 빨간 선: α</div>
+        <div class="stage-sub" id="expSub">$y$축: p-value · 빨간 선: $\alpha$</div>
         <canvas id="expCanvas"></canvas>
       </section>
 
@@ -455,14 +512,14 @@
           <h2>슬라이더</h2>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">n (동전 던지기 횟수)</span>
+              <span class="label">$n$ (동전 던지기 횟수)</span>
               <span class="val" id="nVal">30</span>
             </div>
             <input type="range" id="nSlider" min="10" max="200" step="1" value="30" />
           </div>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">α (유의수준)</span>
+              <span class="label">$\alpha$ (유의수준)</span>
               <span class="val" id="alphaVal">0.05</span>
             </div>
             <div class="alpha-seg" id="alphaSeg">
@@ -494,7 +551,7 @@
               <div class="num" id="totalVal">0</div>
             </div>
             <div class="stat reject">
-              <div class="lhs">p &lt; α 횟수</div>
+              <div class="lhs">$p &lt; \alpha$ 횟수</div>
               <div class="num" id="rejectVal">0</div>
             </div>
             <div class="stat reject">
@@ -502,7 +559,7 @@
               <div class="num" id="rateVal">—</div>
             </div>
             <div class="stat theory">
-              <div class="lhs">이론 = α</div>
+              <div class="lhs">이론 $= \alpha$</div>
               <div class="num" id="theoryVal">0.05</div>
             </div>
             <div class="stat recent" style="grid-column: 1 / -1">
@@ -534,15 +591,15 @@
     <footer class="ea-status">
       <div class="stat">
         <div class="lhs">실제 모수 (시뮬)</div>
-        <div class="num">p = 0.5 (H₀ 참)</div>
+        <div class="num">$p = 0.5\,(H_0\text{ 참})$</div>
       </div>
       <div class="stat">
         <div class="lhs">표본 크기</div>
-        <div class="num" id="footN">n = 30</div>
+        <div class="num" id="footN">$n = 30$</div>
       </div>
       <div class="stat">
         <div class="lhs">유의수준</div>
-        <div class="num" id="footAlpha">α = 0.05</div>
+        <div class="num" id="footAlpha">$\alpha = 0.05$</div>
       </div>
       <div class="stat">
         <div class="lhs">관측 / 이론 비율</div>
@@ -554,7 +611,7 @@
       </div>
       <div class="meter-row">
         <span>0.00</span>
-        <span id="meterCenter">목표선 = α (5%)</span>
+        <span id="meterCenter">목표선 $= \alpha\,(5\%)$</span>
         <span>0.20</span>
       </div>
     </footer>

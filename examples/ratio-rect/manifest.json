@@ -1,0 +1,58 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.ratio-rect",
+  "name": "정비례·반비례 직사각형",
+  "shortDescription": "정비례(y=kx)와 반비례(y=k/x)를 직사각형의 가로·세로·면적으로 보여주어 두 관계의 본질 차이를 30초 안에 구분.",
+  "description": "왼쪽은 정비례 모드(가로·세로가 함께 늘어 면적이 증가), 오른쪽은 반비례 모드(가로 늘면 세로 줄어 면적 일정). 직사각형 모양이 달라지는 것을 보면서 동시에 그래프(직선·쌍곡선)도 추적한다. x 슬라이더와 모드 토글, k 슬라이더로 학생 시나리오를 즉시 구현.\n\n사용 단원: 중1 변화와 관계 / 정비례·반비례.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": ["정비례", "반비례", "함수", "직사각형", "면적"],
+  "subjects": ["수학"],
+  "gradeLevels": ["middle"],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": ["ko"]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "변화와 관계",
+    "minorUnit": "정비례·반비례"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-07",
+      "text": "속력과 거리, 속력과 시간과 같은 실생활의 예를 통해 정비례와 반비례 관계를 직관적으로 이해하게 하고, 정비례와 반비례 관계가 성립하는 실생활의 예를 찾아 설명하게 한다.",
+      "domain": "변화와 관계",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

@@ -494,7 +494,16 @@ function renderMode4() {
   // 결과 표시
   const sumAC = rad2deg(angVals[0] + angVals[2]).toFixed(1);
   const sumBD = rad2deg(angVals[1] + angVals[3]).toFixed(1);
-  drawAnnotation(`∠A + ∠C = ${sumAC}° ,  ∠B + ∠D = ${sumBD}°  →  각각 180°`);
+  // 정렬 차이가 큰 경우 (사용자가 점을 크게 어긋나게 옮김) 경고 텍스트
+  let reordered = false;
+  for (let i = 0; i < 4; i++) {
+    if (Math.abs(angles[i] - sorted[i]) > 1e-6) { reordered = true; break; }
+  }
+  if (reordered) {
+    drawAnnotation(`(점 순서 자동 재정렬됨) ∠A + ∠C = ${sumAC}° , ∠B + ∠D = ${sumBD}° → 180°`);
+  } else {
+    drawAnnotation(`∠A + ∠C = ${sumAC}° ,  ∠B + ∠D = ${sumBD}°  →  각각 180°`);
+  }
 }
 
 function sortQuadAngles(arr) {
@@ -1067,9 +1076,9 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
-if (window.tame && window.tame.events) {
+if (window.tame?.events) {
   window.tame.events.on("activate", async () => {
-    if (window.tame.log) window.tame.log.info("activated", { id: window.tame.app.id });
+    try { window.tame?.log?.info && window.tame.log.info("activated", { id: window.tame?.app?.id }); } catch(_) {}
     await boot();
   });
 } else {
@@ -1079,3 +1088,63 @@ if (window.tame && window.tame.events) {
     boot();
   }
 }
+
+
+// F3:arc-len-hook — slider control for arc central angle / P position.
+(function attachF3Sliders() {
+  function init() {
+    const arcSlider = document.getElementById("arc-len-slider");
+    const arcVal = document.getElementById("arc-len-val");
+    const pSlider = document.getElementById("p-pos-slider");
+    const pVal = document.getElementById("p-pos-val");
+    if (!arcSlider || !pSlider) return;
+
+    function applyArc() {
+      const deg = parseFloat(arcSlider.value);
+      arcVal.textContent = deg.toFixed(0) + "°";
+      // Symmetric arc around top of circle: center at PI/2.
+      const half = (deg * Math.PI / 180) / 2;
+      state.angA = Math.PI / 2 + half;
+      state.angB = Math.PI / 2 - half;
+      markDirty();
+      try { saveState(); } catch (_) {}
+    }
+    function applyP() {
+      const deg = parseFloat(pSlider.value);
+      pVal.textContent = deg.toFixed(0) + "°";
+      // P is on big arc — convert deg (0..360) to math radians.
+      state.angP = (deg * Math.PI / 180);
+      markDirty();
+      try { saveState(); } catch (_) {}
+    }
+    arcSlider.addEventListener("input", applyArc);
+    pSlider.addEventListener("input", applyP);
+    // Initial sync from default state
+    arcSlider.value = "120";
+    pSlider.value = "270";
+    arcVal.textContent = "120°";
+    pVal.textContent = "270°";
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+// F3:cycle-mode-hook
+(function attachCycleMode() {
+  function init() {
+    const b = document.getElementById("cycle-mode-btn");
+    if (!b) return;
+    b.addEventListener("click", () => {
+      const next = ((state.mode || 1) % 4) + 1;
+      setMode(next);
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

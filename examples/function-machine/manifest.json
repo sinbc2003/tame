@@ -1,0 +1,70 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.function-machine",
+  "name": "함수 기계 — 입력·출력의 일대일",
+  "shortDescription": "입력 공을 추가하면 함수 기계가 규칙대로 출력을 뱉어내며, '같은 출력에 두 입력이 가지 않는가'를 자동 검사한다.",
+  "description": "좌측 입력 박스에 여러 공을 두고 중앙 함수 기계가 규칙(2x+1, x², |x|, x→±√x)에 따라 우측 출력 박스로 보낸다. '관계가 함수인가?' 판정 카드가 출력 충돌(같은 입력 → 다른 출력)이나 비함수 관계를 자동 감지하여 빨강으로 점등한다. 함수의 정의 첫 시간에 '일대일 대응' 조건을 게임처럼 익히게 하는 동기유발 데모.\n\n사용 단원: 중2 함수의 개념 / 함수와 함숫값.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "함수",
+    "함숫값",
+    "일대일",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 960,
+    "minHeight": 640,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "track": "공통",
+    "majorUnit": "함수의 개념",
+    "minorUnit": "함수와 함숫값"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-14",
+      "text": "함수의 개념을 이해하고, 함숫값을 구할 수 있다.",
+      "domain": "함수",
+      "subject": "수학",
+      "level": "middle"
+    }
+  ]
+}

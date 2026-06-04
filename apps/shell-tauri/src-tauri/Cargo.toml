@@ -41,6 +41,7 @@ dirs = "5"
 walkdir = "2"
 regex = "1"
 once_cell = "1"
+open = "5"
 
 [features]
 default = ["custom-protocol"]

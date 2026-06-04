@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>벤다이어그램 — 집합 연산</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --danger: #B23A2A;
+
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --base: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .seg button { border: 0; background: var(--surface-2); padding: 8px 4px; font-size: 13px; cursor: pointer; color: var(--muted); font-weight: 600; }
+    .seg button.on { background: var(--curve); color: white; }
+    .formula-input { display: flex; gap: 6px; margin: 8px 0; }
+    .formula-input input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: 'D2Coding', monospace; font-size: 14px; background: var(--surface-2); color: var(--ink); }
+    .formula-input input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    .formula-input button { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: white; cursor: pointer; font-weight: 600; }
+    .formula-hint { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 4px 0 12px; padding: 8px 10px; background: var(--surface-2); border-radius: 4px; font-family: 'D2Coding', monospace; }
+    .preset { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+    .preset button { padding: 7px 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; border-radius: 4px; font-family: 'D2Coding', monospace; font-size: 12.5px; text-align: left; color: var(--ink); }
+    .preset button:hover { background: rgba(212,163,92,0.18); border-color: var(--highlight); }
+    .law-row { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .law-row label { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; background: var(--surface-2); font-size: 12.5px; }
+    .law-row label.on { background: rgba(199,93,44,0.15); border-color: var(--accent); }
+    .law-row label input { margin: 0; }
+    .row-btn { display: flex; gap: 6px; margin-top: 12px; }
+    .row-btn button { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .stage-area { display: flex; flex-direction: column; gap: 10px; }
+    .canvas-wrap { flex: 1; min-height: 360px; display: flex; gap: 16px; }
+    .canvas-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+    .canvas-cell .cap { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--curve); font-weight: 600; }
+    canvas { background: var(--surface); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); width: 100%; height: 100%; cursor: pointer; }
+    .formula-display { padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; font-family: 'D2Coding', monospace; font-size: 16px; color: var(--curve); text-align: center; min-height: 22px; }
+    .formula-display .match { color: var(--success); font-weight: 700; }
+    .formula-display .nomatch { color: var(--danger); font-weight: 700; }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+
+    /* membership-table fallback (n=4,5 DM mode) */
+    .table-wrap { flex: 1; display: none; gap: 16px; min-height: 360px; }
+    .table-wrap.active { display: flex; }
+    .table-cell { flex: 1; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border-radius: 8px; padding: 10px; box-shadow: inset 0 0 0 1px var(--border); overflow: auto; min-width: 0; }
+    .table-cell .cap { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--curve); font-weight: 600; text-align: center; }
+    .mtable { width: 100%; border-collapse: collapse; font-family: 'D2Coding', monospace; font-size: 11.5px; }
+    .mtable th, .mtable td { border: 1px solid var(--border); padding: 3px 6px; text-align: center; }
+    .mtable th { background: var(--surface-2); color: var(--curve); font-weight: 700; }
+    .mtable td.bit-1 { background: rgba(199,93,44,0.18); color: var(--accent); font-weight: 700; }
+    .mtable td.bit-0 { color: var(--muted); }
+    .mtable td.eq-yes { background: rgba(107,126,78,0.22); color: var(--success); font-weight: 700; }
+    .mtable td.eq-no  { background: rgba(178,58,42,0.22); color: var(--danger); font-weight: 700; }
+    .verdict-banner { padding: 10px 14px; border-radius: 6px; font-weight: 700; text-align: center; font-family: 'D2Coding', monospace; font-size: 14px; }
+    .verdict-banner.ok { background: rgba(107,126,78,0.22); color: var(--success); border: 1px solid var(--success); }
+    .verdict-banner.fail { background: rgba(178,58,42,0.22); color: var(--danger); border: 1px solid var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">벤다이어그램 — 집합 연산</h1>
+      <span class="tier-badge">Tier 1 · 공통수학2</span>
+      <span style="color:var(--muted); font-size:12px;">영역 클릭으로 토글, 식 입력으로 자동 채움</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>집합 개수</h3>
+        <div class="seg" id="mode-seg">
+          <button data-mode="2" class="on">2집합</button>
+          <button data-mode="3">3집합</button>
+          <button data-mode="4">4집합</button>
+          <button data-mode="5">5집합</button>
+        </div>
+
+        <h3>법칙 검증</h3>
+        <div class="seg" id="verify-seg">
+          <button data-verify="single" class="on">단일</button>
+          <button data-verify="dm">드모르간 비교</button>
+        </div>
+
+        <p class="lead" style="font-size:13px;color:var(--muted);margin:8px 0 0;">버튼/식으로 영역을 채워 가며 합·교·차·여 집합 연산을 직관적으로 익혀요.</p>
+
+        <h3>식으로 채우기</h3>
+        <div class="formula-input">
+          <input id="formula" type="text" placeholder="예: A&B, !A, A|B, A-B" />
+          <button id="apply-formula">채움</button>
+        </div>
+        <div class="formula-hint" id="formula-hint">
+          기호: ∩  ∪  ^c  −  ( )<br>
+          입력: <strong>&amp;</strong> = ∩, <strong>|</strong> = ∪, <strong>!</strong> = ^c, <strong>-</strong> = 차집합
+        </div>
+
+        <div class="preset" id="preset-row">
+          <!-- 동적 생성 -->
+        </div>
+
+        <h3>드모르간 법칙</h3>
+        <div class="law-row" id="law-row">
+          <!-- 동적 생성 -->
+        </div>
+
+        <div class="row-btn">
+          <button id="clear-btn">지우기</button>
+          <button id="invert-btn">반전</button>
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <div class="canvas-cell" id="left-cell">
+            <span class="cap" id="cap-left">두 집합 — 4개 영역</span>
+            <canvas id="venn-left"></canvas>
+          </div>
+          <div class="canvas-cell" id="right-cell" style="display:none;">
+            <span class="cap" id="cap-right">$A^c \cap B^c$</span>
+            <canvas id="venn-right"></canvas>
+          </div>
+        </div>
+        <div class="table-wrap" id="table-wrap">
+          <div class="table-cell">
+            <span class="cap" id="tcap-left">LHS</span>
+            <div id="ttable-left"></div>
+          </div>
+          <div class="table-cell">
+            <span class="cap" id="tcap-right">RHS</span>
+            <div id="ttable-right"></div>
+          </div>
+        </div>
+        <div class="formula-display" id="formula-display">선택된 영역: 없음</div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">공통수학2 · 집합의 연산</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

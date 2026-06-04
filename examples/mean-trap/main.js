@@ -172,7 +172,10 @@ function fiveNumber(arr) {
 
 function formatN(v, d = 2) {
   if (!isFinite(v)) return "—";
-  return v.toFixed(d);
+  // 통계표 소수 포맷 통일: d 자리로 고정 (round-half-up)
+  if (Object.is(v, -0)) v = 0;
+  const rounded = Number(v.toFixed(d));
+  return rounded.toFixed(d);
 }
 
 // ---- STATS PER DATASET ----
@@ -262,7 +265,7 @@ function drawScatter(ctx, c, id, focused) {
   if (state.showRegress) {
     const { slope, intercept } = stats.reg;
     ctx.strokeStyle = COLORS.accent;
-    ctx.lineWidth = focused ? 2.4 : 1.8;
+    ctx.lineWidth = (state.regWidth || (focused ? 2.4 : 1.8));
     ctx.setLineDash([6, 3]);
     ctx.beginPath();
     const x1 = VIEW.xMin, x2 = VIEW.xMax;
@@ -343,14 +346,18 @@ function render() {
     grid2.style.display = "none";
     grid1.style.display = "none";
     modeBadge.textContent = "통계만 보기";
-    bannerHint.innerHTML = '4 데이터셋의 통계가 거의 같다는 사실에 충격을 — <span class="accent">그래프를 켜면 진실이 보인다</span>';
+    if (state.countdown && state.countdown > 0) {
+      bannerHint.innerHTML = `4 데이터셋의 통계가 거의 같다 — <span class="accent">${state.countdownLabel || "공개까지"}: ${state.countdown}</span>`;
+    } else {
+      bannerHint.innerHTML = '4 데이터셋의 통계가 거의 같다는 사실에 충격을 — <span class="accent">그래프를 켜면 진실이 보인다</span>';
+    }
   } else {
     stage.classList.remove("stats-only");
     if (state.mode === "all") {
       grid2.style.display = "grid";
       grid1.style.display = "none";
       modeBadge.textContent = "2 × 2 모두 보기";
-      bannerHint.innerHTML = '네 데이터셋 모두 회귀식 <span class="accent">ŷ = 3.0 + 0.5 x</span> · 상관 <span class="accent">r ≈ 0.816</span> 으로 거의 동일';
+      bannerHint.innerHTML = '네 데이터셋 모두 회귀식 <span class="accent">$\\hat{y} = 3.0 + 0.5\\, x$</span> · 상관 <span class="accent">$r \\approx 0.816$</span> 으로 거의 동일';
       // dim/focus 처리
       for (const id of [1, 2, 3, 4]) {
         const card = grid2.querySelector(`.scatter-card[data-id="${id}"]`);
@@ -397,14 +404,14 @@ function drawSingle() {
 function renderStatsTable() {
   const stats = [1, 2, 3, 4].map(statsFor);
   const rows = [
-    { label: "표본 수 n", key: "n", d: 0 },
-    { label: "평균 x̄", key: "xMean", d: 2, hl: true },
-    { label: "평균 ȳ", key: "yMean", d: 2, hl: true },
-    { label: "분산 sx²", key: "xVar", d: 2, hl: true },
-    { label: "분산 sy²", key: "yVar", d: 2, hl: true },
-    { label: "상관계수 r", key: "r", d: 3, hl: true },
-    { label: "회귀 절편 a", key: "a", d: 2, hl: true },
-    { label: "회귀 기울기 b", key: "b", d: 2, hl: true },
+    { label: "표본 수 $n$", key: "n", d: 0 },
+    { label: "평균 $\\bar{x}$", key: "xMean", d: 2, hl: true },
+    { label: "평균 $\\bar{y}$", key: "yMean", d: 2, hl: true },
+    { label: "분산 $s_x^2$", key: "xVar", d: 2, hl: true },
+    { label: "분산 $s_y^2$", key: "yVar", d: 2, hl: true },
+    { label: "상관계수 $r$", key: "r", d: 3, hl: true },
+    { label: "회귀 절편 $a$", key: "a", d: 2, hl: true },
+    { label: "회귀 기울기 $b$", key: "b", d: 2, hl: true },
   ];
   const get = (s, key) => {
     if (key === "a") return s.reg.intercept;
@@ -425,20 +432,20 @@ function renderStatsTable() {
 
   // 통계만 보기 — 큰 표
   const bigRows = [
-    { label: "표본 수 n", key: "n", d: 0 },
-    { label: "평균 x̄", key: "xMean", d: 4, hl: true },
-    { label: "평균 ȳ", key: "yMean", d: 4, hl: true },
-    { label: "분산 sx²", key: "xVar", d: 4, hl: true },
-    { label: "분산 sy²", key: "yVar", d: 4, hl: true },
-    { label: "상관계수 r", key: "r", d: 4, hl: true },
-    { label: "회귀 절편 a", key: "a", d: 4, hl: true },
-    { label: "회귀 기울기 b", key: "b", d: 4, hl: true },
+    { label: "표본 수 $n$", key: "n", d: 0 },
+    { label: "평균 $\\bar{x}$", key: "xMean", d: 4, hl: true },
+    { label: "평균 $\\bar{y}$", key: "yMean", d: 4, hl: true },
+    { label: "분산 $s_x^2$", key: "xVar", d: 4, hl: true },
+    { label: "분산 $s_y^2$", key: "yVar", d: 4, hl: true },
+    { label: "상관계수 $r$", key: "r", d: 4, hl: true },
+    { label: "회귀 절편 $a$", key: "a", d: 4, hl: true },
+    { label: "회귀 기울기 $b$", key: "b", d: 4, hl: true },
     { label: "최솟값", key: "fyMin", d: 2 },
-    { label: "Q1 (1사분위)", key: "fyQ1", d: 2 },
-    { label: "중앙값 Q2", key: "fyMed", d: 2 },
-    { label: "Q3 (3사분위)", key: "fyQ3", d: 2 },
+    { label: "$Q_1$ (1사분위)", key: "fyQ1", d: 2 },
+    { label: "중앙값 $Q_2$", key: "fyMed", d: 2 },
+    { label: "$Q_3$ (3사분위)", key: "fyQ3", d: 2 },
     { label: "최댓값", key: "fyMax", d: 2 },
-    { label: "IQR = Q3 − Q1", key: "fyIQR", d: 2 },
+    { label: "$\\mathrm{IQR} = Q_3 - Q_1$", key: "fyIQR", d: 2 },
   ];
   const getBig = (s, key) => {
     if (key === "a") return s.reg.intercept;
@@ -543,28 +550,42 @@ d4drop.addEventListener("change", () => {
   markDirty(); saveState();
 });
 
-// 자동 시연 시퀀스
+// 자동 시연 시퀀스 — 카운트다운 포함
 function startSequence() {
   cancelSequence();
   state.seqStep = 0;
-  // 1. 통계만 (1.6s) → 2. 모두 보기 (1.6s) → 3. 박스플롯 (끝)
   state.statsOnly = true; statsOnly.checked = true;
   state.showBox = false; showBox.checked = false;
   state.mode = "all";
+  state.countdown = 3;
+  state.countdownLabel = "그래프 공개까지";
   markDirty();
-  state.seqTimer = setTimeout(() => {
-    state.statsOnly = false; statsOnly.checked = false;
-    state.seqStep = 1;
+  // 카운트다운 (3 → 1)
+  function countTick(n, then) {
+    state.countdown = n;
     markDirty();
     state.seqTimer = setTimeout(() => {
+      if (n > 1) countTick(n - 1, then);
+      else then();
+    }, 1000);
+  }
+  countTick(3, () => {
+    state.statsOnly = false; statsOnly.checked = false;
+    state.seqStep = 1;
+    state.countdown = 0;
+    state.countdownLabel = "박스플롯 공개까지";
+    markDirty();
+    state.countdown = 3;
+    countTick(3, () => {
       state.showBox = true; showBox.checked = true;
       state.seqStep = 2;
+      state.countdown = 0;
       markDirty();
       state.seqTimer = setTimeout(() => {
         state.seqStep = -1;
       }, 200);
-    }, 1800);
-  }, 1800);
+    });
+  });
 }
 function cancelSequence() {
   if (state.seqTimer) clearTimeout(state.seqTimer);
@@ -634,7 +655,7 @@ window.addEventListener("resize", () => markDirty());
 // ---- PERSISTENCE ----
 let saveTimer = null;
 function saveState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame?.storage) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     window.tame.storage.set("state", {
@@ -665,7 +686,7 @@ function restoreState(s) {
   markDirty();
 }
 
-if (window.tame && window.tame.events) {
+if (window.tame?.events) {
   window.tame.events.on("activate", async () => {
     try {
       const s = await window.tame.storage.get("state");
@@ -703,3 +724,27 @@ window.addEventListener("load", () => {
   if (window.katex) renderKatex();
   markDirty();
 });
+
+
+// F3:reg-width-hook — bind slider to render thickness.
+(function attachRegWidth() {
+  function init() {
+    const sl = document.getElementById("regWidthSlider");
+    const lbl = document.getElementById("regWidthVal");
+    if (!sl) return;
+    function apply() {
+      const v = parseFloat(sl.value);
+      state.regWidth = v;
+      if (lbl) lbl.textContent = v.toFixed(1);
+      markDirty();
+    }
+    sl.addEventListener("input", apply);
+    state.regWidth = parseFloat(sl.value || "2");
+    if (lbl) lbl.textContent = state.regWidth.toFixed(1);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

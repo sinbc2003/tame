@@ -34,10 +34,9 @@ const PROBLEMS = [
   },
   {
     id: 5,
-    label: "x/2 + 3 = 7",
-    display: "x/2 + 3 = 7",
-    // 분수 회피를 위해 양변에 2를 곱한 형태로 표시 — 사용자가 ÷2로 되돌리거나 그대로 풀 수 있음
-    // 단순화를 위해 정수 형태로 시작: x + 6 = 14
+    label: "x + 6 = 14  (원식: x/2 + 3 = 7 양변 ×2)",
+    display: "x + 6 = 14",
+    note: "원식 x/2 + 3 = 7 의 양변에 2를 곱한 형태",
     lhs: { a: 1, b: 6 },
     rhs: { a: 0, b: 14 },
   },
@@ -633,3 +632,21 @@ window.addEventListener("load", () => {
   renderPrinciples();
   renderTrace();
 });
+
+// 동류항 정리 버튼 — 본 시뮬에서는 항상 정리된 상태이므로 비활성화
+(function() {
+  function disableTidy() {
+    const btn = document.querySelector('button.op-btn[data-op="tidy"]');
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.45';
+      btn.style.cursor = 'not-allowed';
+      btn.title = '본 시뮬은 항상 정리된 형태로 작동 (불필요)';
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', disableTidy);
+  } else {
+    disableTidy();
+  }
+})();

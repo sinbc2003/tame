@@ -24,12 +24,21 @@
       --xformA: #1F4870;
       --xformB: #8C2C5C;
       --hot: #C75D2C;
+      /* === Design-token alias (9 standard) === */
+      --primary: #1F3A5F;
+      --axis: #475569;
+      --curve: #B85A2C;
+      --base: #94A3B8;
+      --series-1: #1F3A5F;
+      --series-2: #B85A2C;
+      --series-3: #6B7E4E;
+      --series-4: #B45309;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; height: 100%;
       color: var(--ink);
-      font-family: 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', 'D2Coding', 'Cascadia Code', 'IBM Plex Mono', monospace, sans-serif;
       font-size: 13px;
       -webkit-font-smoothing: antialiased;
       background-color: var(--paper);
@@ -395,8 +404,8 @@
 <body>
   <div class="ea-root ea-layout-split">
     <header class="ea-header">
-      <h1 class="ea-title">행렬 변환 — 평면을 움직이는 2×2</h1>
-      <p class="ea-subtitle">2×2 행렬을 평면 일차변환으로 시연 — 단위 정사각형이 어떻게 변형되는지, 행렬식이 왜 넓이인지, AB ≠ BA 까지</p>
+      <h1 class="ea-title">행렬 변환 — 평면을 움직이는 $2\times 2$</h1>
+      <p class="ea-subtitle">$2\times 2$ 행렬을 평면 일차변환으로 시연 — 단위 정사각형이 어떻게 변형되는지, 행렬식이 왜 넓이인지, $AB \ne BA$ 까지</p>
       <div class="mode-tabs" id="modeTabs">
         <button class="mode-tab active" data-mode="single">1 · 단일 행렬</button>
         <button class="mode-tab" data-mode="compose">2 · 합성 (AB vs BA)</button>
@@ -408,10 +417,10 @@
       <div class="stage-legend" id="legend">
         <div class="row" id="lg-orig"><span class="swatch dashed"></span> 원본 단위정사각형</div>
         <div class="row" id="lg-xform"><span class="swatch" style="background: var(--xform)"></span> A 변환</div>
-        <div class="row" id="lg-ab" style="display:none"><span class="swatch" style="background: var(--xformA)"></span> BA (B∘A)</div>
-        <div class="row" id="lg-ba" style="display:none"><span class="swatch" style="background: var(--xformB)"></span> AB (A∘B)</div>
+        <div class="row" id="lg-ab" style="display:none"><span class="swatch" style="background: var(--xformA)"></span> $BA$ ($B\circ A$)</div>
+        <div class="row" id="lg-ba" style="display:none"><span class="swatch" style="background: var(--xformB)"></span> $AB$ ($A\circ B$)</div>
       </div>
-      <div class="det-badge" id="detBadge">det = 1</div>
+      <div class="det-badge" id="detBadge">$\det = 1$</div>
     </main>
 
     <aside class="ea-controls">
@@ -474,11 +483,11 @@
 
         <h2>프리셋</h2>
         <div class="preset-row">
-          <button class="btn" data-preset="identity">항등 I<span class="key">[1]</span></button>
-          <button class="btn" data-preset="rotate">회전 θ<span class="key">[2]</span></button>
-          <button class="btn" data-preset="scale">확대 k<span class="key">[3]</span></button>
-          <button class="btn" data-preset="reflectX">x축 반사<span class="key">[4]</span></button>
-          <button class="btn" data-preset="shear">전단 s<span class="key">[5]</span></button>
+          <button class="btn" data-preset="identity">항등 $I$<span class="key">[1]</span></button>
+          <button class="btn" data-preset="rotate">회전 $\theta$<span class="key">[2]</span></button>
+          <button class="btn" data-preset="scale">확대 $k$<span class="key">[3]</span></button>
+          <button class="btn" data-preset="reflectX">$x$축 반사<span class="key">[4]</span></button>
+          <button class="btn" data-preset="shear">전단 $s$<span class="key">[5]</span></button>
           <button class="btn" data-preset="singular">특이행렬<span class="key">[6]</span></button>
         </div>
 
@@ -500,19 +509,19 @@
           <span class="matrix-label">A =</span>
           <div class="matrix-grid">
             <div class="matrix-cell">
-              <span class="cell-label">a₁₁</span>
+              <span class="cell-label">$a_{11}$</span>
               <input type="number" id="A11" step="0.1" />
             </div>
             <div class="matrix-cell">
-              <span class="cell-label">a₁₂</span>
+              <span class="cell-label">$a_{12}$</span>
               <input type="number" id="A12" step="0.1" />
             </div>
             <div class="matrix-cell">
-              <span class="cell-label">a₂₁</span>
+              <span class="cell-label">$a_{21}$</span>
               <input type="number" id="A21" step="0.1" />
             </div>
             <div class="matrix-cell">
-              <span class="cell-label">a₂₂</span>
+              <span class="cell-label">$a_{22}$</span>
               <input type="number" id="A22" step="0.1" />
             </div>
           </div>
@@ -522,19 +531,19 @@
           <span class="matrix-label">B =</span>
           <div class="matrix-grid">
             <div class="matrix-cell">
-              <span class="cell-label">b₁₁</span>
+              <span class="cell-label">$b_{11}$</span>
               <input type="number" id="B11" step="0.1" />
             </div>
             <div class="matrix-cell">
-              <span class="cell-label">b₁₂</span>
+              <span class="cell-label">$b_{12}$</span>
               <input type="number" id="B12" step="0.1" />
             </div>
             <div class="matrix-cell">
-              <span class="cell-label">b₂₁</span>
+              <span class="cell-label">$b_{21}$</span>
               <input type="number" id="B21" step="0.1" />
             </div>
             <div class="matrix-cell">
-              <span class="cell-label">b₂₂</span>
+              <span class="cell-label">$b_{22}$</span>
               <input type="number" id="B22" step="0.1" />
             </div>
           </div>
@@ -542,11 +551,20 @@
 
         <div class="info-box">
           <strong>BA</strong> (파랑): A 먼저, B 나중. <strong>AB</strong> (자홍): B 먼저, A 나중.<br>
-          두 결과가 다르면 <span class="accent">AB ≠ BA</span> — 행렬 곱은 비가환.
+          두 결과가 다르면 <span class="accent">$AB \ne BA$</span> — 행렬 곱은 비가환.
         </div>
 
         <div class="btn-row">
-          <button class="btn" id="composeReset">A=회전90°, B=x반사</button>
+          <button class="btn" id="composeReset">$A=$회전$90°$, $B=x$반사</button>
+        </div>
+
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);">
+          <h2 style="margin-top:0; font-size:11px; letter-spacing:0.06em;">표시 (BA/AB)</h2>
+          <div class="btn-row" id="composeShowRow" role="radiogroup">
+            <button class="btn compose-show-btn" data-show="both">BA + AB</button>
+            <button class="btn compose-show-btn" data-show="BA">BA만</button>
+            <button class="btn compose-show-btn" data-show="AB">AB만</button>
+          </div>
         </div>
       </div>
 
@@ -559,7 +577,7 @@
       </div>
       <div class="toggle-row">
         <input type="checkbox" id="showBasis" checked />
-        <span>기저벡터 e₁, e₂ → A·e₁, A·e₂</span>
+        <span>기저벡터 $e_1, e_2 \to A\cdot e_1, A\cdot e_2$</span>
       </div>
       <div class="toggle-row">
         <input type="checkbox" id="showWarpGrid" checked />

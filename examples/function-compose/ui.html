@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>합성함수와 역함수</title>
+  <style>
+    :root {
+      --bg: #F5EFE0;
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --ink: #3E2C1B;
+      --muted: #8B7355;
+      --primary: #A57F4C;
+      --accent: #C75D2C;
+      --border: #E8DCC4;
+      --curve: #6B4F2E;
+      --highlight: #D4A35C;
+      --success: #6B7E4E;
+      --col-f: #2563B0;
+      --col-g: #C75D2C;
+      --col-comp: #2E6B4F;
+      --col-inv: #8B5A8C;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; font-size: 14px; }
+    .ea-root { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+    .ea-header { padding: 14px 22px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .ea-title { margin: 0; font-size: 18px; color: var(--curve); font-weight: 700; }
+    .tier-badge { font-family: 'D2Coding', monospace; font-size: 11px; padding: 2px 10px; border-radius: 999px; background: rgba(199,93,44,0.15); color: var(--accent); font-weight: 600; }
+    .ea-stage { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 22px; overflow: hidden; }
+    .ea-controls, .stage-area { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    .ea-controls h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .seg button { border: 0; background: var(--surface-2); padding: 8px 4px; font-size: 13px; cursor: pointer; color: var(--muted); font-weight: 600; }
+    .seg button.on { background: var(--curve); color: white; }
+    .fn-row { padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; }
+    .fn-row.f { border-left: 4px solid var(--col-f); }
+    .fn-row.g { border-left: 4px solid var(--col-g); }
+    .fn-row .cap { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-family: 'D2Coding', monospace; }
+    .fn-row .cap strong { color: var(--ink); }
+    .fn-row select { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; font-family: 'D2Coding', monospace; font-size: 13.5px; background: var(--surface); color: var(--ink); }
+    .slider-group { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+    .slider-group .label { font-weight: 600; font-size: 13px; }
+    .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+    .slider-group input[type=range] { width: 100%; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; margin: 8px 0; font-size: 13px; cursor: pointer; }
+    .toggle-row input { margin: 0; }
+    .row-btn { display: flex; gap: 6px; }
+    .row-btn button { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .stage-area { display: grid; grid-template-rows: 1fr auto; gap: 12px; }
+    canvas { width: 100%; height: 100%; background: var(--surface); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); display: block; }
+    .canvas-wrap { min-height: 380px; }
+    .trace-display { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .trace-card { padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+    .trace-card .role { font-size: 11px; color: var(--muted); font-family: 'D2Coding', monospace; text-transform: uppercase; letter-spacing: 0.5px; }
+    .trace-card .formula { font-family: 'D2Coding', monospace; font-size: 16px; font-weight: 700; color: var(--curve); margin-top: 4px; }
+    .trace-card.f .formula { color: var(--col-f); }
+    .trace-card.g .formula { color: var(--col-g); }
+    .trace-card.c .formula { color: var(--col-comp); }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .legend .dot { width: 14px; height: 3px; border-radius: 2px; }
+    .legend .dot.f { background: var(--col-f); }
+    .legend .dot.g { background: var(--col-g); }
+    .legend .dot.c { background: var(--col-comp); }
+    .legend .dot.i { background: var(--col-inv); }
+    .ea-status { padding: 6px 22px; background: var(--surface); border-top: 1px solid var(--border); font-family: 'D2Coding', monospace; font-size: 11.5px; color: var(--muted); display: flex; gap: 22px; }
+    .ea-status .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="ea-root">
+    <header class="ea-header">
+      <h1 class="ea-title">합성함수와 역함수</h1>
+      <span class="tier-badge">Tier 1 · 공통수학2</span>
+      <span style="color:var(--muted); font-size:12px;">$(g \circ f)(x)$와 $f^{-1}(x)$의 시각적 흐름</span>
+    </header>
+
+    <main class="ea-stage">
+      <aside class="ea-controls">
+        <h3>모드</h3>
+        <div class="seg" id="mode-seg">
+          <button class="on" data-mode="compose">합성 $(g \circ f)$</button>
+          <button data-mode="inverse">역함수 $f^{-1}$</button>
+        </div>
+
+        <div class="fn-row f">
+          <div class="cap"><strong>$f(x)$</strong> (파랑)</div>
+          <select id="fn-f">
+            <option value="lin" selected>2x + 1</option>
+            <option value="sq">x²</option>
+            <option value="sqrt">√x</option>
+            <option value="recip">1 / x</option>
+            <option value="cube">x³</option>
+            <option value="abs">|x|</option>
+            <option value="lin2">x + 2</option>
+            <option value="lin3">x − 1</option>
+          </select>
+        </div>
+
+        <div class="fn-row g" id="fn-row-g">
+          <div class="cap"><strong>$g(x)$</strong> (주황)</div>
+          <select id="fn-g">
+            <option value="lin" >2x + 1</option>
+            <option value="sq" selected>x²</option>
+            <option value="sqrt">√x</option>
+            <option value="recip">1 / x</option>
+            <option value="cube">x³</option>
+            <option value="abs">|x|</option>
+            <option value="lin2">x + 2</option>
+            <option value="lin3">x − 1</option>
+          </select>
+        </div>
+
+        <div class="slider-group">
+          <div class="row"><span class="label">$x$ 입력</span><span class="val" id="xVal">1.00</span></div>
+          <input id="xSlider" type="range" min="-5" max="5" step="0.05" value="1" />
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="show-f" checked />
+          <span style="color: var(--col-f);">■ $f$ 그래프</span>
+        </label>
+        <label class="toggle-row" id="toggle-g">
+          <input type="checkbox" id="show-g" checked />
+          <span style="color: var(--col-g);">■ $g$ 그래프</span>
+        </label>
+        <label class="toggle-row" id="toggle-comp">
+          <input type="checkbox" id="show-comp" checked />
+          <span style="color: var(--col-comp);">■ $g \circ f$ 그래프</span>
+        </label>
+        <label class="toggle-row" id="toggle-inv" style="display:none;">
+          <input type="checkbox" id="show-inv" checked />
+          <span style="color: var(--col-inv);">■ $f^{-1}$ 그래프</span>
+        </label>
+
+        <div class="row-btn">
+          <button id="play-btn">자동 추적</button>
+          <button id="reset-btn">초기화</button>
+        </div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="canvas-wrap"><canvas id="board"></canvas></div>
+        <div>
+          <div class="trace-display">
+            <div class="trace-card f">
+              <div class="role">x</div>
+              <div class="formula" id="card-x">1.00</div>
+            </div>
+            <div class="trace-card g">
+              <div class="role">f(x)</div>
+              <div class="formula" id="card-fx">3.00</div>
+            </div>
+            <div class="trace-card c">
+              <div class="role" id="card-3-role">g(f(x))</div>
+              <div class="formula" id="card-gfx">9.00</div>
+            </div>
+          </div>
+          <div class="legend" style="margin-top:8px;">
+            <span><span class="dot f"></span>f(x)</span>
+            <span id="leg-g"><span class="dot g"></span>g(x)</span>
+            <span id="leg-c"><span class="dot c"></span>(g∘f)(x)</span>
+            <span id="leg-i" style="display:none;"><span class="dot i"></span>f⁻¹(x)</span>
+            <span style="color:var(--muted);">— 점선: y=x</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ea-status">
+      <span id="status-info">대기 중</span>
+      <span class="right">공통수학2 · 합성·역함수</span>
+    </footer>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

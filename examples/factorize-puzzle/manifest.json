@@ -5,7 +5,7 @@
   "name": "인수분해 시각화",
   "shortDescription": "전개의 역과정으로 인수분해를 시각화한 4가지 패턴 시연 도구",
   "description": "공통인수, 완전제곱식, 합차공식, 이차식 인수분해 4가지 패턴을 항·도형 카드의 전환 애니메이션으로 보여 준다. 슬라이더로 계수를 조정하고, '전개 ↔ 인수분해' 토글로 양방향 애니메이션을 재생할 수 있다. KaTeX로 일반형·대입식·결과식·검산식을 모두 수식 조판으로 보여주어 칠판 시연 그대로의 흐름을 디지털화한다.\n\n적용 단원: 중3 인수분해 / 공통수학1 다항식·인수분해. 단원 도입 동기유발 및 개념 시각화용.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,34 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "다항식의 곱셈과 인수분해",
-    "minorUnit": "인수분해",
-    "grade": 3
-  }
+    "track": "공통",
+    "majorUnit": "변화와 관계",
+    "minorUnit": "다항식의 곱셈과 인수분해",
+    "subUnit": "인수분해",
+    "grade": "중3"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-19",
+      "text": "다항식의 곱셈과 다항식의 인수분해의 역관계를 이해하고, 이와 유사한 관계를 찾아보는 활동을 하게 한다.",
+      "domain": "변화와 관계",
+      "subject": "수학",
+      "level": "middle",
+      "matchConfidence": "high",
+      "rationale": "공통인수·완전제곱식·합차공식·이차식 인수분해 4가지 패턴이 본 기준의 인수분해 사례와 일치."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "10공수1-01-03",
+      "text": "다항식의 인수분해 공식 (a+b)(a²−ab+b²) 등 고1 범위 추가 공식.",
+      "rationale": "고1 공통수학1 인수분해 단원에서도 동기유발용으로 사용 가능."
+    },
+    {
+      "code": "9수02-20",
+      "text": "이차방정식을 풀 수 있고, 이를 활용하여 문제를 해결할 수 있다.",
+      "rationale": "이차식 인수분해→이차방정식 풀이 연결."
+    }
+  ],
+  "curriculumRemappingNotes": "factor-expand과 동일 영역('변화와 관계')으로 통일, subUnit만 '인수분해'로 분리 명시."
 }

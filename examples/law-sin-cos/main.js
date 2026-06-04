@@ -350,6 +350,13 @@ function drawCircle(proj, center, radius, stroke, fill, lineWidth, dash) {
   if (!center) return;
   const c = proj.project(center);
   const r = radius * proj.scale;
+  // 캔버스 viewport 자동 클리핑 — 외접원이 화면 밖으로 매우 크면 일부만 그림
+  const cw = canvas.width / (window.devicePixelRatio || 1);
+  const ch = canvas.height / (window.devicePixelRatio || 1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, cw, ch);
+  ctx.clip();
   ctx.beginPath();
   ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
   if (fill) {
@@ -362,6 +369,15 @@ function drawCircle(proj, center, radius, stroke, fill, lineWidth, dash) {
     if (dash) ctx.setLineDash(dash);
     ctx.stroke();
     ctx.setLineDash([]);
+  }
+  ctx.restore();
+  // 외접원이 viewport보다 크면 경고 마커
+  if (r > Math.max(cw, ch) * 0.8) {
+    ctx.fillStyle = 'rgba(201,48,44,0.85)';
+    ctx.font = '700 11px D2Coding, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText('외접원 일부만 표시 (R=' + radius.toFixed(2) + ')', cw - 12, 8);
   }
 }
 
@@ -957,7 +973,17 @@ function applyInput() {
   const c = parseFloat(inC.value);
   const Adeg = parseFloat(inA.value);
   if (!isFinite(b) || !isFinite(c) || !isFinite(Adeg)) return;
-  if (b < 0.5 || c < 0.5 || Adeg < 5 || Adeg > 175) return;
+  if (b < 0.5 || c < 0.5 || Adeg < 5 || Adeg > 175) {
+    alert('입력 범위: b ≥ 0.5, c ≥ 0.5, 5° ≤ A ≤ 175°');
+    return;
+  }
+  // 삼각형 부등식 사후 검증 — SAS는 항상 성립하지만, a 계산 후 a + b > c, a + c > b 검사
+  const Arad_check = deg2rad(Adeg);
+  const aCalc = Math.sqrt(b*b + c*c - 2*b*c*Math.cos(Arad_check));
+  if (!isFinite(aCalc) || aCalc < 1e-6 || aCalc + b <= c + 1e-6 || aCalc + c <= b + 1e-6 || b + c <= aCalc + 1e-6) {
+    alert('삼각형 부등식 위반: a≈' + aCalc.toFixed(2) + ', b=' + b + ', c=' + c + '. 입력값을 조정해 주세요.');
+    return;
+  }
   const Arad = deg2rad(Adeg);
   // SAS: A는 ∠BAC, b = CA, c = AB
   // 좌표 구성: A를 원점 기준 적당한 위치, AB는 +x 방향

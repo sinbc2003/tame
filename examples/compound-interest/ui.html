@@ -403,8 +403,8 @@
       <div class="legend">
         <div class="row"><span class="swatch thick" style="background: var(--success)"></span> 단리 <span class="lbl-soft">(직선)</span></div>
         <div class="row"><span class="swatch thick" style="background: var(--curve)"></span> 복리 <span class="lbl-soft">(지수)</span></div>
-        <div class="row" id="legend-cont"><span class="swatch dashed"></span> 연속복리 <span class="lbl-soft">e<sup>rt</sup></span></div>
-        <div class="row"><span class="swatch" style="background: var(--highlight); height: 1px; border-top: 1px solid var(--highlight)"></span> 두 배 시점 <span class="lbl-soft">2P</span></div>
+        <div class="row" id="legend-cont"><span class="swatch dashed"></span> 연속복리 <span class="lbl-soft">$e^{rt}$</span></div>
+        <div class="row"><span class="swatch" style="background: var(--highlight); height: 1px; border-top: 1px solid var(--highlight)"></span> 두 배 시점 <span class="lbl-soft">$2P$</span></div>
       </div>
     </main>
 
@@ -413,7 +413,15 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">원금 P</span>
+          <span class="label">기간 $n$ <span class="desc">(현재 시점)</span></span>
+          <span class="val" id="nVal">30년</span>
+        </div>
+        <input type="range" id="n" min="1" max="50" step="1" value="30" />
+      </div>
+
+      <div class="ea-control-group ea-slider">
+        <div class="row">
+          <span class="label">원금 $P$</span>
           <span class="val" id="pVal">1,000,000원</span>
         </div>
         <input type="range" id="p" min="0" max="60" step="1" value="20" />
@@ -421,18 +429,10 @@
 
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">연이율 r <span class="desc">(연 단위)</span></span>
+          <span class="label">연이율 $r$ <span class="desc">(연 단위)</span></span>
           <span class="val" id="rVal">5.0%</span>
         </div>
         <input type="range" id="r" min="0.5" max="20" step="0.1" value="5" />
-      </div>
-
-      <div class="ea-control-group ea-slider">
-        <div class="row">
-          <span class="label">기간 n <span class="desc">(현재 시점)</span></span>
-          <span class="val" id="nVal">30년</span>
-        </div>
-        <input type="range" id="n" min="1" max="50" step="1" value="30" />
       </div>
 
       <div class="ea-control-group">
@@ -441,8 +441,8 @@
           <span class="val mono" id="mVal">연 1회</span>
         </div>
         <div class="seg" id="periodSeg">
-          <button data-m="1" class="active">연</button>
           <button data-m="12">월</button>
+          <button data-m="1" class="active">연</button>
           <button data-m="365">일</button>
           <button data-m="0">연속</button>
         </div>
@@ -502,11 +502,11 @@
 
     <footer class="ea-status">
       <div class="stat simple">
-        <span class="cap">단리 잔액 (n=<span id="nLabel1">30</span>)</span>
+        <span class="cap">단리 잔액 ($n=$<span id="nLabel1">30</span>)</span>
         <span class="val" id="simpleAmt">—</span>
       </div>
       <div class="stat compound">
-        <span class="cap">복리 잔액 (n=<span id="nLabel2">30</span>)</span>
+        <span class="cap">복리 잔액 ($n=$<span id="nLabel2">30</span>)</span>
         <span class="val" id="compoundAmt">—</span>
       </div>
       <div class="stat gap">

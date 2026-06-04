@@ -24,6 +24,17 @@
       --d2: #C75D2C;
       --d3: #A57F4C;
       --d4: #6B4F2E;
+    
+      /* F3 design tokens (group-wide standard, additive) */
+          --bg: var(--bg, #FAFBFD);
+          --ink: var(--ink, #0F172A);
+          --muted: var(--muted, #64748B);
+          --accent: var(--accent, #C9302C);
+          --primary: var(--primary, #1F3A5F);
+          --grid: var(--grid, #E2E8F0);
+          --axis: var(--axis, #475569);
+          --curve: var(--curve, #1F3A5F);
+          --base: var(--base, #94A3B8);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -512,7 +523,7 @@
     <main class="ea-stage" id="stage">
       <div class="stage-banner">
         <span class="badge" id="modeBadge">2 × 2 모두 보기</span>
-        <span id="bannerHint">네 데이터셋 모두 회귀식 <span class="accent">ŷ = 3.0 + 0.5 x</span> · 상관 <span class="accent">r ≈ 0.816</span> 으로 거의 동일</span>
+        <span id="bannerHint">네 데이터셋 모두 회귀식 <span class="accent">$\hat{y} = 3.0 + 0.5\, x$</span> · 상관 <span class="accent">$r \approx 0.816$</span> 으로 거의 동일</span>
       </div>
 
       <!-- 그래프: 2x2 또는 1x1 -->
@@ -600,11 +611,11 @@
         <div class="toggle-row">
           <label class="toggle-line">
             <input type="checkbox" id="showRegress" checked />
-            회귀선 ŷ = 3 + 0.5x 표시
+            회귀선 $\hat{y} = 3 + 0.5x$ 표시
           </label>
-          <label class="toggle-line">
+          <label class="toggle-line" title="각 데이터셋의 5수치(최솟값·Q1·중앙값·Q3·최댓값)를 그래프 우측에 세로 박스플롯으로 그립니다. 같은 통계인데 분포가 다르다는 것을 한눈에.">
             <input type="checkbox" id="showBox" />
-            박스플롯 추가 (5수치 요약)
+            박스플롯 추가 (5수치 요약) <span style="color:var(--muted); font-size:11px;">— Q1·Q3·중앙값 박스 + 수염</span>
             <span class="desc">B</span>
           </label>
           <label class="toggle-line">
@@ -617,14 +628,25 @@
             통계만 보기 (그래프 숨김)
             <span class="desc">S</span>
           </label>
-          <label class="toggle-line">
+          <label class="toggle-line" title="데이터셋 4는 x=8에 점 10개가 모이고 한 점만 x=19에 있어, 그 이상치 한 개가 회귀선을 완전히 결정합니다. 체크하면 그 이상치를 제거하고 통계·그래프를 다시 그립니다 (x_i가 모두 같아져 회귀 불가능 — 직선이 사라지는 것을 확인).">
             <input type="checkbox" id="d4drop" />
-            데이터셋 4 — 한 점 빼고 다시 그리기
+            데이터셋 4 — 이상치(x=19) 제거 <span style="color:var(--muted); font-size:11px;">— 한 점이 결정한다는 것을 증명</span>
             <span class="desc">D</span>
           </label>
         </div>
       </div>
 
+      
+      <div class="panel">
+        <h2>회귀선 강조 두께</h2>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-family:'D2Coding',monospace;font-size:12px">
+            <span style="color:var(--muted)">두께 (px)</span>
+            <span id="regWidthVal" style="color:var(--accent);font-weight:700">2</span>
+          </div>
+          <input type="range" id="regWidthSlider" min="1" max="6" step="0.5" value="2" style="width:100%;accent-color:var(--accent)" />
+        </div>
+      </div>
       <div class="panel">
         <h2>시연 시퀀스</h2>
         <div class="btn-row">

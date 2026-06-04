@@ -158,23 +158,41 @@ function getStageSize() {
 
 // ---------- 트리 데이터 만들기 ----------
 // 노드: { idx (item idx, -1=root), depth, x, y, parent, children:[], pathIdxs:[], leaf, groupKey }
+const LEAF_CAP = 120;
+
 function buildPermTree(n, r, repeat) {
   const items = state.labels.slice(0, n);
   const root = { idx: -1, depth: 0, parent: null, children: [], pathIdxs: [], leaf: r === 0 };
+  // 사전 계산으로 cap 초과 여부 판단
+  const totalLeaves = repeat ? Math.pow(n, r) : (function () {
+    if (r > n) return 0;
+    let v = 1;
+    for (let i = 0; i < r; i++) v *= (n - i);
+    return v;
+  })();
+
+  let leafCount = 0;
+  let truncated = false;
+
   function expand(node) {
-    if (node.depth >= r) { node.leaf = true; return; }
+    if (node.depth >= r) { node.leaf = true; leafCount++; return; }
     for (let i = 0; i < n; i++) {
       if (!repeat && node.pathIdxs.includes(i)) continue;
+      if (leafCount >= LEAF_CAP) {
+        truncated = true;
+        return;
+      }
       const child = {
         idx: i, depth: node.depth + 1, parent: node, children: [],
         pathIdxs: [...node.pathIdxs, i], leaf: false,
       };
       node.children.push(child);
       expand(child);
+      if (leafCount >= LEAF_CAP) { truncated = true; return; }
     }
   }
   expand(root);
-  return { root, items };
+  return { root, items, totalLeaves, truncated };
 }
 
 // 레이아웃: 깊이별 y, 잎의 x를 균등 배치, 내부 노드는 자식 중간점
@@ -386,6 +404,29 @@ function renderTree(w, h) {
   drawTreeEdges(tree.root, state.mode, leafGroups, showDepth);
   // nodes
   drawTreeNodes(tree.root, state.mode, leafGroups, [tree.items], showDepth);
+
+  // 잎 cap 초과 경고 (SVG 상단 우측에 텍스트)
+  if (tree.truncated) {
+    const warn = svgEl("g", { class: "trunc-warn" });
+    const bg = svgEl("rect", {
+      x: String(w - 280), y: String(padT - 20),
+      width: "260", height: "32",
+      fill: "rgba(199, 93, 44, 0.10)",
+      stroke: COLOR.accent,
+      "stroke-width": "1",
+      rx: "4",
+    });
+    warn.appendChild(bg);
+    const t = svgEl("text", {
+      x: String(w - 270), y: String(padT + 1),
+      "font-size": "11",
+      "font-family": "'D2Coding', monospace",
+      fill: COLOR.accent,
+    });
+    t.textContent = `잎 ${LEAF_CAP}개 초과 — 일부만 표시 (전체 ${tree.totalLeaves})`;
+    warn.appendChild(t);
+    treeSvg.appendChild(warn);
+  }
 }
 
 function drawTreeEdges(root, mode, leafGroups, showDepth) {
@@ -559,7 +600,10 @@ function updateOverlay() {
     html = `${"\u2099"}C${"\u1D63"} · n=${n}, r=${r}<br/>C(${n},${r}) = P/${factorial(r)} = <strong>${combCount(n, r)}</strong>`;
   } else {
     if (state.repeat) {
-      html = `중복순열 · n=${n}, r=${r}<br/>${n}^${r} = <strong>${repPermCount(n, r)}</strong>`;
+      const hCount = repCombCount(n, r);
+      html = `중복순열 · n=${n}, r=${r}<br/>` +
+             `${"ₙ"}Π${"ᵣ"} = ${n}<sup>${r}</sup> = <strong>${repPermCount(n, r)}</strong>` +
+             `<br/><span style="font-size:11px; color:${COLOR.muted}">참고: 중복조합 ${"ₙ"}H${"ᵣ"} = ${"₊"}${"ₙ"}${"₊"}${"ᵣ"}${"₋"}${"₁"}C${"ᵣ"} = <strong>${hCount}</strong> (트리 표현은 중복순열 기준)</span>`;
     } else {
       html = `중복 OFF — 일반 순열 · n=${n}, r=${r}<br/>P(${n},${r}) = <strong>${permCount(n, r)}</strong>`;
     }
@@ -852,7 +896,10 @@ labelsInput.addEventListener("input", () => {
     while (state.labels.length < 6) {
       state.labels.push(String.fromCharCode(65 + state.labels.length));
     }
-    markDirty(); saveState();
+    // labels 변경은 트리 라벨에 즉시 반영되어야 하므로 렌더를 즉시 호출
+    // (일반 markDirty 경로는 KaTeX 렌더가 한 박자 늦어 보일 수 있음)
+    render();
+    saveState();
   }
 });
 

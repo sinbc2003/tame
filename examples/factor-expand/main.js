@@ -72,7 +72,7 @@ let state = {
 };
 let anim = {
   playing: false,
-  t: 0,
+  t: 1,            // 기본값을 완전 분할(=1)로 시작 — 정지 상태에서도 면적증명이 즉시 보이도록
   startedAt: 0,
   rafId: null,
 };
@@ -105,7 +105,7 @@ function makeProjection(view, w, h) {
   };
 }
 
-function drawRect(proj, x, y, w, h, fill, label, labelColor) {
+function drawRect(proj, x, y, w, h, fill, label, labelColor, labelAlpha) {
   const p1 = proj.project({ x, y });
   const p2 = proj.project({ x: x + w, y: y + h });
   const X = Math.min(p1.x, p2.x);
@@ -122,11 +122,14 @@ function drawRect(proj, x, y, w, h, fill, label, labelColor) {
   ctx.strokeRect(X, Y, W, H);
   if (label) {
     const fs = Math.max(11, Math.min(28, Math.min(W, H) * 0.32));
+    const la = (labelAlpha === undefined) ? 1 : Math.max(0, Math.min(1, labelAlpha));
+    if (la < 1) ctx.globalAlpha = la;
     ctx.fillStyle = labelColor || COLOR.ink;
     ctx.font = `700 ${fs}px D2Coding, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, X + W / 2, Y + H / 2);
+    if (la < 1) ctx.globalAlpha = 1;
   }
 }
 
@@ -145,9 +148,25 @@ function drawSideLabel(proj, x1, y1, x2, y2, label, color, off) {
   ctx.fillText(label, p.x, p.y);
 }
 
+
+// P2 (pass8): 캔버스 배경에 정수 격자 가이드 (면적 = 1×1 단위 사각의 합) — 면적증명을 격자와 함께 시각화
+function drawAreaLatticeBg(w, h) {
+  // 부드러운 8색 가로 띠 (페이지 디자인의 paper톤 위에 살짝 깔리는 형태)
+  const cols = ['rgba(212,163,92,0.06)','rgba(199,93,44,0.05)','rgba(107,126,78,0.06)','rgba(184,154,111,0.05)',
+                'rgba(31,58,95,0.05)','rgba(71,85,105,0.05)','rgba(148,163,184,0.06)','rgba(101,160,108,0.05)'];
+  const rows = 8;
+  const rowH = h / rows;
+  for (let i = 0; i < rows; i++) {
+    ctx.fillStyle = cols[i % cols.length];
+    ctx.fillRect(0, i * rowH, w, rowH);
+  }
+}
+
 function clearCanvas(w, h) {
   ctx.fillStyle = COLOR.paper;
   ctx.fillRect(0, 0, w, h);
+  // P2 (pass8): 정수 격자 가이드 배경
+  drawAreaLatticeBg(w, h);
 }
 
 function viewFor(size) {
@@ -176,10 +195,12 @@ function renderP0(w, h, u) {
     // single solid square
     drawRect(proj, 0, 0, S, S, COLOR.paper2, "(a+b)²", COLOR.ink);
   } else {
-    drawRect(proj, 0, 0, a, a, COLOR.mustard, `a² = ${a*a}`, COLOR.ink);
-    drawRect(proj, a + gap, 0, b, a, COLOR.hot, `ab = ${a*b}`, COLOR.paper);
-    drawRect(proj, 0, a + gap, a, b, COLOR.hot, `ab = ${a*b}`, COLOR.paper);
-    drawRect(proj, a + gap, a + gap, b, b, COLOR.sage, `b² = ${b*b}`, COLOR.paper);
+    // 레이블 fade-in: 분리 시작 직후에는 레이블이 흐릿하다가 진행될수록 진해짐
+    const la = Math.min(1, Math.max(0, (u - 0.05) / 0.25));
+    drawRect(proj, 0, 0, a, a, COLOR.mustard, `a² = ${a*a}`, COLOR.ink, la);
+    drawRect(proj, a + gap, 0, b, a, COLOR.hot, `ab = ${a*b}`, COLOR.paper, la);
+    drawRect(proj, 0, a + gap, a, b, COLOR.hot, `ab = ${a*b}`, COLOR.paper, la);
+    drawRect(proj, a + gap, a + gap, b, b, COLOR.sage, `b² = ${b*b}`, COLOR.paper, la);
   }
 
   // Side labels (outer)
@@ -379,6 +400,71 @@ function renderP4(w, h, u) {
   drawSideLabel(proj, 0, ys[2], 0, ys[2] + c, `c=${c}`, COLOR.ink, 0.6);
 }
 
+
+// P2 (pass7): 항상 표시되는 항등식 캡션 + 외곽 프레임 강조 — 면적증명을 식과 직접 연결
+function drawIdentityLine(w, h, pattern, a, b, c) {
+  ctx.save();
+  ctx.font = "700 14px D2Coding, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  // 좌측 라벨 (회색)
+  ctx.fillStyle = "#475569";
+  ctx.fillText("계산 :", 60, h - 16);
+  // 패턴별 식 — 색을 분리해 시각 다양성 + 의미 확장
+  const fmts = [
+    () => { // (a+b)²
+      ctx.fillStyle = "#0F172A"; ctx.fillText("("+a+"+"+b+")² =", 130, h - 16);
+      ctx.fillStyle = "#D4A35C"; ctx.fillText(""+(a*a), 195, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("+", 220, h - 16);
+      ctx.fillStyle = "#C75D2C"; ctx.fillText(""+(2*a*b), 240, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("+", 270, h - 16);
+      ctx.fillStyle = "#6B7E4E"; ctx.fillText(""+(b*b), 290, h - 16);
+      ctx.fillStyle = "#1F3A5F"; ctx.fillText("=", 320, h - 16);
+      ctx.fillStyle = "#C9302C"; ctx.fillText(""+((a+b)*(a+b)), 350, h - 16);
+    },
+    () => { // (a-b)²
+      const v = (a-b);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("("+a+"−"+b+")² =", 130, h - 16);
+      ctx.fillStyle = "#D4A35C"; ctx.fillText(""+(a*a), 195, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("−", 220, h - 16);
+      ctx.fillStyle = "#C75D2C"; ctx.fillText(""+(2*a*b), 240, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("+", 270, h - 16);
+      ctx.fillStyle = "#6B7E4E"; ctx.fillText(""+(b*b), 290, h - 16);
+      ctx.fillStyle = "#1F3A5F"; ctx.fillText("=", 320, h - 16);
+      ctx.fillStyle = "#C9302C"; ctx.fillText(""+(v*v), 350, h - 16);
+    },
+    () => { // (a+b)(a-b)
+      ctx.fillStyle = "#0F172A"; ctx.fillText("("+a+"+"+b+")("+a+"−"+b+") =", 130, h - 16);
+      ctx.fillStyle = "#D4A35C"; ctx.fillText(""+(a*a), 250, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("−", 280, h - 16);
+      ctx.fillStyle = "#6B7E4E"; ctx.fillText(""+(b*b), 300, h - 16);
+      ctx.fillStyle = "#1F3A5F"; ctx.fillText("=", 330, h - 16);
+      ctx.fillStyle = "#C9302C"; ctx.fillText(""+(a*a - b*b), 360, h - 16);
+    },
+    () => { // (x+a)(x+b)
+      const A1 = (a+b);
+      const A2 = (a*b);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("(x+"+a+")(x+"+b+") =", 130, h - 16);
+      ctx.fillStyle = "#D4A35C"; ctx.fillText("x²", 250, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("+", 280, h - 16);
+      ctx.fillStyle = "#C75D2C"; ctx.fillText((A1 === 1 ? "" : A1 === -1 ? "−" : ""+A1)+"x", 305, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("+", 340, h - 16);
+      ctx.fillStyle = "#6B7E4E"; ctx.fillText(""+A2, 360, h - 16);
+    },
+    () => { // (a+b+c)²
+      const sum = a+b+c;
+      ctx.fillStyle = "#0F172A"; ctx.fillText("("+a+"+"+b+"+"+c+")² =", 130, h - 16);
+      ctx.fillStyle = "#D4A35C"; ctx.fillText(""+(a*a+b*b+c*c), 220, h - 16);
+      ctx.fillStyle = "#0F172A"; ctx.fillText("+", 260, h - 16);
+      ctx.fillStyle = "#C75D2C"; ctx.fillText(""+(2*(a*b+b*c+c*a)), 285, h - 16);
+      ctx.fillStyle = "#1F3A5F"; ctx.fillText("=", 330, h - 16);
+      ctx.fillStyle = "#C9302C"; ctx.fillText(""+(sum*sum), 360, h - 16);
+    },
+  ];
+  (fmts[pattern] || fmts[0])();
+  ctx.restore();
+}
+
 function render() {
   fitCanvas();
   const rect = canvas.getBoundingClientRect();
@@ -396,42 +482,47 @@ function render() {
 }
 
 function renderFormulas() {
-  // current formula KaTeX
+  // current formula KaTeX (vendor 누락 환경 대비 가드)
   currentFormulaEl.innerHTML = "";
   const cur = PATTERNS[state.pattern];
-  katex.render(cur.tex, currentFormulaEl, { displayMode: true, throwOnError: false });
+  if (typeof katex !== "undefined" && katex && typeof katex.render === "function") {
+    try { katex.render(cur.tex, currentFormulaEl, { displayMode: true, throwOnError: false }); }
+    catch (e) { currentFormulaEl.textContent = cur.tex; }
+  } else {
+    currentFormulaEl.textContent = cur.tex;
+  }
 
   // substituted
   const a = state.a, b = state.b, c = state.c;
   let html = "";
   switch (state.pattern) {
     case 0:
-      html = `<span class="lhs">(a+b)² = (${a}+${b})² = ${(a+b)**2}</span><br/>` +
-             `<span class="rhs">a² + 2ab + b² = ${a*a} + ${2*a*b} + ${b*b} = ${a*a + 2*a*b + b*b}</span>`;
+      html = `<span class="lhs">$(a+b)^2 = (${a}+${b})^2 = ${(a+b)**2}$</span><br/>` +
+             `<span class="rhs">$a^2 + 2ab + b^2 = ${a*a} + ${2*a*b} + ${b*b} = ${a*a + 2*a*b + b*b}$</span>`;
       break;
     case 1: {
       const useB = Math.min(b, a - 1);
-      html = `<span class="lhs">(a−b)² = (${a}−${useB})² = ${(a-useB)**2}</span><br/>` +
-             `<span class="rhs">a² − 2ab + b² = ${a*a} − ${2*a*useB} + ${useB*useB} = ${a*a - 2*a*useB + useB*useB}</span>`;
+      html = `<span class="lhs">$(a-b)^2 = (${a}-${useB})^2 = ${(a-useB)**2}$</span><br/>` +
+             `<span class="rhs">$a^2 - 2ab + b^2 = ${a*a} - ${2*a*useB} + ${useB*useB} = ${a*a - 2*a*useB + useB*useB}$</span>`;
       break;
     }
     case 2: {
       const useB = Math.min(b, a - 1);
-      html = `<span class="lhs">(a+b)(a−b) = (${a}+${useB})(${a}−${useB}) = ${(a+useB)*(a-useB)}</span><br/>` +
-             `<span class="rhs">a² − b² = ${a*a} − ${useB*useB} = ${a*a - useB*useB}</span>`;
+      html = `<span class="lhs">$(a+b)(a-b) = (${a}+${useB})(${a}-${useB}) = ${(a+useB)*(a-useB)}$</span><br/>` +
+             `<span class="rhs">$a^2 - b^2 = ${a*a} - ${useB*useB} = ${a*a - useB*useB}$</span>`;
       break;
     }
     case 3: {
       const x = a, A = b, B = 2;
-      html = `<span class="lhs">(x+a)(x+b) = (${x}+${A})(${x}+${B}) = ${(x+A)*(x+B)}</span><br/>` +
-             `<span class="rhs">x² + (a+b)x + ab = ${x*x} + ${(A+B)*x} + ${A*B} = ${x*x + (A+B)*x + A*B}</span>`;
+      html = `<span class="lhs">$(x+a)(x+b) = (${x}+${A})(${x}+${B}) = ${(x+A)*(x+B)}$</span><br/>` +
+             `<span class="rhs">$x^2 + (a+b)x + ab = ${x*x} + ${(A+B)*x} + ${A*B} = ${x*x + (A+B)*x + A*B}$</span>`;
       break;
     }
     case 4: {
       const total = (a+b+c)**2;
       const expanded = a*a + b*b + c*c + 2*a*b + 2*b*c + 2*a*c;
-      html = `<span class="lhs">(a+b+c)² = (${a}+${b}+${c})² = ${total}</span><br/>` +
-             `<span class="rhs">a²+b²+c²+2ab+2bc+2ca = ${a*a}+${b*b}+${c*c}+${2*a*b}+${2*b*c}+${2*a*c} = ${expanded}</span>`;
+      html = `<span class="lhs">$(a+b+c)^2 = (${a}+${b}+${c})^2 = ${total}$</span><br/>` +
+             `<span class="rhs">$a^2+b^2+c^2+2ab+2bc+2ca = ${a*a}+${b*b}+${c*c}+${2*a*b}+${2*b*c}+${2*a*c} = ${expanded}$</span>`;
       break;
     }
   }
@@ -439,11 +530,17 @@ function renderFormulas() {
 
   // formulas list
   formulasListEl.innerHTML = "";
+  const hasKatex = (typeof katex !== "undefined" && katex && typeof katex.render === "function");
   PATTERNS.forEach((p, i) => {
     const div = document.createElement("div");
     div.className = "item" + (i === state.pattern ? " active" : "");
     const span = document.createElement("span");
-    katex.render(p.tex, span, { throwOnError: false });
+    if (hasKatex) {
+      try { katex.render(p.tex, span, { throwOnError: false }); }
+      catch (e) { span.textContent = p.tex; }
+    } else {
+      span.textContent = p.tex;
+    }
     div.appendChild(span);
     formulasListEl.appendChild(div);
   });
@@ -453,8 +550,8 @@ function setPattern(idx) {
   state.pattern = ((idx % PATTERNS.length) + PATTERNS.length) % PATTERNS.length;
   // toggle c slider
   cGroup.style.display = PATTERNS[state.pattern].showC ? "" : "none";
-  // reset animation
-  anim.t = 0;
+  // reset animation — 분할 완료 상태(=1)로 두어 대기 화면에서도 면적증명이 보이도록 (P2)
+  anim.t = 1;
   anim.playing = false;
   if (anim.rafId) cancelAnimationFrame(anim.rafId);
   playBtn.textContent = "▶ 재생";
@@ -590,3 +687,10 @@ if (window.tame && window.tame.events) {
 // Initial render (in case activate already fired)
 syncSliders();
 setPattern(state.pattern);
+
+// 캔버스 리사이즈 자동 재렌더 (P2 패치)
+if (typeof ResizeObserver !== 'undefined' && canvas) {
+  const __ro_p2 = new ResizeObserver(() => render());
+  __ro_p2.observe(canvas);
+}
+

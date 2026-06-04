@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>상자그림 비교</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; width: 100%; display: block; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .controls {
+    padding: 24px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preset-row button { flex: 1; min-width: 80px; padding: 8px; border-radius: 8px; border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 12px; }
+  .preset-row button:hover { background: #F1F5F9; }
+  .preset-row button.on { background: var(--primary); color: white; border-color: var(--primary); }
+  .group-block { padding: 10px 12px; background: #F8FAFC; border-radius: 8px; border: 1px solid var(--grid); }
+  .group-block h3 { margin: 0 0 6px 0; font-size: 13px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+  .group-block .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: middle; }
+  .group-block textarea { width: 100%; min-height: 60px; resize: vertical; padding: 6px; border: 1px solid var(--grid); border-radius: 6px; font-family: 'D2Coding', monospace; font-size: 12px; }
+  .step-row { display: flex; gap: 6px; }
+  .step-row button { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--grid); background: white; cursor: pointer; font-size: 12px; }
+  .step-row button.on { background: var(--accent); color: white; border-color: var(--accent); }
+  .stats-card { padding: 10px 12px; background: #F1F5F9; border-radius: 8px; font-size: 12px; }
+  .stats-card .row { display: grid; grid-template-columns: 60px 1fr 1fr; gap: 8px; padding: 3px 0; }
+  .stats-card .row.head { font-weight: 600; color: var(--primary); border-bottom: 1px solid var(--grid); margin-bottom: 4px; }
+  .stats-card .v { font-family: 'D2Coding', monospace; text-align: right; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">상자그림 비교</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">두 집단의 분포 비교</div>
+<canvas id="canvas"></canvas>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>상자그림 비교</h2>
+<p class="lead">두 집단을 같은 축 위·아래에 그려 중앙값·사분위수·이상치를 비교합니다. 단계 버튼으로 점에서 상자가 만들어지는 과정을 시연하세요.</p>
+</div>
+
+<div>
+<div class="row" style="margin-bottom:6px"><span class="label" style="font-weight:600;font-size:14px">상자 생성 단계</span></div>
+<div class="step-row" id="stepRow">
+  <button data-step="0">정렬</button>
+  <button data-step="1">중앙값</button>
+  <button data-step="2">Q1·Q3</button>
+  <button data-step="3">수염</button>
+  <button data-step="4" class="on">이상치</button>
+</div>
+</div>
+
+<div>
+<div class="row" style="margin-bottom:6px"><span class="label" style="font-weight:600;font-size:14px">프리셋</span></div>
+<div class="preset-row" id="presets">
+  <button class="on" data-key="height">키 (cm)</button>
+  <button data-key="score">시험점수</button>
+  <button data-key="commute">통학시간 (분)</button>
+</div>
+</div>
+
+<div class="group-block">
+  <h3><span><span class="swatch" style="background:#1F3A5F"></span>집단 A</span><span style="color:var(--muted);font-weight:400;font-size:11px">콤마/공백 구분</span></h3>
+  <textarea id="dataA"></textarea>
+</div>
+<div class="group-block">
+  <h3><span><span class="swatch" style="background:#C9302C"></span>집단 B</span><span style="color:var(--muted);font-weight:400;font-size:11px">콤마/공백 구분</span></h3>
+  <textarea id="dataB"></textarea>
+</div>
+
+<div class="stats-card">
+  <div class="row head"><span></span><span>A</span><span>B</span></div>
+  <div class="row"><span>최솟값</span><span class="v" id="aMin">-</span><span class="v" id="bMin">-</span></div>
+  <div class="row"><span>Q1</span><span class="v" id="aQ1">-</span><span class="v" id="bQ1">-</span></div>
+  <div class="row"><span>중앙값</span><span class="v" id="aMed">-</span><span class="v" id="bMed">-</span></div>
+  <div class="row"><span>Q3</span><span class="v" id="aQ3">-</span><span class="v" id="bQ3">-</span></div>
+  <div class="row"><span>최댓값</span><span class="v" id="aMax">-</span><span class="v" id="bMax">-</span></div>
+  <div class="row"><span>IQR</span><span class="v" id="aIQR">-</span><span class="v" id="bIQR">-</span></div>
+  <div class="row"><span>이상치</span><span class="v" id="aOut">0개</span><span class="v" id="bOut">0개</span></div>
+</div>
+
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

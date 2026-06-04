@@ -5,7 +5,7 @@
   "name": "행렬 변환 — 평면을 움직이는 2×2",
   "shortDescription": "2×2 행렬을 평면 변환으로 시각화. 회전·확대·반사·전단·합성·행렬식을 슬라이더와 격자로 시연",
   "description": "공통수학1 행렬 단원(2022 개정에서 부활)의 시연 도구. 2×2 행렬 [[a,b],[c,d]]을 평면의 일차변환으로 보여준다. 단위 정사각형(원본)과 변환 후 도형이 같은 좌표평면 위에 동시에 그려져, 행렬이 단순한 숫자 묶음이 아니라 평면을 움직이는 연산임을 시각화한다.\n\n6가지 프리셋(항등·회전·확대·x축 반사·전단·특이행렬)과 a, b, c, d 4개 슬라이더로 자유롭게 조작 가능. 합성 모드는 두 행렬 A, B를 동시에 입력해 BA와 AB를 함께 그려, 학생들이 직관적으로 받아들이기 어려운 비가환성(AB ≠ BA)을 한눈에 보여준다. 행렬식 det(A) = ad - bc 값과 변환된 단위사각형 넓이(=|det A|)를 함께 표시하여, 행렬식의 기하학적 의미(넓이 비율, 부호=방향 반전)를 가르친다.\n\n학생들이 ① 행렬을 기하적으로 보지 못하는 점, ② 행렬 곱의 비가환성, ③ 행렬식의 의미를 시각으로 풀어준다. 모든 식은 KaTeX로 실시간 갱신.\n\n적용 단원: 고1 / 공통수학1 / 행렬 / 행렬과 일차변환. 시연·동기유발용 (audience: teacher).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -44,7 +44,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -61,7 +63,41 @@
     "version": "2022",
     "level": "high",
     "subject": "공통수학1",
+    "track": "공통과목",
     "majorUnit": "행렬",
-    "minorUnit": "행렬과 일차변환"
-  }
+    "minorUnit": "행렬의 연산"
+  },
+  "achievementStandards": [
+    {
+      "code": "10공수1-04-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "10공수1-04-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12경수03-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "12경수03-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "2022 개정에서 행렬은 공통수학1 행렬 영역(10공수1-04-01 행렬의 뜻, 10공수1-04-02 2x2 범위 행렬의 연산)으로 도입. 단 선형변환·역행렬·행렬식은 본과정에 없으므로 진로선택 '경제 수학' 12경수03-02(2×2 역행렬), 12경수03-01(행렬 연산 활용)에 대응시킨다. 회전·반사·전단 등 기하 변환은 심화 자료."
 }

@@ -91,7 +91,29 @@ const PROOFS = [
   },
   {
     title: "사이의 수가 없다면",
-    steps: [],
+    steps: [
+      {
+        label: "Step 1. 실수의 조밀성",
+        narration: "서로 다른 두 실수 사이에는 반드시 또 다른 실수가 무수히 많이 존재한다.",
+        eq: "a \\neq b \\;\\Rightarrow\\; \\exists\\, c \\text{ such that } a < c < b \\text{ or } b < c < a",
+      },
+      {
+        label: "Step 2. 사이에 끼울 수가 있는가?",
+        narration: "0.999...과 1 사이에 들어갈 수가 있을까? '0.999...5' 같은 수는 정의 자체가 모순이다 — 9 가 무한히 이어진 뒤에 또 어떤 자릿수가 올 수 없다.",
+        eq: "\\not\\exists\\, c : 0.\\overline{9} < c < 1",
+      },
+      {
+        label: "Step 3. ε-논법으로 차이가 0",
+        narration: "임의의 양수 ε > 0 에 대해, 충분히 많은 9를 모으면 1 − 0.999...9 < ε 이 된다. 차이가 0보다 작은 어떤 양수보다도 작으므로 차이는 정확히 0이다.",
+        eq: "\\forall\\, \\varepsilon > 0,\\; \\exists\\, n : 1 - 0.\\underbrace{99\\cdots 9}_{n} < \\varepsilon",
+      },
+      {
+        label: "Step 4. 결론",
+        narration: "사이에 어떤 수도 끼울 수 없고, 차이가 0이므로 두 표기는 같은 수다.",
+        eq: "1 - 0.\\overline{9} = 0 \\;\\Longleftrightarrow\\; 0.\\overline{9} = 1",
+        conclusion: true,
+      },
+    ],
     visualKind: "intuition",
   },
 ];
@@ -153,16 +175,43 @@ function renderProof() {
   proofTitle.textContent = proof.title;
 
   if (currentTab === 3) {
-    // 직관 패널
-    proofMeta.textContent = "직관적 논거";
+    // 직관 패널: steps가 채워져 있으면 단계 카드 + 직관 시각 모두 표시
+    proofMeta.textContent = `직관적 논거 ${proof.steps && proof.steps.length ? `${currentStep + 1} / ${proof.steps.length}단계` : ""}`;
     stepsEl.innerHTML = "";
     visualEl.classList.add("hidden");
+    if (proof.steps && proof.steps.length > 0) {
+      // 단계 카드들 (다른 탭과 같은 형식)
+      proof.steps.slice(0, currentStep + 1).forEach((step, i) => {
+        const card = document.createElement("article");
+        card.className = "step-card" + (step.conclusion ? " conclusion" : "");
+        if (i === currentStep) card.classList.add("current");
+        const lbl = document.createElement("div");
+        lbl.className = "step-label";
+        lbl.textContent = step.label;
+        const eq = document.createElement("div");
+        eq.className = "step-eq";
+        renderTeX(eq, step.eq, true);
+        const nar = document.createElement("div");
+        nar.className = "step-narration";
+        nar.textContent = step.narration;
+        card.appendChild(lbl);
+        card.appendChild(eq);
+        card.appendChild(nar);
+        stepsEl.appendChild(card);
+      });
+      stepCurEl.textContent = String(currentStep + 1);
+      stepTotalEl.textContent = String(proof.steps.length);
+      prevBtn.disabled = currentStep <= 0;
+      nextBtn.disabled = currentStep >= proof.steps.length - 1;
+      resetBtn.disabled = false;
+    } else {
+      stepCurEl.textContent = "—";
+      stepTotalEl.textContent = "—";
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      resetBtn.disabled = true;
+    }
     renderIntuition();
-    stepCurEl.textContent = "—";
-    stepTotalEl.textContent = "—";
-    prevBtn.disabled = true;
-    nextBtn.disabled = true;
-    resetBtn.disabled = true;
     return;
   }
 
@@ -260,7 +309,7 @@ function renderFractionThirdVisual() {
   right.style.color = "var(--line)";
   right.innerHTML = `
     <div style="color: var(--muted); font-size: 11px; letter-spacing: 0.5px; margin-bottom: 6px;">긴 나눗셈</div>
-    <div>1 ÷ 3 = 0.333...</div>
+    <div>$1 \div 3 = 0.333\ldots$</div>
     <div style="margin-top: 8px; padding-left: 4px;">
       &nbsp;&nbsp;0.3 3 3 …<br>
       &nbsp;&nbsp;<span style="border-top: 1px solid var(--line); padding-top: 2px; display: inline-block; min-width: 90px;">3 ) 1.0 0 0</span><br>
@@ -303,9 +352,15 @@ function drawThirdPie(canvas) {
   ctx.fill();
   ctx.stroke();
 
-  // 셋으로 나누는 분할선 + 한 조각 강조
-  const colors = ["#FBE3CC", "#FBE3CC", "#FBE3CC"];
+  // 단계별 시각:
+  //   step 0: 한 조각만 강조 (=1/3 = 0.333...)
+  //   step 1: 양변에 ×3을 시각화 — 강조 조각이 점점 채워짐
+  //   step 2: 세 조각 모두 강조 (=3 × 1/3)
+  //   step 3: 원 전체 = 1 강조 (= 0.999... = 1)
   const highlight = "#C75D2C";
+  const step = Math.max(0, Math.min(3, currentStep));
+
+  // 분할선
   for (let i = 0; i < 3; i++) {
     const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
     const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / 3;
@@ -313,42 +368,83 @@ function drawThirdPie(canvas) {
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, r, a0, a1);
     ctx.closePath();
-    if (i === 0 && currentStep >= 0) {
-      ctx.fillStyle = "#FBE3CC";
-      ctx.fill();
-    }
     ctx.strokeStyle = "#2A2520";
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
 
-  // 강조: 한 조각만
-  const a0 = -Math.PI / 2;
-  const a1 = -Math.PI / 2 + (2 * Math.PI) / 3;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.arc(cx, cy, r, a0, a1);
-  ctx.closePath();
-  ctx.fillStyle = "rgba(199, 93, 44, 0.18)";
-  ctx.fill();
-  ctx.strokeStyle = highlight;
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  // step 별 채우기
+  let fillCount;
+  if (step === 0) fillCount = 1;
+  else if (step === 1) fillCount = 1; // 강조 + 화살표
+  else fillCount = 3;
+  for (let i = 0; i < fillCount; i++) {
+    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
+    const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = step >= 3
+      ? "rgba(199, 93, 44, 0.55)"
+      : (step === 2 ? "rgba(199, 93, 44, 0.32)" : "rgba(199, 93, 44, 0.18)");
+    ctx.fill();
+    ctx.strokeStyle = highlight;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
 
-  // 라벨: 1/3
-  ctx.fillStyle = "#2A2520";
-  ctx.font = "bold 18px 'D2Coding', monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const lx = cx + Math.cos(-Math.PI / 2 + Math.PI / 3) * (r * 0.55);
-  const ly = cy + Math.sin(-Math.PI / 2 + Math.PI / 3) * (r * 0.55);
-  ctx.fillText("1/3", lx, ly);
+  // step 1: ×3 라벨/화살표
+  if (step === 1) {
+    ctx.strokeStyle = highlight;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.78, -Math.PI / 2 + 0.2, -Math.PI / 2 + Math.PI * 1.4, false);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = highlight;
+    ctx.font = "bold 13px 'D2Coding', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("× 3", cx, cy - r - 4);
+  }
+
+  // step 3: '1' 강조 라벨
+  if (step >= 3) {
+    ctx.fillStyle = "#FBE3CC";
+    ctx.strokeStyle = highlight;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = highlight;
+    ctx.font = "bold 16px 'D2Coding', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("1", cx, cy);
+  } else {
+    // 라벨: 1/3 (강조 조각 위)
+    ctx.fillStyle = "#2A2520";
+    ctx.font = "bold 16px 'D2Coding', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const lx = cx + Math.cos(-Math.PI / 2 + Math.PI / 3) * (r * 0.55);
+    const ly = cy + Math.sin(-Math.PI / 2 + Math.PI / 3) * (r * 0.55);
+    ctx.fillText("1/3", lx, ly);
+  }
 
   // 캡션
   ctx.fillStyle = "#8B7355";
   ctx.font = "11px 'D2Coding', monospace";
   ctx.textAlign = "center";
-  ctx.fillText("원을 셋으로 나누면 한 조각 = 1/3", cx, h - 8);
+  const captions = [
+    "1/3 — 한 조각 (= 0.333...)",
+    "각 조각에 ×3 → 한 조각이 1/3 → 0.999... 의 한 자리",
+    "셋 모두 채우면 = 3 × 1/3",
+    "= 원 하나 = 1 = 0.999...",
+  ];
+  ctx.fillText(captions[step] || captions[0], cx, h - 8);
 }
 
 // 증명 2 시각: 두 식 정렬 빼기
@@ -714,16 +810,19 @@ function drawNumberLine(canvas) {
 
 function setTab(idx) {
   if (idx < 0 || idx >= PROOFS.length) return;
-  currentTab = idx;
-  currentStep = 0;
-  saveState();
-  renderTabs();
-  renderProof();
+  if (idx !== currentTab) {
+    currentTab = idx;
+    currentStep = 0;
+    saveState();
+    renderTabs();
+    renderProof();
+  }
 }
 
 function nextStep() {
-  if (currentTab === 3) return;
-  const total = PROOFS[currentTab].steps.length;
+  const proof = PROOFS[currentTab];
+  if (!proof.steps || proof.steps.length === 0) return;
+  const total = proof.steps.length;
   if (currentStep < total - 1) {
     currentStep++;
     saveState();
@@ -732,7 +831,8 @@ function nextStep() {
 }
 
 function prevStep() {
-  if (currentTab === 3) return;
+  const proof = PROOFS[currentTab];
+  if (!proof.steps || proof.steps.length === 0) return;
   if (currentStep > 0) {
     currentStep--;
     saveState();

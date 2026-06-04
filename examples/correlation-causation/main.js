@@ -115,8 +115,33 @@ const CASES = [
     },
   },
   {
+    id: "smoking",
+    title: "사례 4 — 흡연량 ↔ 폐암 발생률 (인과 O)",
+    xLabel: "흡연 갑수 (갑/일)",
+    yLabel: "폐암 발생률 (인구 10만 명당)",
+    groupLabels: ["고연령(50+)", "저연령(<50)"],
+    confounder: "(연령은 부분 영향이지만 핵심 인과는 흡연 자체)",
+    causalText: "참 — 인과 관계 (생물학적 메커니즘 입증)",
+    causalSub: "타르·니코틴이 폐세포 DNA 손상 → 발암",
+    description: "연령 그룹을 나눠도 그룹 내에서 흡연-폐암 양의 상관이 유지됨. 메커니즘이 입증된 실제 인과 사례.",
+    generate(rng, n) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const older = rng() < 0.5;
+        // 흡연량 x: 0~2.5갑/일
+        const x = rng() * 2.5;
+        // 기저 발생률: 고연령 20, 저연령 6 + 흡연 효과 (그룹 내에서도 강한 양의 상관)
+        const baseY = older ? 20 : 6;
+        const yMean = baseY + x * 35; // 흡연량 1갑 증가당 발생률 ~35 증가
+        const yn = Math.max(0, yMean + (rng() - 0.5) * 12);
+        pts.push({ x, y: yn, g: older ? 0 : 1 });
+      }
+      return pts;
+    },
+  },
+  {
     id: "random",
-    title: "사례 4 — 우연의 가짜 상관",
+    title: "사례 5 — 우연의 가짜 상관",
     xLabel: "변수 X (무관)",
     yLabel: "변수 Y (무관)",
     groupLabels: ["—", "—"],
@@ -162,7 +187,7 @@ const legend = document.getElementById("legend");
 // === 상태 ===
 const state = {
   caseIdx: 0,
-  sampleIdx: 1,
+  sampleIdx: 0,
   seed: 42,
   showColor: true,
   showSplit: false,
@@ -483,7 +508,7 @@ function drawSplitView(ctx, w, h, padL, padR, padT, padB, cur) {
   ctx.fillText(`혼란변수(${cur.confounder})로 분리 → 그룹 내 상관은 약하다`, w / 2, h - 18);
 
   stageTitle.textContent = cur.title + " — 분리 모드";
-  stageMeta.textContent = "그룹 내 상관이 약해진다면 전체 r은 혼란변수에 의한 가짜 상관일 수 있다.";
+  stageMeta.textContent = "그룹 내 상관이 약해진다면 전체 $r$은 혼란변수에 의한 가짜 상관일 수 있다.";
 }
 
 // === 숫자 포맷 ===
@@ -646,7 +671,7 @@ newSeedBtn.addEventListener("click", () => {
 document.addEventListener("keydown", (e) => {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
 
-  if (e.key >= "1" && e.key <= "4") {
+  if (e.key >= "1" && e.key <= "5") {
     setCase(parseInt(e.key, 10) - 1);
   } else if (e.key === "c" || e.key === "C") {
     state.showColor = !state.showColor;
@@ -685,7 +710,7 @@ document.addEventListener("keydown", (e) => {
 
 function resetState() {
   state.caseIdx = 0;
-  state.sampleIdx = 1;
+  state.sampleIdx = 0;
   state.seed = 42;
   state.showColor = true;
   state.showSplit = false;
@@ -694,8 +719,8 @@ function resetState() {
   colorToggle.checked = true;
   splitToggle.checked = false;
   regressionToggle.checked = true;
-  sampleSlider.value = "1";
-  sampleVal.textContent = String(SAMPLE_SIZES[1]);
+  sampleSlider.value = "0";
+  sampleVal.textContent = String(SAMPLE_SIZES[0]);
   seedSlider.value = "42";
   seedVal.textContent = "42";
   regenerateData();

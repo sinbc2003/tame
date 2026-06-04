@@ -5,7 +5,7 @@
   "name": "만델브로 집합 — 자기유사성과 무한",
   "shortDescription": "z² + c 반복으로 만들어지는 만델브로 집합을 줌하며 자기유사성과 복소수 동력학을 체감",
   "description": "복소평면 위 점 c에 대해 z_{n+1} = z_n² + c 반복이 발산하지 않는 c들을 모은 만델브로 집합을 시각화하는 동기유발 도구. 휠/클릭으로 줌인하며 깊이 들어갈수록 같은 모양이 무한히 반복되는 자기유사성을 체감하고, 한 점을 클릭하면 그 점의 반복 궤적을 시각으로 확인한다. 베이지 컬러맵으로 발산 속도를 표현.\n\n적용 단원: 고등 수학과 문화 / 자기유사성·복소수·반복 / 동기유발.",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -42,7 +42,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -57,8 +59,28 @@
     "country": "KR",
     "version": "2022",
     "level": "high",
-    "subject": "수학",
-    "majorUnit": "수학과 문화",
-    "minorUnit": "자기유사성·만델브로"
-  }
+    "subject": "수학과 문화",
+    "track": "융합선택",
+    "majorUnit": "예술과 수학",
+    "minorUnit": "프랙탈과 자기유사성"
+  },
+  "achievementStandards": [
+    {
+      "code": "12수문01-02",
+      "text": "원근법, 황금비, 쪽매맞춤 등을 사용한 미술이나 사진 작품과 관련된 기하학적 원리를 조사하고, 이를 활용하여 작품 제작이나 사진 촬영 등 관련 활동을 수행하게 한다.",
+      "domain": "예술과 수학",
+      "subject": "수학과 문화",
+      "level": "high"
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "10공수1-02-01",
+      "text": "복소수의 뜻과 성질을 설명하고, 사칙연산을 수행할 수 있다.",
+      "domain": "방정식과 부등식",
+      "subject": "공통수학1",
+      "level": "high"
+    }
+  ],
+  "curriculumRemappingNotes": "프랙탈·자기유사성·만델브로트 집합은 2022 개정 본과정에 단원이 없고 융합선택 '수학과 문화' 예술과 수학(12수문01-02 미술 속 기하학적 원리)에 가장 가깝다. 복소수 반복 z²+c는 공통수학1 10공수1-02-01(복소수의 뜻과 성질) 심화 자료로 활용 가능."
 }

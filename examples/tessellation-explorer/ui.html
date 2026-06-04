@@ -18,7 +18,15 @@
     --soft: #B89A6F;
     --line: #1A1A1A;
     --warn: #E6B62C;
-  }
+  
+      --muted: #64748B;
+      --accent: #C9302C;
+      --primary: #1F3A5F;
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --curve: #1F3A5F;
+      --base: #94A3B8;
+    }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; height: 100%;
@@ -350,7 +358,7 @@
         <canvas id="patternCanvas"></canvas>
       </div>
       <div class="canvas-wrap">
-        <span class="canvas-label right">한 꼭짓점 / 360°</span>
+        <span class="canvas-label right">한 꼭짓점 / $360°$</span>
         <canvas id="vertexCanvas"></canvas>
       </div>
     </main>
@@ -373,17 +381,17 @@
         <button class="ea-tab active" data-mode="0">
           <span class="num">PATTERN 01 · 정다각형</span>
           <span class="frm">정삼각형 {3.3.3.3.3.3}</span>
-          <span class="desc">한 꼭짓점에 6개 · 60°×6 = 360°</span>
+          <span class="desc">한 꼭짓점에 6개 · $60°\times 6 = 360°$</span>
         </button>
         <button class="ea-tab" data-mode="1">
           <span class="num">PATTERN 02 · 정다각형</span>
           <span class="frm">정사각형 {4.4.4.4}</span>
-          <span class="desc">한 꼭짓점에 4개 · 90°×4 = 360°</span>
+          <span class="desc">한 꼭짓점에 4개 · $90°\times 4 = 360°$</span>
         </button>
         <button class="ea-tab" data-mode="2">
           <span class="num">PATTERN 03 · 정다각형</span>
           <span class="frm">정육각형 {6.6.6}</span>
-          <span class="desc">한 꼭짓점에 3개 · 120°×3 = 360°</span>
+          <span class="desc">한 꼭짓점에 3개 · $120°\times 3 = 360°$</span>
         </button>
         <button class="ea-tab" data-mode="3">
           <span class="num">PATTERN 04 · 준정다각형</span>
@@ -397,31 +405,32 @@
         </button>
         <button class="ea-tab" data-mode="5">
           <span class="num">PATTERN 06 · 시도</span>
-          <span class="frm">정n각형 단일 시도</span>
-          <span class="desc">n = 3 ~ 12 슬라이더로 확인</span>
+          <span class="frm">정$n$각형 단일 시도</span>
+          <span class="desc">$n = 3 \sim 12$ 슬라이더로 확인</span>
         </button>
       </div>
     </div>
 
-    <div class="panel" id="tryPanel" style="display:none;">
-      <h2>시도 모드 — 단일 정n각형</h2>
+    <div class="panel" id="tryPanel">
+      <h2>시도 모드 — 단일 정$n$각형 ($n$ 변경 시 자동 진입)</h2>
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">n (변의 수)</span>
+          <span class="label">$n$ (변의 수)</span>
           <span class="val" id="nVal">5</span>
         </div>
         <input type="range" id="nSlider" min="3" max="12" step="1" value="5" />
       </div>
       <div class="formula-box" style="margin-top:8px;">
-        <div class="lbl">한 내각 · 360° 충족 여부</div>
+        <div class="lbl">한 내각 · $360°$ 충족 여부</div>
         <div class="ea-formula-block" id="tryFormula"></div>
+        <div id="tryReason" style="margin-top:8px;font-size:12px;line-height:1.5;font-family:'D2Coding',monospace;"></div>
       </div>
     </div>
 
     <div class="panel">
       <h2>핵심 공식</h2>
       <div class="formula-box">
-        <div class="lbl">정n각형 한 내각</div>
+        <div class="lbl">정$n$각형 한 내각</div>
         <div class="ea-formula-block" id="formulaInterior"></div>
       </div>
       <div class="formula-box" style="margin-top:8px;">
@@ -448,7 +457,7 @@
 
     <div class="hint" id="hintBox">
       <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span><span class="kbd">5</span> 패턴 ·
-      <span class="kbd">←</span><span class="kbd">→</span> n 변경 ·
+      <span class="kbd">←</span><span class="kbd">→</span> $n$ 변경 ·
       <span class="kbd">G</span> 격자 ·
       <span class="kbd">C</span> 색 ·
       <span class="kbd">R</span> 리셋

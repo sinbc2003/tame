@@ -90,7 +90,34 @@ const state = {
   pe_x: DEFAULTS.pe_x, pe_y: DEFAULTS.pe_y,
   ph_x: DEFAULTS.ph_x, ph_y: DEFAULTS.ph_y,
   dragging: false,
+  // 통합 이심률 슬라이더 값 (0..3); a=4 고정 기준
+  eUnified: 0.7,
 };
+
+// 이심률 e (0..3)에 따라 모드/파라미터 자동 조정
+// e < 0.95 → 타원 (a=4, b = a*sqrt(1-e^2))
+// 0.95 <= e <= 1.05 → 포물선 (p = 1)
+// e > 1.05 → 쌍곡선 (a=2, b = a*sqrt(e^2-1))
+function applyUnifiedEccentricity(e) {
+  state.eUnified = Math.max(0, Math.min(3, e));
+  if (state.eUnified < 0.95) {
+    const a = 4;
+    const b = a * Math.sqrt(Math.max(0, 1 - state.eUnified * state.eUnified));
+    state.ea = a;
+    state.eb = Math.max(0.5, b);
+    setMode('ellipse');
+  } else if (state.eUnified <= 1.05) {
+    state.p = 1;
+    setMode('parabola');
+  } else {
+    const a = 2;
+    const b = a * Math.sqrt(Math.max(0, state.eUnified * state.eUnified - 1));
+    state.ha = a;
+    state.hb = Math.max(0.5, Math.min(6, b));
+    setMode('hyperbola');
+  }
+  markDirty();
+}
 
 // === 캔버스 ===
 let cw = 0, ch = 0;
@@ -312,8 +339,12 @@ function drawAsymptotes() {
   ctx.fillStyle = COLORS.asymp;
   ctx.font = "11px D2Coding, monospace";
   ctx.textAlign = "left";
-  ctx.fillText(`y = ${fmt(k, 2)}x`, fromX(VIEW.xMax * 0.85), fromY(k * VIEW.xMax * 0.85) - 6);
-  ctx.fillText(`y = -${fmt(k, 2)}x`, fromX(VIEW.xMax * 0.85), fromY(-k * VIEW.xMax * 0.85) + 14);
+  // y = kx (positive asymptote)
+  const kPos = Math.abs(k - 1) < 1e-9 ? "x" : Math.abs(k + 1) < 1e-9 ? "-x" : `${fmt(k, 2)}x`;
+  // y = -kx (negative asymptote)
+  const kNeg = Math.abs(k - 1) < 1e-9 ? "-x" : Math.abs(k + 1) < 1e-9 ? "x" : `-${fmt(k, 2)}x`;
+  ctx.fillText(`y = ${kPos}`, fromX(VIEW.xMax * 0.85), fromY(k * VIEW.xMax * 0.85) - 6);
+  ctx.fillText(`y = ${kNeg}`, fromX(VIEW.xMax * 0.85), fromY(-k * VIEW.xMax * 0.85) + 14);
 }
 
 function drawDirectrix() {
@@ -419,11 +450,10 @@ function renderParabola() {
     drawDistanceLine(P.x, P.y, -p, P.y, COLORS.directrix, dPD, "PD");
     // 정의 메시지
     const eq = Math.abs(dPF - dPD) < 0.05;
-    defBadge.innerHTML =
-      `<span class="em">PF = PD</span>: <strong>${fmt(dPF, 2)}</strong> vs <strong>${fmt(dPD, 2)}</strong>` +
-      (eq ? "  ← 곡선 위" : `  (차 ${fmt(dPF - dPD, 2)})`);
+    defBadge.innerHTML = texHtml(`<span class="em">$\\overline{PF} = \\overline{PD}$</span>: <strong>${fmt(dPF, 2)}</strong> vs <strong>${fmt(dPD, 2)}</strong>` +
+      (eq ? "  ← 곡선 위" : `  (차 ${fmt(dPF - dPD, 2)})`));
   } else {
-    defBadge.innerHTML = `포물선: PF = (점→준선 거리)`;
+    defBadge.innerHTML = texHtml(`포물선: $\\overline{PF} = $ (점→준선 거리)`);
   }
   drawPointP(P.x, P.y);
 }
@@ -456,11 +486,10 @@ function renderEllipse() {
     drawDistanceLine(P.x, P.y, c, 0, COLORS.dist2, d2, "PF₂");
     const sum = d1 + d2;
     const eq = Math.abs(sum - 2 * a) < 0.08;
-    defBadge.innerHTML =
-      `<span class="em">PF₁ + PF₂ = ${fmt(sum, 2)}</span> · 2a = ${fmt(2 * a, 2)}` +
-      (eq ? "  ← 곡선 위" : `  (차 ${fmt(sum - 2 * a, 2)})`);
+    defBadge.innerHTML = texHtml(`<span class="em">$\\overline{PF_1} + \\overline{PF_2} = ${fmt(sum, 2)}$</span> · $2a = ${fmt(2 * a, 2)}$` +
+      (eq ? "  ← 곡선 위" : `  (차 ${fmt(sum - 2 * a, 2)})`));
   } else {
-    defBadge.innerHTML = `타원: PF₁ + PF₂ = 2a (일정)`;
+    defBadge.innerHTML = texHtml(`타원: $\\overline{PF_1} + \\overline{PF_2} = 2a$ (일정)`);
   }
   drawPointP(P.x, P.y);
 }
@@ -490,13 +519,22 @@ function renderHyperbola() {
     drawDistanceLine(P.x, P.y, c, 0, COLORS.dist2, d2, "PF₂");
     const diff = Math.abs(d1 - d2);
     const eq = Math.abs(diff - 2 * a) < 0.08;
-    defBadge.innerHTML =
-      `<span class="em">|PF₁ − PF₂| = ${fmt(diff, 2)}</span> · 2a = ${fmt(2 * a, 2)}` +
-      (eq ? "  ← 곡선 위" : `  (차 ${fmt(diff - 2 * a, 2)})`);
+    defBadge.innerHTML = texHtml(`<span class="em">$|\\overline{PF_1} - \\overline{PF_2}| = ${fmt(diff, 2)}$</span> · $2a = ${fmt(2 * a, 2)}$` +
+      (eq ? "  ← 곡선 위" : `  (차 ${fmt(diff - 2 * a, 2)})`));
   } else {
-    defBadge.innerHTML = `쌍곡선: |PF₁ − PF₂| = 2a (일정)`;
+    defBadge.innerHTML = texHtml(`쌍곡선: $|\\overline{PF_1} - \\overline{PF_2}| = 2a$ (일정)`);
   }
   drawPointP(P.x, P.y);
+}
+
+
+// === KaTeX 인라인 렌더 헬퍼: $..$ 마커 → renderToString ===
+function texHtml(html) {
+  if (!katexReady || !window.katex) return html;
+  return html.replace(/\$([^$]+)\$/g, (_, tex) => {
+    try { return window.katex.renderToString(tex, { throwOnError: false }); }
+    catch(_) { return tex; }
+  });
 }
 
 // === KaTeX 출력 ===
@@ -529,7 +567,11 @@ function updateOutputs() {
   // 상태 표
   if (state.mode === "parabola") {
     const p = state.p;
-    renderTex(statusStd, `y^2 = ${fmt(4 * p, 2)}\\,x`);
+    {
+      const fp = 4 * p;
+      const lead = Math.abs(fp - 1) < 1e-9 ? "" : Math.abs(fp + 1) < 1e-9 ? "-" : `${fmt(fp, 2)}\\,`;
+      renderTex(statusStd, `y^2 = ${lead}x`);
+    }
     renderTex(statusFocus, `(${fmt(p, 2)},\\ 0)`);
     statusExtraLabel.textContent = "준선";
     renderTex(statusExtra, `x = ${fmt(-p, 2)}`);
@@ -554,7 +596,11 @@ function updateOutputs() {
     renderTex(statusStd, `\\dfrac{x^2}{${fmt(a * a, 2)}} - \\dfrac{y^2}{${fmt(b * b, 2)}} = 1`);
     renderTex(statusFocus, `(\\pm ${fmt(c, 2)},\\ 0)`);
     statusExtraLabel.textContent = "점근선";
-    renderTex(statusExtra, `y = \\pm ${fmt(b / a, 3)}\\,x`);
+    {
+      const k = b / a;
+      const kStr = Math.abs(k - 1) < 1e-9 ? "" : `${fmt(k, 3)}\\,`;
+      renderTex(statusExtra, `y = \\pm ${kStr}x`);
+    }
     renderTex(statusEcc, `e = ${fmt(c / a, 3)}`);
   }
 }
@@ -625,6 +671,18 @@ snapToggle.addEventListener("change", () => {
   }
   markDirty(); saveStateDebounced();
 });
+
+// 통합 이심률 슬라이더
+const eUniSlider = document.getElementById("eUniSlider");
+const eUniValEl = document.getElementById("eUniVal");
+if (eUniSlider) {
+  eUniSlider.addEventListener("input", () => {
+    const v = parseFloat(eUniSlider.value);
+    if (eUniValEl) eUniValEl.textContent = fmt(v, 2);
+    applyUnifiedEccentricity(v);
+    saveStateDebounced();
+  });
+}
 
 // === 리셋 ===
 function reset() {

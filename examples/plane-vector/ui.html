@@ -422,26 +422,26 @@
         <h2>벡터 a, b</h2>
         <div class="vec-card active active-a" id="cardA">
           <div class="vec-head">
-            <span class="vec-name">a = (a₁, a₂)</span>
+            <span class="vec-name">$\vec{a} = (a_1, a_2)$</span>
             <span class="active-tag">ACTIVE</span>
           </div>
           <div class="vec-row">
-            <label>a₁<input type="number" id="a1" step="1" value="4" /></label>
-            <label>a₂<input type="number" id="a2" step="1" value="3" /></label>
+            <label>$a_1$<input type="number" id="a1" step="1" value="4" /></label>
+            <label>$a_2$<input type="number" id="a2" step="1" value="3" /></label>
           </div>
         </div>
         <div class="vec-card active-b" id="cardB">
           <div class="vec-head">
-            <span class="vec-name">b = (b₁, b₂)</span>
+            <span class="vec-name">$\vec{b} = (b_1, b_2)$</span>
             <span class="active-tag">ACTIVE</span>
           </div>
           <div class="vec-row">
-            <label>b₁<input type="number" id="b1" step="1" value="5" /></label>
-            <label>b₂<input type="number" id="b2" step="1" value="-2" /></label>
+            <label>$b_1$<input type="number" id="b1" step="1" value="5" /></label>
+            <label>$b_2$<input type="number" id="b2" step="1" value="-2" /></label>
           </div>
         </div>
         <div class="scalar-row" id="scalarRow">
-          <span class="label">k</span>
+          <span class="label">$k$</span>
           <input type="range" id="kSlider" min="-3" max="3" step="0.1" value="1" />
           <span class="val" id="kVal">1.0</span>
         </div>
@@ -469,39 +469,39 @@
 
     <footer class="ea-status">
       <div class="stat a">
-        <div class="lhs">a = (a₁, a₂)</div>
+        <div class="lhs">$\vec{a} = (a_1, a_2)$</div>
         <div class="num" id="statA">(4, 3)</div>
       </div>
       <div class="stat b">
-        <div class="lhs">b = (b₁, b₂)</div>
+        <div class="lhs">$\vec{b} = (b_1, b_2)$</div>
         <div class="num" id="statB">(5, -2)</div>
       </div>
       <div class="stat a">
-        <div class="lhs">|a|</div>
+        <div class="lhs">$|\vec{a}|$</div>
         <div class="num" id="statMagA">5.00</div>
       </div>
       <div class="stat b">
-        <div class="lhs">|b|</div>
+        <div class="lhs">$|\vec{b}|$</div>
         <div class="num" id="statMagB">5.39</div>
       </div>
       <div class="stat angle">
-        <div class="lhs">θ (a, b 사이 각)</div>
+        <div class="lhs">$\theta$ ($\vec{a}, \vec{b}$ 사이 각)</div>
         <div class="num" id="statTheta">63.4°</div>
       </div>
       <div class="stat dot">
-        <div class="lhs">a · b (스칼라)</div>
+        <div class="lhs">$\vec{a} \cdot \vec{b}$ (스칼라)</div>
         <div class="num" id="statDot">14</div>
       </div>
       <div class="stat dot">
-        <div class="lhs">|a||b|cosθ</div>
+        <div class="lhs">$|\vec{a}||\vec{b}|\cos\theta$</div>
         <div class="num" id="statDot2">14.00</div>
       </div>
       <div class="stat proj">
-        <div class="lhs">b 방향 정사영 길이</div>
+        <div class="lhs">$\vec{b}$ 방향 정사영 길이</div>
         <div class="num" id="statProj">2.60</div>
       </div>
       <div class="stat perp">
-        <div class="lhs">수직 조건 a·b = 0</div>
+        <div class="lhs">수직 조건 $\vec{a} \cdot \vec{b} = 0$</div>
         <div class="num no" id="statPerp">NO</div>
       </div>
     </footer>

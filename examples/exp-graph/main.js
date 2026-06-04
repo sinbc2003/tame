@@ -265,8 +265,8 @@ function renderNow(a, b, p, q) {
   const sign = a >= 0 ? "위로" : "아래로";
   const asymY = formatNumber(q, 1);
   nowBox.textContent =
-    `현재: a=${formatNumber(a, 1)}, b=${formatNumber(b, 2)} (${trend}), p=${formatNumber(p, 1)}, q=${formatNumber(q, 1)}` +
-    `  ·  점근선 y=${asymY}  ·  계수 a가 ${sign}  ·  기준점 (${formatNumber(p, 1)}, ${formatNumber(a + q, 1)})`;
+    `현재: $a=${formatNumber(a, 1)}, b=${formatNumber(b, 2)}$ (${trend}), $p=${formatNumber(p, 1)}, q=${formatNumber(q, 1)}$` +
+    `  ·  점근선 $y=${asymY}$  ·  계수 $a$가 ${sign}  ·  기준점 $(${formatNumber(p, 1)}, ${formatNumber(a + q, 1)})$`;
 }
 
 // --- Events ---------------------------------------------------
@@ -287,7 +287,38 @@ invertBtn.addEventListener("click", () => {
   saveStateDebounced();
 });
 
+// 자동 플레이: b 값 점진 증감 (1.1 → 4 → 0.3 → ...)
+let _autoPlayTimer = null;
+let _autoPlayDir = 1;
+function autoPlayTick() {
+  const cur = parseFloat(bSlider.value);
+  const min = parseFloat(bSlider.min);
+  const max = parseFloat(bSlider.max);
+  const step = 0.05;
+  let next = cur + _autoPlayDir * step;
+  if (next >= max) { next = max; _autoPlayDir = -1; }
+  else if (next <= min) { next = min; _autoPlayDir = 1; }
+  // 1 부근은 점프 (지수함수가 의미 없음)
+  if (Math.abs(next - 1) < 0.04) {
+    next = (_autoPlayDir > 0) ? 1.05 : 0.95;
+  }
+  bSlider.value = next;
+  render();
+  saveStateDebounced();
+}
+function setAutoPlay(on) {
+  if (_autoPlayTimer) { clearInterval(_autoPlayTimer); _autoPlayTimer = null; }
+  if (on) _autoPlayTimer = setInterval(autoPlayTick, 90);
+  const btn = document.getElementById("autoPlayBtn");
+  if (btn) btn.textContent = on ? "자동 ⏸" : "자동 ▶";
+}
+{
+  const apBtn = document.getElementById("autoPlayBtn");
+  if (apBtn) apBtn.addEventListener("click", () => setAutoPlay(_autoPlayTimer === null));
+}
+
 resetBtn.addEventListener("click", () => {
+  setAutoPlay(false);
   aSlider.value = DEFAULTS.a;
   bSlider.value = DEFAULTS.b;
   pSlider.value = DEFAULTS.p;

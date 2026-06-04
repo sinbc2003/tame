@@ -5,7 +5,7 @@
   "name": "도수분포·히스토그램 빌더",
   "shortDescription": "원시 데이터에서 도수분포표·히스토그램·도수분포다각형을 단계별로 만들어 보여주는 시연 도구",
   "description": "원시 자료(점수·기록·키 등)를 입력하면 계급 폭에 따라 도수분포표가 실시간으로 갱신되고, 히스토그램과 도수분포다각형이 함께 그려진다. '단계별 만들기'를 누르면 점→분류→막대→다각형 순으로 구성 과정을 애니메이션으로 보여준다. 평균·중앙값·최빈값·표준편차 등 대푯값과 산포도를 KaTeX 수식과 함께 정리해 시연한다.\n\n적용 단원: 중1 자료의 정리(도수분포·히스토그램) / 중3 통계(대푯값·산포도).",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -55,8 +55,34 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "자료의 정리와 해석",
-    "minorUnit": "도수분포·히스토그램",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "자료와 가능성",
+    "minorUnit": "도수분포표·히스토그램·도수분포다각형"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수04-02",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수04-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "9수04-03",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "2022 개정 중학수학 자료와 가능성 영역 9수04-02(자료를 줄기와 잎 그림, 도수분포표, 히스토그램, 도수분포다각형으로 나타내고 해석)에 정확히 대응된다. 대푯값(9수04-01)·상대도수(9수04-03)도 부가적으로 다룰 수 있다."
 }

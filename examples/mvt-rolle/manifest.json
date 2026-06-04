@@ -1,0 +1,85 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.mvt-rolle",
+  "name": "평균값 정리·롤의 정리",
+  "shortDescription": "할선과 평행한 접선이 반드시 존재함을 시각 시연 (롤의 정리 포함)",
+  "description": "미적분Ⅰ / 미분 / 평균값 정리 단원 동기유발 시연. 곡선 f(x)와 구간 [a, b]에서 양 끝점을 잇는 할선(파랑)을 그리고, 평균값 정리를 만족하는 점 c에서의 접선(빨강)을 자동으로 찾아 표시한다. 곡선 프리셋(이차·삼차·사인파·지수)과 a, b 슬라이더(또는 끝점 드래그), '롤 모드'(f(b) ↔ f(a)에 맞춰 함수 평행이동)로 평균변화율 = 순간변화율인 c를 30초 안에 직관 발견. 우측: f(a), f(b), 평균변화율, 접선기울기 카드와 KaTeX 수식.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "평균값정리",
+    "롤의정리",
+    "미분",
+    "접선",
+    "할선",
+    "미적분Ⅰ",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "audience": "teacher",
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "미적분Ⅰ",
+    "majorUnit": "미분",
+    "minorUnit": "평균값 정리"
+  },
+  "achievementStandards": [
+    {
+      "code": "12미적Ⅰ-02-06",
+      "text": "함수에 대한 평균값 정리를 설명하고, 이를 활용할 수 있다.",
+      "domain": "미분",
+      "subject": "미적분Ⅰ",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "곡선과 할선·접선의 평행을 자동으로 찾아 평균값 정리를 직관 시연 — 본 기준과 정확히 일치."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12미적Ⅰ-02-05",
+      "text": "미분계수와 접선의 기울기의 관계를 이해하고, 접선의 방정식을 구할 수 있다.",
+      "domain": "미분",
+      "subject": "미적분Ⅰ",
+      "level": "high",
+      "rationale": "접선의 방정식 단원에서 접선 시각화 도구로 보조 활용 가능."
+    }
+  ]
+}

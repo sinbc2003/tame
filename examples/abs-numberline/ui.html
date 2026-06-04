@@ -335,7 +335,7 @@
 <div class="header ea-header">
 <span class="badge">EDUSHIN · TIER1</span>
 <h1 class="title ea-title">절댓값과 수직선 — 거리로 만나는 |x|</h1>
-<span class="step-pill" id="modePill">|X| ≤ K</span>
+<span class="step-pill" id="modePill">$|x| \le k$</span>
 <span class="hint-inline">A/D = a 이동 · J/L = b 이동 · 1~4 = 부등식 모드 · SPACE = 영역 토글</span>
 </div>
 <div class="main">
@@ -347,15 +347,15 @@
 <h2>거리값</h2>
 <div class="stat-grid">
 <div class="stat a ea-status">
-<div class="lhs" id="lhsA">|a|</div>
+<div class="lhs" id="lhsA">$|a|$</div>
 <div class="num" id="absA">3</div>
 </div>
 <div class="stat b">
-<div class="lhs" id="lhsB">|b|</div>
+<div class="lhs" id="lhsB">$|b|$</div>
 <div class="num" id="absB">5</div>
 </div>
 <div class="stat ab">
-<div class="lhs" id="lhsAB">|a−b|</div>
+<div class="lhs" id="lhsAB">$|a-b|$</div>
 <div class="num" id="absAB">8</div>
 </div>
 </div>
@@ -377,9 +377,9 @@
 <input id="b" max="10" min="-10" step="1" type="range" value="-5"/>
 </div>
 <div class="legend">
-<div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>|a| 띠</span></div>
-<div class="item"><span class="swatch" style="background:var(--hot)"></span><span>|a−b| 띠</span></div>
-<div class="item"><span class="swatch" style="background:var(--sage)"></span><span>|b| 띠</span></div>
+<div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>$|a|$ 띠</span></div>
+<div class="item"><span class="swatch" style="background:var(--hot)"></span><span>$|a-b|$ 띠</span></div>
+<div class="item"><span class="swatch" style="background:var(--sage)"></span><span>$|b|$ 띠</span></div>
 <div class="item"><span class="swatch" style="background:rgba(26,26,26,0.18); border-color:var(--line)"></span><span>음수 영역</span></div>
 </div>
 </div>
@@ -397,10 +397,10 @@
 <div class="panel" style="padding:12px">
 <h2>부등식 모드</h2>
 <div class="mode-grid" id="modeGrid">
-<button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>|x| ≤ k</span></button>
-<button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>|x| ≥ k</span></button>
-<button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>|x − a| ≤ k</span></button>
-<button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>|x − a| ≥ k</span></button>
+<button class="mode-btn active" data-mode="0"><span class="num">[1]</span><span>$|x| \le k$</span></button>
+<button class="mode-btn" data-mode="1"><span class="num">[2]</span><span>$|x| \ge k$</span></button>
+<button class="mode-btn" data-mode="2"><span class="num">[3]</span><span>$|x - a| \le k$</span></button>
+<button class="mode-btn" data-mode="3"><span class="num">[4]</span><span>$|x - a| \ge k$</span></button>
 </div>
 </div>
 <div class="panel">
@@ -410,7 +410,7 @@
 <span class="label">k</span>
 <span class="val" id="kVal">3</span>
 </div>
-<input id="k" max="10" min="0" step="1" type="range" value="3"/>
+<input id="k" max="10" min="0" step="0.5" type="range" value="3"/>
 </div>
 <div class="ineq-toggle-row">
 <button class="toggle-btn on" id="regionToggle">해 영역 표시: ON</button>

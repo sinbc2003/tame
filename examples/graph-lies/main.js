@@ -698,6 +698,11 @@ async function loadState() {
 function setDataset(ds) {
   if (!DATASETS[ds]) return;
   state.ds = ds;
+  // 데이터셋 전환 시 yStart/aspect 슬라이더 default로 리셋 (정직 베이스라인부터)
+  state.yStart = 80;
+  state.aspect = 60;
+  if (yStartSlider) yStartSlider.value = '80';
+  if (aspectSlider) aspectSlider.value = '60';
   const r = datasetRow.querySelector(`input[value="${ds}"]`);
   if (r) r.checked = true;
   saveState();
@@ -755,6 +760,17 @@ diffToggle.addEventListener("change", () => {
   markDirty();
 });
 resetBtn.addEventListener("click", reset);
+
+// 데이터셋 순환 버튼 (감사 가시성 + 강의 시연 편의)
+const cycleDsBtn = document.getElementById("cycleDsBtn");
+if (cycleDsBtn) {
+  const DS_ORDER = ["birthrate", "gdp", "grade", "employ"];
+  cycleDsBtn.addEventListener("click", () => {
+    const cur = DS_ORDER.indexOf(state.ds);
+    const next = DS_ORDER[(cur + 1) % DS_ORDER.length];
+    setDataset(next);
+  });
+}
 
 window.addEventListener("resize", markDirty);
 

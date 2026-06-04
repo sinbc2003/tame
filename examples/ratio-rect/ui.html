@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>정비례·반비례 직사각형</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #0E9F6E;
+    --series-4: #B45309;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 26px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .formula .red { color: var(--accent); }
+  .formula .gray { color: var(--muted); }
+  .formula .green { color: #0E9F6E; }
+  .controls {
+    padding: 24px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .scenario {
+    padding: 10px 12px;
+    background: #FEF7F4;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.5;
+    border-left: 3px solid var(--accent);
+  }
+  .result-box {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .result-box strong {
+    color: var(--ink);
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 14px;
+  }
+  .result-box .res { color: var(--accent); font-size: 15px; }
+  .result-box .green { color: #0E9F6E; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula" id="formula">정비례 $y = $<span class="red">$k$</span>$x$ · 반비례 $y = $<span class="green">$\frac{k}{x}$</span></div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>정비례·반비례</h2>
+    <p class="lead">왼쪽 <span style="color:var(--accent);font-weight:600;">정비례</span>: x가 커지면 직사각형 면적도 커집니다. 오른쪽 <span style="color:#0E9F6E;font-weight:600;">반비례</span>: x가 커져도 면적은 그대로(=k). 모양만 변합니다.</p>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">x · 입력값</span><span class="val" id="xVal">2.0</span></div>
+    <input id="x" type="range" min="0.5" max="10" step="0.1" value="2"/>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">k · 비례 상수</span><span class="val" id="kVal">6</span></div>
+    <input id="k" type="range" min="1" max="20" step="0.5" value="6"/>
+  </div>
+
+  <div class="toggles">
+    <label><input id="showGraph" type="checkbox" checked/> 그래프 함께 표시</label>
+    <label><input id="showAreaFill" type="checkbox" checked/> 직사각형 면적 강조</label>
+  </div>
+
+  <div class="scenario" id="scenarioBox">시나리오: <strong>속력×시간=거리</strong> (정비례)</div>
+
+  <button class="reset-btn" id="cycle" style="margin-top:0;">다음 시나리오</button>
+
+  <div class="result-box" id="resultBox"></div>
+
+  <button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

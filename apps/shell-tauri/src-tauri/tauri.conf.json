@@ -10,6 +10,7 @@
     "frontendDist": "../../shell/dist/renderer"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "TAME",

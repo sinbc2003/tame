@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+  <title>WW2 Heavy Bomber (top-down)</title>
+  <defs>
+    <linearGradient id="fuse" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9BD9C"/>
+      <stop offset="0.5" stop-color="#A89878"/>
+      <stop offset="1" stop-color="#7D6B49"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B4A687"/>
+      <stop offset="0.5" stop-color="#9C8B65"/>
+      <stop offset="1" stop-color="#6B4F2E"/>
+    </linearGradient>
+    <radialGradient id="eng" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#5A4A33"/>
+      <stop offset="0.6" stop-color="#3D311F"/>
+      <stop offset="1" stop-color="#1F1810"/>
+    </radialGradient>
+    <radialGradient id="prop" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="rgba(60,50,35,0.0)"/>
+      <stop offset="0.85" stop-color="rgba(60,50,35,0.18)"/>
+      <stop offset="1" stop-color="rgba(60,50,35,0.0)"/>
+    </radialGradient>
+    <linearGradient id="canopy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9AB0C2"/>
+      <stop offset="1" stop-color="#5C6F82"/>
+    </linearGradient>
+  </defs>
+
+  <!-- coords: nose at left, tail at right. center y=250. -->
+
+  <!-- main wing (large trapezoid spanning from inner fuselage outward) -->
+  <!-- left (top of canvas in main.js? no: y negative = top in screen).
+       In SVG y grows downward, just like main.js after pToScreen. We'll mirror the same layout. -->
+
+  <!-- WING (upper, y small) -->
+  <path d="M 320,237 L 380,75 L 480,75 L 472,237 Z" fill="url(#wing)" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"/>
+  <!-- WING (lower) -->
+  <path d="M 320,263 L 380,425 L 480,425 L 472,263 Z" fill="url(#wing)" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- fuselage (long body, nose to tail) -->
+  <!-- nose tip x=32 (norm -0.92), nose end x=120 (norm -0.7) -->
+  <!-- tail start x=580 (norm 0.45), tail end x=740 (norm 0.85) -->
+  <path d="M 32,250
+           C 50,228 90,222 120,222
+           L 580,222
+           L 740,242
+           L 740,258
+           L 580,278
+           L 120,278
+           C 90,278 50,272 32,250 Z"
+        fill="url(#fuse)" stroke="#3A2A14" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- spine highlight stripe -->
+  <line x1="60" y1="250" x2="730" y2="250" stroke="rgba(255,250,235,0.18)" stroke-width="2"/>
+
+  <!-- horizontal stabilizers (small wings on tail) -->
+  <path d="M 648,238 L 664,190 L 736,194 L 740,238 Z" fill="url(#wing)" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 648,262 L 664,310 L 736,306 L 740,262 Z" fill="url(#wing)" stroke="#3A2A14" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- vertical tail fin (top-down: a small spear shape on center) -->
+  <path d="M 668,242 L 715,232 L 738,250 L 715,268 L 668,258 Z" fill="#5E4525" stroke="#2C1E0E" stroke-width="1.5"/>
+
+  <!-- engine nacelles (4: outboard + inboard on each wing) -->
+  <!-- inner left (closer to fuselage): centered around x≈380, y≈165 (matches norm cy=-0.34) -->
+  <g>
+    <ellipse cx="380" cy="165" rx="22" ry="42" fill="url(#eng)" stroke="#1A130A" stroke-width="1.8"/>
+    <circle cx="380" cy="138" r="20" fill="rgba(0,0,0,0.0)" stroke="rgba(60,50,35,0.55)" stroke-width="0.8"/>
+    <circle cx="380" cy="138" r="20" fill="url(#prop)"/>
+    <line x1="380" y1="120" x2="380" y2="156" stroke="rgba(40,30,18,0.35)" stroke-width="1.2"/>
+    <line x1="364" y1="138" x2="396" y2="138" stroke="rgba(40,30,18,0.35)" stroke-width="1.2"/>
+  </g>
+  <!-- outer left -->
+  <g>
+    <ellipse cx="450" cy="135" rx="20" ry="36" fill="url(#eng)" stroke="#1A130A" stroke-width="1.6"/>
+    <circle cx="450" cy="111" r="17" fill="url(#prop)"/>
+    <line x1="450" y1="96" x2="450" y2="126" stroke="rgba(40,30,18,0.35)" stroke-width="1"/>
+    <line x1="436" y1="111" x2="464" y2="111" stroke="rgba(40,30,18,0.35)" stroke-width="1"/>
+  </g>
+  <!-- inner right -->
+  <g>
+    <ellipse cx="380" cy="335" rx="22" ry="42" fill="url(#eng)" stroke="#1A130A" stroke-width="1.8"/>
+    <circle cx="380" cy="362" r="20" fill="url(#prop)"/>
+    <line x1="380" y1="344" x2="380" y2="380" stroke="rgba(40,30,18,0.35)" stroke-width="1.2"/>
+    <line x1="364" y1="362" x2="396" y2="362" stroke="rgba(40,30,18,0.35)" stroke-width="1.2"/>
+  </g>
+  <!-- outer right -->
+  <g>
+    <ellipse cx="450" cy="365" rx="20" ry="36" fill="url(#eng)" stroke="#1A130A" stroke-width="1.6"/>
+    <circle cx="450" cy="389" r="17" fill="url(#prop)"/>
+    <line x1="450" y1="374" x2="450" y2="404" stroke="rgba(40,30,18,0.35)" stroke-width="1"/>
+    <line x1="436" y1="389" x2="464" y2="389" stroke="rgba(40,30,18,0.35)" stroke-width="1"/>
+  </g>
+
+  <!-- cockpit canopy (near nose, around norm cx=-0.78 → x=88) -->
+  <ellipse cx="88" cy="250" rx="34" ry="14" fill="url(#canopy)" stroke="#2A2F38" stroke-width="1.8"/>
+  <!-- canopy frame line -->
+  <line x1="62" y1="250" x2="116" y2="250" stroke="rgba(20,25,32,0.55)" stroke-width="1"/>
+
+  <!-- nose glass (front bombardier position) -->
+  <ellipse cx="42" cy="250" rx="14" ry="10" fill="#7D8FA0" stroke="#2A2F38" stroke-width="1.4" opacity="0.85"/>
+
+  <!-- tail gunner station (small dome at tail end) -->
+  <ellipse cx="730" cy="250" rx="10" ry="6" fill="#5C6F82" stroke="#2A2F38" stroke-width="1"/>
+
+  <!-- ventral identification stripes (subtle) on wings -->
+  <line x1="335" y1="237" x2="468" y2="237" stroke="rgba(255,250,235,0.10)" stroke-width="1"/>
+  <line x1="335" y1="263" x2="468" y2="263" stroke="rgba(255,250,235,0.10)" stroke-width="1"/>
+</svg>

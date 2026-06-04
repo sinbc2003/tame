@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>제곱근과 정사각형</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<script defer src=".tame-vendor/katex/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #0E9F6E;
+    --series-4: #B45309;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 26px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .formula .red { color: var(--accent); }
+  .formula .gray { color: var(--muted); }
+  .controls {
+    padding: 24px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .mode-row { display: flex; gap: 6px; }
+  .mode-btn {
+    flex: 1; padding: 8px 0;
+    border: 1px solid var(--grid); border-radius: 6px;
+    background: white; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: var(--ink);
+  }
+  .mode-btn.active {
+    background: var(--primary); color: white; border-color: var(--primary);
+  }
+  .result-box {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .result-box strong {
+    color: var(--ink);
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 14px;
+  }
+  .result-box .res { color: var(--accent); font-size: 15px; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula" id="formula">넓이 <span class="red">$a$</span> 의 정사각형: 한 변 $= \sqrt{a}$</div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>제곱근과 정사각형</h2>
+    <p class="lead">넓이가 $a$인 정사각형의 한 변이 <span class="formula" style="font-size:14px;color:var(--accent);">$\sqrt{a}$</span> 입니다. 면적은 그대로 둔 채 모양만 바꾸어 $\sqrt{a}\cdot\sqrt{b} = \sqrt{ab}$, 그리고 $\sqrt{a}+\sqrt{b} \ne \sqrt{a+b}$임을 직접 봅니다.</p>
+  </div>
+
+  <div class="mode-row" id="modeRow">
+    <button class="mode-btn active" data-mode="basic">넓이 $= \sqrt{a}$</button>
+    <button class="mode-btn" data-mode="mul">곱하기 $\sqrt{a}\cdot\sqrt{b}$</button>
+    <button class="mode-btn" data-mode="add">덧셈 비교</button>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">$a$ · 첫 면적</span><span class="val" id="aVal">9.00</span></div>
+    <input id="a" type="range" min="0.5" max="50" step="0.1" value="9"/>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">$b$ · 두 번째 면적</span><span class="val" id="bVal">4.00</span></div>
+    <input id="b" type="range" min="0.5" max="50" step="0.1" value="4"/>
+  </div>
+
+  <button class="reset-btn" id="cycle" style="margin-top:0;">예제 시나리오 순환</button>
+
+  <div class="result-box" id="resultBox"></div>
+
+  <button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>표본 셔플러</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --primary: #1F3A5F;
+    --accent: #C9302C;
+    --grid: #E2E8F0;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #16A34A;
+    --series-4: #F97316;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { padding: 18px; display: grid; grid-template-rows: 1fr 1fr; gap: 12px; min-width: 0; min-height: 0; }
+  .panel {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    padding: 14px;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .panel h3 { margin: 0 0 8px 0; font-size: 14px; color: var(--primary); display: flex; justify-content: space-between; align-items: baseline; }
+  .panel h3 .meta { color: var(--muted); font-size: 12px; font-family: 'D2Coding', monospace; }
+  canvas { display: block; width: 100%; flex: 1; min-height: 0; }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 10px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .radios { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; }
+  .radios label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .radios label.checked { border-color: var(--primary); background: #EEF2F8; color: var(--primary); font-weight: 600; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1; padding: 10px;
+    border-radius: 8px; border: 1px solid var(--grid);
+    background: white; cursor: pointer; font-size: 14px; font-family: inherit;
+  }
+  .actions button.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .summary {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .summary strong { color: var(--ink); font-family: 'D2Coding', monospace; }
+  .legend { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .legend span.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+  <header class="ea-header" hidden></header>
+  <div class="stage ea-stage">
+    <div class="panel">
+      <h3>모집단 ($N=1000$)<span class="meta" id="popMeta">평균 $\mu$ = —</span></h3>
+      <canvas id="popCanvas"></canvas>
+    </div>
+    <div class="panel">
+      <h3>표본평균 분포 (반복 누적)<span class="meta" id="histMeta">반복 0회</span></h3>
+      <canvas id="histCanvas"></canvas>
+    </div>
+  </div>
+  <aside class="controls ea-controls">
+    <div>
+      <h2>표본 셔플러</h2>
+      <p class="lead">표본 크기 $n$과 추출 방식을 선택해 보세요. '한 번 추출'은 표본을 강조 표시하고, '100회 반복'은 표본평균 분포를 누적합니다.</p>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">표본 크기 $n$</span><span class="val" id="nVal">30</span></div>
+      <input id="n" min="5" max="200" step="1" value="30" type="range"/>
+    </div>
+    <div class="radios" id="methods">
+      <label data-v="random" class="checked"><input type="radio" name="method" value="random" checked/> 임의추출</label>
+      <label data-v="convenience"><input type="radio" name="method" value="convenience"/> 편의추출</label>
+      <label data-v="systematic"><input type="radio" name="method" value="systematic"/> 계통추출</label>
+      <label data-v="stratified"><input type="radio" name="method" value="stratified"/> 층화추출</label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="sampleOnce">한 번 추출</button>
+      <button id="sample100">100회 반복</button>
+    </div>
+    <div class="actions">
+      <button id="resetHist">분포 지우기</button>
+      <button id="newPop">모집단 새로</button>
+    </div>
+    <div class="summary" id="summary">
+      모집단 평균 $\mu$는 회색, 표본평균은 색별 마커로 표시됩니다. 임의추출은 $\mu$ 부근에 좁게 모이고, 편의추출은 치우칩니다.
+    </div>
+    <div class="summary" id="methodNote" style="background:#FFF7ED; border:1px solid #FDBA74; color:#9A3412;">
+      <strong>층화추출(stratified)</strong>은 모집단을 <em>x값 기준 4구간</em>으로 균등 분할한 뒤 각 층에서 동일 비율로 추출합니다. 이 방식은 분포가 치우친(skewed) 모집단에서 표본평균의 분산을 줄여 줍니다.
+    </div>
+    <div class="legend">
+      <div><span class="swatch" style="background: var(--series-1)"></span>임의추출 표본평균</div>
+      <div><span class="swatch" style="background: var(--series-2)"></span>편의추출 표본평균</div>
+      <div><span class="swatch" style="background: var(--series-3)"></span>계통추출 표본평균</div>
+      <div><span class="swatch" style="background: var(--series-4)"></span>층화추출 표본평균</div>
+    </div>
+  </aside>
+  <footer class="ea-status" hidden></footer>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

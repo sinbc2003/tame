@@ -271,18 +271,18 @@
 
     <main class="ea-stage" id="stage">
       <div class="canvas-card">
-        <div class="label" id="leftLabel">함수 f(x)</div>
+        <div class="label" id="leftLabel">함수 $f(x)$</div>
         <canvas id="canvasF"></canvas>
       </div>
       <div class="canvas-card hidden" id="rightCard">
-        <div class="label">도함수 f'(x)</div>
+        <div class="label">도함수 $f'(x)$</div>
         <canvas id="canvasD"></canvas>
       </div>
     </main>
 
     <aside class="ea-controls">
       <div class="ea-tabs" role="tablist">
-        <button class="ea-tab active" data-mode="1">할선 → 접선</button>
+        <button class="ea-tab active" data-mode="1">할선 $\to$ 접선</button>
         <button class="ea-tab" data-mode="2">접선 슬라이더</button>
         <button class="ea-tab" data-mode="3">도함수 그래프</button>
       </div>
@@ -290,15 +290,15 @@
       <div class="ea-control-group">
         <span class="label">함수 선택</span>
         <div class="func-toggle" id="funcToggle">
-          <button data-fn="square" class="active">f(x) = x²</button>
-          <button data-fn="cube">f(x) = x³</button>
-          <button data-fn="sin">f(x) = sin x</button>
+          <button data-fn="square" class="active">$f(x) = x^2$</button>
+          <button data-fn="cube">$f(x) = x^3$</button>
+          <button data-fn="sin">$f(x) = \sin x$</button>
         </div>
       </div>
 
       <div class="ea-control-group">
         <div class="row">
-          <span class="label">접점 a</span>
+          <span class="label">접점 $a$</span>
           <span class="val" id="aVal">1.00</span>
         </div>
         <div class="ea-slider"><input type="range" id="aSlider" min="-3" max="3" step="0.01" value="1" /></div>
@@ -306,7 +306,7 @@
 
       <div class="ea-control-group" id="hGroup">
         <div class="row">
-          <span class="label">증분 h</span>
+          <span class="label">증분 $h$</span>
           <span class="val" id="hVal">1.00</span>
         </div>
         <div class="ea-slider"><input type="range" id="hSlider" min="-2" max="2" step="0.01" value="1" /></div>
@@ -314,7 +314,7 @@
           <button class="ea-btn primary" id="playBtn">자동 감소 ▶</button>
           <button class="ea-btn" id="zoomBtn">줌인</button>
         </div>
-        <div class="hint">h를 줄여보면 두 점 사이 할선이 점점 접선과 같아진다. <span class="key">Space</span>로 자동 감소.</div>
+        <div class="hint">$h$를 줄여보면 두 점 사이 할선이 점점 접선과 같아진다. <span class="key">Space</span>로 자동 감소.</div>
       </div>
 
       <div class="ea-control-group" id="derivToggleGroup">
@@ -324,7 +324,7 @@
         </label>
         <label class="ea-toggle">
           <input type="checkbox" id="showCritical" checked />
-          f'(x) = 0 자리에 점선 (극값)
+          $f'(x) = 0$ 자리에 점선 (극값)
         </label>
       </div>
 
@@ -352,11 +352,11 @@
     </aside>
 
     <footer class="ea-status">
-      <div class="stat">현재 모드<strong id="modeStat">1 · 할선→접선</strong></div>
+      <div class="stat">현재 모드<strong id="modeStat">1 · 할선$\to$접선</strong></div>
       <div class="stat">평균변화율<span class="em" id="avgStat">2.00</span></div>
-      <div class="stat">f'(a)<span class="em" id="dStat">2.00</span></div>
-      <div class="stat">a<strong id="aStat">1.00</strong></div>
-      <div class="stat">h<strong id="hStat">1.00</strong></div>
+      <div class="stat">$f'(a)$<span class="em" id="dStat">2.00</span></div>
+      <div class="stat">$a$<strong id="aStat">1.00</strong></div>
+      <div class="stat">$h$<strong id="hStat">1.00</strong></div>
     </footer>
   </div>
   <script src="main.js"></script>

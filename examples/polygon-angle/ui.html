@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>다각형 내각·외각의 합</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<script defer src=".tame-vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, { delimiters: [{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}], throwOnError: false });"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .stage-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+  .canvas-card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; overflow: hidden; }
+  .canvas-card h3 { margin: 0; padding: 10px 14px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--grid); }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .formula .neg { color: var(--accent); }
+  .controls {
+    padding: 24px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 12px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .seg { display: flex; gap: 4px; padding: 4px; background: #F1F5F9; border-radius: 8px; }
+  .seg button { flex: 1; padding: 8px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .seg button.on { background: white; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats { padding: 12px 14px; background: #F1F5F9; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; }
+  .play-btn {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .play-btn:hover { background: #16294a; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">다각형 내각·외각의 합</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">정$n$각형 — $n = 5$</div>
+<div class="stage-grid">
+  <div class="canvas-card">
+    <h3 id="leftTitle">내각의 합 — 삼각형 분할</h3>
+    <canvas id="canvasLeft"></canvas>
+  </div>
+  <div class="canvas-card">
+    <h3 id="rightTitle">외각의 합 — 한 점에 모이기</h3>
+    <canvas id="canvasRight"></canvas>
+  </div>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>다각형 내각·외각의 합</h2>
+<p class="lead">정$n$각형의 내각의 합은 <strong>$180°(n-2)$</strong>, 외각의 합은 항상 <strong>$360°$</strong>입니다. 좌측은 삼각형 분할로, 우측은 외각을 한 점에 모아 보여줍니다.</p>
+</div>
+<div class="slider-group">
+<div class="row">
+<span class="label">$n$ · 변의 개수</span>
+<span class="val" id="nVal">5</span>
+</div>
+<input id="n" max="12" min="3" step="1" type="range" value="5"/>
+</div>
+<div>
+<div class="row" style="margin-bottom:6px"><span class="label">모드</span></div>
+<div class="seg" id="modeSeg">
+  <button class="on" data-mode="both">동시 보기</button>
+  <button data-mode="inner">내각 합</button>
+  <button data-mode="outer">외각 합</button>
+</div>
+</div>
+<div class="toggles">
+<label><input checked id="showAngles" type="checkbox"/> 각 표시</label>
+<label><input checked id="showLabels" type="checkbox"/> 꼭짓점 라벨</label>
+</div>
+<div class="stats">
+  <span class="k">변·꼭짓점</span><span class="v" id="sN">5</span>
+  <span class="k">삼각형 수</span><span class="v" id="sTri">3</span>
+  <span class="k">내각의 합</span><span class="v" id="sInner">540°</span>
+  <span class="k">한 내각</span><span class="v" id="sInnerEach">108°</span>
+  <span class="k">외각의 합</span><span class="v" id="sOuter">360°</span>
+  <span class="k">한 외각</span><span class="v" id="sOuterEach">72°</span>
+</div>
+<button class="play-btn" id="playBtn">애니메이션 재생</button>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

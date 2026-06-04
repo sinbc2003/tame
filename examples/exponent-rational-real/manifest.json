@@ -1,0 +1,85 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.exponent-rational-real",
+  "name": "지수의 확장 — 유리수와 실수 지수",
+  "shortDescription": "유리수 지수는 거듭제곱근으로, 실수 지수는 유리수 근사의 극한으로 자연스럽게 정의됩니다.",
+  "description": "정수 지수의 정의에서 출발해, 지수법칙이 유리수에서도 성립한다고 가정할 때 a^(1/n) = ⁿ√a 가 강제됨을 보이고, 유리수 지수의 표현 a^(m/n) = ⁿ√(a^m) 을 도출한다.\n\n이어 무리수 지수 2^√2 의 의미를 √2 의 유리수 근사 수열과 그에 대응하는 2^x 의 수렴으로 설명한다. 마지막 모드는 y = 2^x 의 그래프를 자연수 → 정수 → 유리수 → 실수 점진적으로 채워가며 연속함수가 되어가는 과정을 보여 준다.\n\n적용 단원: 고2 대수 — 지수함수와 로그함수 / 지수의 확장.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "지수",
+    "유리수지수",
+    "실수지수",
+    "거듭제곱근",
+    "지수함수",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "대수"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1080,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "대수",
+    "track": "일반선택",
+    "majorUnit": "지수함수와 로그함수",
+    "minorUnit": "지수의 확장",
+    "subUnit": "유리수 지수와 실수 지수",
+    "grade": "고2"
+  },
+  "achievementStandards": [
+    {
+      "code": "12대수-01-01",
+      "text": "거듭제곱과 거듭제곱근의 뜻을 알고, 그 성질을 이해한다.",
+      "domain": "지수함수와 로그함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "유리수 지수 도출이 거듭제곱근의 정의 위에 직접 세워진다."
+    },
+    {
+      "code": "12대수-01-02",
+      "text": "지수가 유리수, 실수까지 확장될 수 있음을 이해한다.",
+      "domain": "지수함수와 로그함수",
+      "subject": "대수",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "본 도구의 핵심 학습 목표 그 자체."
+    }
+  ]
+}

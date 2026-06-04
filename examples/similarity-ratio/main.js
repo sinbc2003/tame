@@ -518,44 +518,48 @@ function strokePoly(pts) {
 }
 
 function drawCuboidGrid(x, ay, wPx, hPx, dx, dy, w, h, d, u, color) {
+  // w/h/d are in unit-cube units (already scaled by k for similar shape)
+  // Grid step = u (one unit cube edge in pixels). Use ceil to render partial cells too.
   ctx.strokeStyle = color;
   ctx.lineWidth = 0.6;
   ctx.beginPath();
-  // 앞면 격자 (단위 크기 u)
-  // 정수가 아닐 수 있으니 floor 단위로
-  const fwSteps = Math.round(w);
-  const fhSteps = Math.round(h);
+
+  const fwSteps = Math.max(1, Math.ceil(w));
+  const fhSteps = Math.max(1, Math.ceil(h));
+  const ddSteps = Math.max(1, Math.ceil(d));
+
+  // 앞면 격자: vertical lines (i=1..fwSteps-1) and horizontal lines (j=1..fhSteps-1)
   for (let i = 1; i < fwSteps; i++) {
-    const px = x + i * u;
+    const px = x + Math.min(i, w) * u;
     ctx.moveTo(px, ay);
     ctx.lineTo(px, ay + hPx);
   }
   for (let j = 1; j < fhSteps; j++) {
-    const py = ay + j * u;
+    const py = ay + Math.min(j, h) * u;
     ctx.moveTo(x, py);
     ctx.lineTo(x + wPx, py);
   }
-  // 윗면 격자 (가로: w, 깊이 d)
-  const dwSteps = fwSteps;
-  const ddSteps = Math.round(d);
-  for (let i = 1; i < dwSteps; i++) {
-    const px = x + i * u;
+
+  // 윗면 격자: top face spans dx,dy diagonally, divided by ddSteps along depth
+  for (let i = 1; i < fwSteps; i++) {
+    const px = x + Math.min(i, w) * u;
     ctx.moveTo(px, ay);
     ctx.lineTo(px + dx, ay + dy);
   }
   for (let j = 1; j < ddSteps; j++) {
-    const t = j / ddSteps;
+    const t = Math.min(j / d, 1);
     ctx.moveTo(x + t * dx, ay + t * dy);
     ctx.lineTo(x + wPx + t * dx, ay + t * dy);
   }
+
   // 우측면 격자
   for (let i = 1; i < ddSteps; i++) {
-    const t = i / ddSteps;
+    const t = Math.min(i / d, 1);
     ctx.moveTo(x + wPx + t * dx, ay + t * dy);
     ctx.lineTo(x + wPx + t * dx, ay + hPx + t * dy);
   }
   for (let j = 1; j < fhSteps; j++) {
-    const py = ay + j * u;
+    const py = ay + Math.min(j, h) * u;
     ctx.moveTo(x + wPx, py);
     ctx.lineTo(x + wPx + dx, py + dy);
   }
@@ -567,7 +571,10 @@ function drawVolumeLabel(x, y, w, h, d, u, color) {
   ctx.fillStyle = "rgba(255, 252, 245, 0.94)";
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.2;
-  const text = `${fmt(w, 1)}×${fmt(h, 1)}×${fmt(d, 1)} = ${fmt(v, 2)} 큐브`;
+  // Show integer cube count when k makes dimensions integer (e.g. k=2: 8 cubes; k=3: 27)
+  const allInt = Math.abs(w - Math.round(w)) < 1e-6 && Math.abs(h - Math.round(h)) < 1e-6 && Math.abs(d - Math.round(d)) < 1e-6;
+  const cubeStr = allInt ? `${Math.round(w * h * d)} 단위큐브` : `${fmt(v, 2)} 단위큐브`;
+  const text = `${fmt(w, 1)}×${fmt(h, 1)}×${fmt(d, 1)} = ${cubeStr}`;
   ctx.font = "bold 12px D2Coding, monospace";
   const tw = ctx.measureText(text).width;
   const wPx = w * u, hPx = h * u, dPx = d * u;
@@ -682,17 +689,17 @@ function updateUI() {
 
   // 식 라벨 (현재 도형의 실제 둘레/넓이/부피)
   if (state.shape === "rect") {
-    eqPerim.textContent = `${fmt(m.perimSim, 2)} / ${fmt(m.perimOrig, 2)}`;
-    eqArea.textContent = `${fmt(m.areaSim, 2)} / ${fmt(m.areaOrig, 2)}`;
+    eqPerim.textContent = `$\\frac{${fmt(m.perimSim, 2)}}{${fmt(m.perimOrig, 2)}}$`;
+    eqArea.textContent = `$\\frac{${fmt(m.areaSim, 2)}}{${fmt(m.areaOrig, 2)}}$`;
     eqVol.textContent = "(2D 도형)";
   } else if (state.shape === "triangle") {
-    eqPerim.textContent = `${fmt(m.perimSim, 2)} / ${fmt(m.perimOrig, 2)}`;
-    eqArea.textContent = `${fmt(m.areaSim, 2)} / ${fmt(m.areaOrig, 2)}`;
+    eqPerim.textContent = `$\\frac{${fmt(m.perimSim, 2)}}{${fmt(m.perimOrig, 2)}}$`;
+    eqArea.textContent = `$\\frac{${fmt(m.areaSim, 2)}}{${fmt(m.areaOrig, 2)}}$`;
     eqVol.textContent = "(2D 도형)";
   } else {
-    eqPerim.textContent = `모서리 ${fmt(m.perimSim, 1)} / ${fmt(m.perimOrig, 1)}`;
-    eqArea.textContent = `겉넓이 ${fmt(m.areaSim, 1)} / ${fmt(m.areaOrig, 1)}`;
-    eqVol.textContent = `${fmt(m.volSim, 2)} / ${fmt(m.volOrig, 2)}`;
+    eqPerim.textContent = `모서리 $\\frac{${fmt(m.perimSim, 1)}}{${fmt(m.perimOrig, 1)}}$`;
+    eqArea.textContent = `겉넓이 $\\frac{${fmt(m.areaSim, 1)}}{${fmt(m.areaOrig, 1)}}$`;
+    eqVol.textContent = `$\\frac{${fmt(m.volSim, 2)}}{${fmt(m.volOrig, 2)}}$`;
   }
 
   // 부피 모드는 직육면체일 때만 활성
@@ -740,6 +747,27 @@ function renderStaticFormulas() {
   tex("\\mathrm{SSS} \\cdot \\mathrm{SAS} \\cdot \\mathrm{AA}", "f-cond");
 }
 
+function updateTriangleCondition() {
+  const el = document.getElementById("cond-active");
+  if (!el) return;
+  if (state.shape !== "triangle") {
+    el.textContent = "";
+    return;
+  }
+  // For our scaled right triangle: all 3 sides scale by k => SSS holds.
+  // The included right angle (90°) is preserved + 2 sides scale => SAS also holds.
+  // Two angles preserved => AA also holds.
+  // We highlight the most "directly visible" condition based on k:
+  //  - k = 1 : 합동 (모두 동일)
+  //  - k != 1: SSS (모든 변이 같은 비율로 늘어남) — 슬라이더 조작과 가장 직접 연동
+  const k = state.k;
+  if (Math.abs(k - 1) < 1e-3) {
+    el.textContent = "→ 합동 (k=1)";
+  } else {
+    el.textContent = `→ SSS 자동 성립 (세 변 모두 ${fmt(k, 2)}배)`;
+  }
+}
+
 function renderHeaderFormula() {
   if (!katexReady) return;
   const k = state.k;
@@ -771,6 +799,7 @@ function loop() {
     drawScene();
     updateUI();
     renderHeaderFormula();
+    updateTriangleCondition();
     dirty = false;
   }
   requestAnimationFrame(loop);
@@ -797,6 +826,20 @@ kSlider.addEventListener("input", () => {
   markDirty();
   saveStateDebounced();
 });
+
+const kPresets = document.getElementById("kPresets");
+if (kPresets) {
+  kPresets.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-k]");
+    if (!btn) return;
+    const v = parseFloat(btn.dataset.k);
+    if (!isFinite(v)) return;
+    state.k = Math.max(parseFloat(kSlider.min), Math.min(parseFloat(kSlider.max), v));
+    kSlider.value = state.k;
+    markDirty();
+    saveStateDebounced();
+  });
+}
 
 modeGroup.addEventListener("change", (e) => {
   if (e.target && e.target.matches("input[type=radio]")) {

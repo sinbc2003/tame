@@ -698,8 +698,13 @@ function render() {
   drawApproachPoints(w, h, view);
 
   // δ 표기 갱신
-  if (delta == null) deltaValEl.textContent = "—";
-  else deltaValEl.textContent = formatNum(delta);
+  if (delta == null) {
+    deltaValEl.textContent = "—  (좌·우극한 다름: lim 부존재)";
+    deltaValEl.style.color = "#C9302C";
+  } else {
+    deltaValEl.textContent = formatNum(delta);
+    deltaValEl.style.color = "";
+  }
 }
 
 function markDirty() { dirty = true; }
@@ -912,7 +917,7 @@ document.addEventListener("keydown", (e) => {
 
 let saveTimer = null;
 function saveState() {
-  if (!(window.tame && window.tame.storage)) return;
+  if (!(window.tame?.storage)) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     window.tame.storage.set("state", {
@@ -925,7 +930,7 @@ function saveState() {
 }
 
 async function restoreState() {
-  if (!(window.tame && window.tame.storage)) return;
+  if (!(window.tame?.storage)) return;
   try {
     const s = await window.tame.storage.get("state");
     if (!s) return;

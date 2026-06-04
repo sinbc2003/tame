@@ -5,7 +5,7 @@
   "name": "수학적 귀납법 — 도미노로 보는 무한 증명",
   "shortDescription": "도미노 연쇄로 수학적 귀납법의 두 단계(기초·귀납)가 왜 모두 필요한지 시각화하는 동기유발 시뮬레이터",
   "description": "수학적 귀납법 단원 도입용 시연 앱. 30~80개 도미노가 일렬로 늘어선 무대에서, 첫 도미노를 쓰러뜨리면 연쇄적으로 다음 도미노가 무너진다. 4가지 시나리오(둘 다 만족 / 기초 누락 / 귀납 누락 / 간격 변동) 토글로 '두 단계 모두가 필수'임을 한눈에 보여준다. 예제 명제 4종(자연수의 합, 홀수의 합, 제곱의 합, 2^n>n)을 라디오로 전환하면 KaTeX 수식이 함께 갱신되며, 'P(1) 검산'·'P(k)⇒P(k+1) 변형'·결론 단계가 패널에 함께 표시된다. 학생들이 '결론을 가정한다는 느낌'으로 혼란스러워하는 귀납 단계를, 도미노가 다음 도미노에 '닿는' 시각으로 분리해서 가르칠 수 있다.\n\n적용 단원: 고등 공통수학·대수 — 수열 / 수학적 귀납법. 단원 도입 동기유발 및 시연.",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -41,7 +41,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -57,7 +59,27 @@
     "version": "2022",
     "level": "high",
     "subject": "대수",
+    "track": "일반선택",
     "majorUnit": "수열",
     "minorUnit": "수학적 귀납법"
-  }
+  },
+  "achievementStandards": [
+    {
+      "code": "12대수03-07",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12대수03-06",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "2022 개정에서 수학적 귀납법은 일반선택 '대수' 수열 영역의 12대수03-07로 이동했다. 도미노 시각화는 P(1)·P(k)→P(k+1)의 두 단계 정당화 원리를 다루므로 정확히 일치하며, 귀납적 정의(12대수03-06)와도 연결된다."
 }

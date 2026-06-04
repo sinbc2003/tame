@@ -1,0 +1,64 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.polygon-angle",
+  "name": "다각형 내각·외각의 합",
+  "shortDescription": "n각형을 (n-2)개 삼각형으로 분할하고, 외각을 한 점에 모아 360°를 시연",
+  "description": "교사가 칠판 대신 스크린에 띄우고 n을 슬라이더로 조작하며 다각형의 내각의 합 = 180°(n-2)와 외각의 합 = 360°를 시각으로 보여주는 데모. '내각 합' 모드는 한 꼭짓점에서 그은 대각선으로 (n-2)개 삼각형 분할 애니메이션을, '외각 합' 모드는 각 외각을 평행이동하여 한 점에 모아 360°가 됨을 1초 애니메이션으로 시연한다.\n\n적용 단원: 중2 도형의 성질 / 다각형 / 내각·외각의 합.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 1,
+  "category": "subject",
+  "tags": [
+    "다각형",
+    "내각",
+    "외각",
+    "기하",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "middle"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 680,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": ["katex"],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "middle",
+    "subject": "수학",
+    "majorUnit": "다각형",
+    "minorUnit": "내각·외각의 합",
+    "grade": 2
+  }
+}

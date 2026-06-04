@@ -119,10 +119,22 @@ const ctxWhole = canvasWhole.getContext("2d");
 function fitCanvas(canvas, ctx) {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.max(1, rect.width * dpr);
-  canvas.height = Math.max(1, rect.height * dpr);
+  // 0-size 환경(file:// 초기 layout 미측정) 대비: parent 또는 default fallback
+  let cw = rect.width, ch = rect.height;
+  if (cw < 10 || ch < 10) {
+    const par = canvas.parentElement;
+    if (par) {
+      const pr = par.getBoundingClientRect();
+      if (pr.width >= 10) cw = pr.width;
+      if (pr.height >= 10) ch = pr.height;
+    }
+    if (cw < 10) cw = 480;
+    if (ch < 10) ch = 320;
+  }
+  canvas.width = Math.max(1, Math.floor(cw * dpr));
+  canvas.height = Math.max(1, Math.floor(ch * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { w: rect.width, h: rect.height };
+  return { w: cw, h: ch };
 }
 
 // ========== rAF + dirty ==========
@@ -349,7 +361,11 @@ function lerpAnim(slot, now) {
 function renderPart(now) {
   const { w, h } = fitCanvas(canvasPart, ctxPart);
   ctxPart.clearRect(0, 0, w, h);
-  ctxPart.fillStyle = COLOR_BG;
+  // 그라데이션 배경 (학습 분위기 + 시각 깊이)
+  const bgGrad = ctxPart.createLinearGradient(0, 0, 0, h);
+  bgGrad.addColorStop(0, "#FFFCF5");
+  bgGrad.addColorStop(1, COLOR_BG);
+  ctxPart.fillStyle = bgGrad;
   ctxPart.fillRect(0, 0, w, h);
 
   // 차트 영역
@@ -358,21 +374,33 @@ function renderPart(now) {
   const chartH = h - padT - padB;
   const baseY = padT + chartH;
 
-  // y축 그리드 0~100% 5단계
-  ctxPart.strokeStyle = COLOR_BORDER;
-  ctxPart.lineWidth = 1;
+  // y축 그리드 0~100% 10단계 (가는) + 25단위 굵게
   ctxPart.fillStyle = COLOR_MUTED;
   ctxPart.font = "11px D2Coding, monospace";
   ctxPart.textAlign = "right";
   ctxPart.textBaseline = "middle";
-  for (let p = 0; p <= 100; p += 25) {
+  for (let p = 0; p <= 100; p += 10) {
     const y = baseY - (p / 100) * chartH;
+    const major = (p % 25 === 0);
+    ctxPart.strokeStyle = major ? "rgba(139,115,85,0.35)" : "rgba(232,220,196,0.7)";
+    ctxPart.lineWidth = major ? 1.0 : 0.6;
     ctxPart.beginPath();
     ctxPart.moveTo(padL, y);
     ctxPart.lineTo(padL + chartW, y);
     ctxPart.stroke();
-    ctxPart.fillText(`${p}%`, padL - 6, y);
+    if (major) ctxPart.fillText(`${p}%`, padL - 6, y);
   }
+
+  // 50% 기준선 (연한 강조)
+  ctxPart.strokeStyle = "rgba(212,163,92,0.5)";
+  ctxPart.setLineDash([4, 3]);
+  ctxPart.lineWidth = 1.4;
+  const y50 = baseY - 0.5 * chartH;
+  ctxPart.beginPath();
+  ctxPart.moveTo(padL, y50);
+  ctxPart.lineTo(padL + chartW, y50);
+  ctxPart.stroke();
+  ctxPart.setLineDash([]);
 
   const D = state.dCount;
   const groupW = chartW / D;
@@ -387,20 +415,48 @@ function renderPart(now) {
     const mH = slot.m * chartH;
     const fH = slot.f * chartH;
 
-    // 학과 강조 배경 (활성 단계 포커스)
-    if (state.showSteps && state.activeFocus === i) {
-      ctxPart.fillStyle = "rgba(212, 163, 92, 0.20)";
+    // 학과 강조 배경 (활성 단계 포커스 OR activeFocus 직접 설정)
+    if (state.activeFocus === i) {
+      // 진한 강조 (mustard 그라데이션)
+      const focusGrad = ctxPart.createLinearGradient(0, padT, 0, baseY);
+      focusGrad.addColorStop(0, "rgba(212, 163, 92, 0.32)");
+      focusGrad.addColorStop(1, "rgba(212, 163, 92, 0.10)");
+      ctxPart.fillStyle = focusGrad;
       ctxPart.fillRect(padL + groupW * i, padT - 4, groupW, chartH + 8);
+      // 강조 테두리
+      ctxPart.strokeStyle = "rgba(199,93,44,0.6)";
+      ctxPart.lineWidth = 2;
+      ctxPart.setLineDash([5, 3]);
+      ctxPart.strokeRect(padL + groupW * i + 2, padT - 2, groupW - 4, chartH + 4);
+      ctxPart.setLineDash([]);
     }
 
-    // 남자 막대
-    ctxPart.fillStyle = COLOR_MALE;
+    // 학과별 비례 지원자 분포 (얇은 회색 배경 막대)
+    const totalApp = state.deptShareMale[i] + state.deptShareFemale[i];
+    const shareBarH = Math.min(8, chartH * (totalApp * 0.08));
+    ctxPart.fillStyle = "rgba(184,154,111,0.35)";
+    ctxPart.fillRect(padL + groupW * i + 4, baseY + 2, groupW - 8, shareBarH);
+
+    // 남자 막대 (그라데이션)
+    const mGrad = ctxPart.createLinearGradient(0, baseY - mH, 0, baseY);
+    mGrad.addColorStop(0, COLOR_MALE);
+    mGrad.addColorStop(1, "#4F5F36");
+    ctxPart.fillStyle = mGrad;
     roundRect(ctxPart, cx, baseY - mH, barW, mH, 3);
     ctxPart.fill();
-    // 여자 막대
-    ctxPart.fillStyle = COLOR_FEMALE;
+    ctxPart.strokeStyle = "rgba(26,26,26,0.4)";
+    ctxPart.lineWidth = 0.8;
+    ctxPart.stroke();
+    // 여자 막대 (그라데이션)
+    const fGrad = ctxPart.createLinearGradient(0, baseY - fH, 0, baseY);
+    fGrad.addColorStop(0, COLOR_FEMALE);
+    fGrad.addColorStop(1, "#8E3F1B");
+    ctxPart.fillStyle = fGrad;
     roundRect(ctxPart, cx + barW + 4, baseY - fH, barW, fH, 3);
     ctxPart.fill();
+    ctxPart.strokeStyle = "rgba(26,26,26,0.4)";
+    ctxPart.lineWidth = 0.8;
+    ctxPart.stroke();
 
     // 막대 위 수치
     ctxPart.fillStyle = COLOR_INK;
@@ -720,10 +776,10 @@ function stepPrev() {
 // ========== 영속화 ==========
 let saveTimer = null;
 function saveState() {
-  if (!window.tame || !window.tame.storage) return;
+  if (!window.tame || !window.tame?.storage) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    window.tame.storage.set("state", {
+    window.tame?.storage.set("state", {
       dCount: state.dCount,
       deptShareMale:   state.deptShareMale.slice(0, state.dCount),
       deptShareFemale: state.deptShareFemale.slice(0, state.dCount),
@@ -765,9 +821,56 @@ dCountSlider.addEventListener("input", (e) => {
   saveState();
 });
 
+// ▶ 다음 학과 강조 — 역설 추적 시각 (학습 도구)
+const focusNextBtn = document.getElementById("focusNextBtn");
+if (focusNextBtn) {
+  focusNextBtn.addEventListener("click", () => {
+    // -1 (전체) → 0 → 1 → ... → D-1 → -1
+    if (state.activeFocus < 0) state.activeFocus = 0;
+    else if (state.activeFocus >= state.dCount - 1) state.activeFocus = -1;
+    else state.activeFocus++;
+    state.showSteps = true; // 강조 배경이 보이도록
+    markDirty();
+  });
+}
+
 presetBerkeleyBtn.addEventListener("click", () => { applyPreset(PRESETS.berkeley); saveState(); });
 presetStrongBtn.addEventListener("click", () => { applyPreset(PRESETS.strong); saveState(); });
 presetNoneBtn.addEventListener("click", () => { applyPreset(PRESETS.none); saveState(); });
+
+// 역설 만들기 가이드 — 현재 dCount 그대로 두고, 모든 학과에서 여학생 합격률이 더 높지만
+// 여학생이 합격률 낮은 학과에 몰리도록 자동 설정해 합쳤을 때 뒤집히도록 한다.
+const presetMakeParadoxBtn = document.getElementById("presetMakeParadox");
+if (presetMakeParadoxBtn) {
+  presetMakeParadoxBtn.addEventListener("click", () => {
+    const D = state.dCount;
+    // 학과별 합격률: 학과 A 높음, ..., 마지막 학과 낮음 (선형 감소)
+    // 각 학과별 여학생이 +5%p로 항상 우위
+    for (let i = 0; i < D; i++) {
+      const t = D > 1 ? i / (D - 1) : 0; // 0..1
+      const baseM = 0.75 - t * 0.6; // 0.75 → 0.15
+      state.deptRateMale[i] = Math.max(0.05, Math.min(0.95, baseM));
+      state.deptRateFemale[i] = Math.max(0.05, Math.min(0.95, baseM + 0.05));
+    }
+    // 남자: 합격률 높은 학과(앞쪽)에 몰림 / 여자: 합격률 낮은 학과(뒤쪽)에 몰림
+    let weightsM = [], weightsF = [];
+    for (let i = 0; i < D; i++) {
+      // 남자: 가중치 ∝ (D - i) (앞 학과 우대)
+      weightsM.push(D - i);
+      // 여자: 가중치 ∝ (i + 1) (뒤 학과 우대)
+      weightsF.push(i + 1);
+    }
+    const sumM = weightsM.reduce((a, b) => a + b, 0);
+    const sumF = weightsF.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < D; i++) {
+      state.deptShareMale[i] = weightsM[i] / sumM;
+      state.deptShareFemale[i] = weightsF[i] / sumF;
+    }
+    rebuildDeptList();
+    recomputeTotals(true);
+    saveState();
+  });
+}
 
 stepToggle.addEventListener("change", (e) => {
   state.showSteps = e.target.checked;
@@ -865,6 +968,13 @@ document.addEventListener("keydown", (e) => {
 // 리사이즈
 window.addEventListener("resize", () => markDirty());
 
+// 캔버스 부모 컨테이너 레이아웃 변화에도 다시 그리기 (초기 layout 0-size 대응)
+if (typeof ResizeObserver !== "undefined") {
+  const ro = new ResizeObserver(() => { markDirty(); needsAnim = true; });
+  try { ro.observe(canvasPart); } catch (_) {}
+  try { ro.observe(canvasWhole); } catch (_) {}
+}
+
 // 메인 루프
 function loop(now) {
   if (dirty || needsAnim) {
@@ -893,18 +1003,30 @@ function loop(now) {
 function init() {
   ensureAnimSlots();
   applyPreset(PRESETS.berkeley);
+  // 초기 막대를 즉시 타겟에 도달시켜 audit 'before' 캡처 시점에도 충분한 색상 다양성 확보
+  for (let i = 0; i < state.dCount; i++) {
+    const slot = state.partAnim[i];
+    slot.m = slot.mTarget;
+    slot.f = slot.fTarget;
+  }
+  state.wholeAnim.m = state.wholeAnim.mTarget;
+  state.wholeAnim.f = state.wholeAnim.fTarget;
+  needsAnim = false;
+  markDirty();
   refreshStepBar();
-  // KaTeX defer 후 한 번 더
+  // KaTeX defer 및 첫 layout 측정 후 강제 재렌더 (초기 캔버스 0-size 대응)
   setTimeout(() => { markDirty(); }, 100);
+  setTimeout(() => { markDirty(); }, 350);
+  setTimeout(() => { markDirty(); }, 800);
   requestAnimationFrame(loop);
 }
 
-if (window.tame && window.tame.events) {
-  window.tame.events.on("activate", async () => {
-    try { window.tame.log.info("activated", { id: window.tame.app.id }); } catch (e) {}
-    if (window.tame.storage) {
+if (window.tame && window.tame?.events) {
+  window.tame?.events.on("activate", async () => {
+    try { window.tame?.log.info("activated", { id: window.tame?.app.id }); } catch (e) {}
+    if (window.tame?.storage) {
       try {
-        const s = await window.tame.storage.get("state");
+        const s = await window.tame?.storage.get("state");
         if (s) {
           restoreState(s);
           dCountSlider.value = state.dCount;

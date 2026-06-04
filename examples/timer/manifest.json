@@ -14,9 +14,19 @@
   "icon": "icon.png",
   "tier": 1,
   "category": "instruction",
-  "tags": ["타이머", "카운트다운", "수업"],
-  "subjects": ["공통"],
-  "gradeLevels": ["elementary", "middle", "high"],
+  "tags": [
+    "타이머",
+    "카운트다운",
+    "수업"
+  ],
+  "subjects": [
+    "공통"
+  ],
+  "gradeLevels": [
+    "elementary",
+    "middle",
+    "high"
+  ],
   "entry": {
     "type": "html",
     "main": "ui.html",
@@ -34,7 +44,22 @@
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
-  "license": "MIT"
+  "license": "MIT",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "all",
+    "subject": "공통",
+    "track": "수업도구",
+    "majorUnit": "수업 보조 도구",
+    "minorUnit": "타이머",
+    "subUnit": "카운트다운 타이머",
+    "grade": "전체"
+  },
+  "achievementStandards": [],
+  "curriculumRemappingNotes": "교과 내용 학습용이 아닌 수업 진행용 보조 도구(category=instruction). 특정 성취기준에 매핑하지 않고 '수업 보조 도구'로 분류. 모든 학년·교과에서 활용 가능."
 }

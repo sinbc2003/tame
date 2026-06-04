@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>이항정리 — 파스칼 삼각형</title>
+<link rel="stylesheet" href=".tame-vendor/katex/katex.min.css" />
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --soft: #94A3B8;
+    --hl: #C9302C;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 380px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .canvas-card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; overflow: hidden; flex: 1; }
+  .canvas-card h3 { margin: 0; padding: 10px 14px; font-size: 13px; color: var(--primary); border-bottom: 1px solid var(--grid); display: flex; justify-content: space-between; align-items: center; }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; cursor: pointer; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.01em;
+    word-break: break-all;
+  }
+  .formula .hl { color: var(--accent); }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 17px; color: var(--primary); }
+  p.lead { margin: 0 0 6px 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13.5px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13.5px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; accent-color: var(--accent); }
+  .seg { display: flex; gap: 4px; padding: 4px; background: #F1F5F9; border-radius: 8px; }
+  .seg button { flex: 1; padding: 8px; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; }
+  .seg button.on { background: white; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .toggles { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .stats {
+    padding: 12px 14px; background: #F1F5F9; border-radius: 8px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px;
+  }
+  .stats .k { color: var(--muted); }
+  .stats .v { font-family: 'D2Coding', monospace; color: var(--ink); font-weight: 600; text-align: right; word-break: break-all; }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+  .term-list {
+    background: white; border: 1px solid var(--grid); border-radius: 8px;
+    padding: 10px 12px; font-family: 'D2Coding', monospace; font-size: 12px;
+    color: var(--ink); max-height: 160px; overflow-y: auto;
+  }
+  .term-list .term { padding: 3px 0; border-bottom: 1px dashed var(--grid); }
+  .term-list .term.hl { color: var(--accent); font-weight: 700; }
+  .term-list .term:last-child { border-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+<header class="ea-header" hidden><h1 class="ea-title">이항정리 — 파스칼 삼각형</h1></header>
+<div class="stage ea-stage">
+<div class="formula" id="formula">$(a+b)^5 = \ldots$ (셀을 클릭하면 해당 항이 강조됩니다)</div>
+<div class="canvas-card">
+  <h3>
+    <span id="cardTitle">파스칼 삼각형 — 셀 $= \binom{n}{k}$</span>
+    <span id="cellInfo" style="font-family:'D2Coding',monospace;font-size:12px;color:var(--muted);">선택: $\binom{5}{2} = 10$</span>
+  </h3>
+  <canvas id="canvas"></canvas>
+</div>
+</div>
+<aside class="controls ea-controls">
+<div>
+<h2>모드</h2>
+<p class="lead">파스칼 모드는 셀을 클릭하여 $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$ 관계를 화살표로 보여주고, 전개 모드는 $(a+b)^n$의 각 항 계수를 막대로 시각화합니다.</p>
+</div>
+<div class="seg" id="modeSeg">
+  <button class="on" data-mode="pascal">파스칼</button>
+  <button data-mode="bars">전개 막대</button>
+  <button data-mode="numeric">수치 대입</button>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$n$</span><span class="val" id="nVal">5</span></div>
+  <input id="nSlider" type="range" min="0" max="12" step="1" value="5"/>
+</div>
+<div class="slider-group">
+  <div class="row"><span class="label">$k$</span><span class="val" id="kVal">2</span></div>
+  <input id="kSlider" type="range" min="0" max="5" step="1" value="2"/>
+</div>
+<div class="slider-group" id="aGroup">
+  <div class="row"><span class="label">$a$</span><span class="val" id="aVal">1.00</span></div>
+  <input id="aSlider" type="range" min="-300" max="300" step="1" value="100"/>
+</div>
+<div class="slider-group" id="bGroup">
+  <div class="row"><span class="label">$b$</span><span class="val" id="bVal">1.00</span></div>
+  <input id="bSlider" type="range" min="-300" max="300" step="1" value="100"/>
+</div>
+<div class="toggles">
+  <label><input type="checkbox" id="tParents" checked/> 파스칼 관계 화살표 (부모 두 셀)</label>
+  <label><input type="checkbox" id="tDiag"/> 좌·우 대칭 강조 ($\binom{n}{k} = \binom{n}{n-k}$)</label>
+</div>
+<div class="stats">
+  <span class="k">$\binom{n}{k}$</span><span class="v" id="sNCk">10</span>
+  <span class="k">전체 합 $2^n$</span><span class="v" id="sSum">32</span>
+  <span class="k">현재 항</span><span class="v" id="sTerm">$10 \cdot a^3 b^2$</span>
+  <span class="k">현재 항 값</span><span class="v" id="sVal">10</span>
+</div>
+<div class="term-list" id="termList"></div>
+<button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+<footer class="ea-status" hidden></footer></div>
+<script src="main.js"></script>
+</body>
+</html>

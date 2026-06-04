@@ -378,7 +378,8 @@
     <header class="ea-header">
       <div>
         <h1 class="ea-title">매개변수 곡선</h1>
-        <p class="ea-subtitle">t는 시간이다 — (x(t), y(t))의 무한한 궤적. 5가지 곡선을 자동 재생·궤적 누적·접선 벡터로 시연한다.</p>
+        <p class="ea-subtitle">$t$는 시간이다 — $(x(t), y(t))$의 무한한 궤적. 5가지 곡선을 자동 재생·궤적 누적·접선 벡터로 시연한다.</p>
+        <p class="ea-subtitle" style="margin-top:4px; font-family:'D2Coding',monospace; font-size:11px; color:var(--muted)">단축키 — <b>1~5</b> 곡선 전환(원·타원·리사주·사이클로이드·나선) · <b>Space</b> 재생/일시정지 · <b>←/→</b> $t$ 미세 조정 · <b>R</b> 리셋</p>
       </div>
       <div class="header-formula" id="fHeader"></div>
     </header>
@@ -405,17 +406,17 @@
           <button class="curve-radio on" data-curve="circle">
             <span class="num">1</span>
             <span class="name">원</span>
-            <span class="formula">cos t, sin t</span>
+            <span class="formula">$\cos t, \sin t$</span>
           </button>
           <button class="curve-radio" data-curve="ellipse">
             <span class="num">2</span>
             <span class="name">타원</span>
-            <span class="formula">a cos t, b sin t</span>
+            <span class="formula">$a\cos t, b\sin t$</span>
           </button>
           <button class="curve-radio" data-curve="lissajous">
             <span class="num">3</span>
             <span class="name">리사주</span>
-            <span class="formula">a:b, φ</span>
+            <span class="formula">$a{:}b, \varphi$</span>
           </button>
           <button class="curve-radio" data-curve="cycloid">
             <span class="num">4</span>
@@ -425,7 +426,7 @@
           <button class="curve-radio" data-curve="spiral">
             <span class="num">5</span>
             <span class="name">아르키메데스 나선</span>
-            <span class="formula">t cos t, t sin t</span>
+            <span class="formula">$t\cos t, t\sin t$</span>
           </button>
         </div>
       </div>

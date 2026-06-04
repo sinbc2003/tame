@@ -5,7 +5,7 @@
   "name": "수열 패턴 검색기 (OEIS)",
   "shortDescription": "정수를 몇 개 입력하면 OEIS에서 어떤 수열인지 찾아줍니다",
   "description": "학생이 어떤 수열의 처음 몇 항을 발견했을 때, 그 수열이 이미 알려진 무엇인지 즉석에서 확인합니다. OEIS(Online Encyclopedia of Integer Sequences) 공개 JSON API를 사용. 예: 1,1,2,3,5,8 → 피보나치, 1,3,6,10,15 → 삼각수, 2,3,5,7,11 → 소수.\n\n수업 시연: 칠판에 수열 적기 → '이게 뭔지 컴퓨터한테 물어보자' → 학생들이 직접 입력 → 결과 토론. 두 번째 Tier 2 .eduapp.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -31,6 +31,7 @@
   },
   "permissions": ["network:fetch"],
   "allowedHosts": ["oeis.org"],
+  "requires": ["katex"],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },

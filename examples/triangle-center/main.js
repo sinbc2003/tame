@@ -599,8 +599,36 @@ function render() {
   triangleTypeEl.textContent = classifyTriangle(A, B, C);
   coordCircumEl.textContent = O ? fmtPt(O) : "—";
   coordIncenterEl.textContent = I ? fmtPt(I) : "—";
-  coordCentroidEl.textContent = G ? fmtPt(G) : "—";
-  coordOrthoEl.textContent = H ? fmtPt(H) : "—";
+  // 무게중심: 좌표 + AG:GM 비율 수치 (A→BC 중선 기준)
+  if (G) {
+    const Ma = midpoint(B, C);
+    const AG = dist(A, G);
+    const GM = dist(G, Ma);
+    coordCentroidEl.textContent = `${fmtPt(G)}  AG:GM = ${AG.toFixed(2)} : ${GM.toFixed(2)}`;
+  } else {
+    coordCentroidEl.textContent = "—";
+  }
+  // 수심: 직각삼각형이면 꼭짓점에 위치 → 강조
+  if (H) {
+    const triType = classifyTriangle(A, B, C);
+    if (triType.indexOf("직각") >= 0) {
+      // 어느 꼭짓점인지 찾기
+      let atVertex = "";
+      const eps = 0.05;
+      if (dist(H, A) < eps) atVertex = "A";
+      else if (dist(H, B) < eps) atVertex = "B";
+      else if (dist(H, C) < eps) atVertex = "C";
+      if (atVertex) {
+        coordOrthoEl.innerHTML = `${fmtPt(H)}  <strong style="color:#C75D2C">⚠ 수심 = 꼭짓점 ${atVertex}</strong>`;
+      } else {
+        coordOrthoEl.textContent = fmtPt(H);
+      }
+    } else {
+      coordOrthoEl.textContent = fmtPt(H);
+    }
+  } else {
+    coordOrthoEl.textContent = "—";
+  }
   vertexCoordsEl.textContent = `A${fmtPt(A)} · B${fmtPt(B)} · C${fmtPt(C)}`;
   selVertexEl.textContent = selectedVertex;
 }

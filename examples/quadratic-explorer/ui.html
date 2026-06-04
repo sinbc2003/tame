@@ -4,6 +4,8 @@
 <head>
 <meta charset="utf-8"/>
 <title>이차함수 변환 슬라이더</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer="" src=".tame-vendor/katex/katex.min.js"></script>
 <style>
     :root {
       --bg: #FAFBFD;
@@ -72,13 +74,13 @@
 <body>
 <div class="root ea-root"><header class="ea-header"><h1 class="ea-title">이차함수 변환 슬라이더</h1></header>
 <div class="stage ea-stage">
-<div class="formula" id="formula">y = x²</div>
+<div class="formula" id="formula">$y = x^2$</div>
 <canvas id="canvas"></canvas>
 </div>
 <aside class="controls ea-controls">
 <div>
 <h2>이차함수 변환 슬라이더</h2>
-<p class="lead">슬라이더를 움직이며 a, p, q가 그래프를 어떻게 바꾸는지 관찰하세요. 회색 곡선은 기준 y = x², 진한 곡선이 현재 식입니다.</p>
+<p class="lead">슬라이더를 움직이며 a, p, q가 그래프를 어떻게 바꾸는지 관찰하세요. 회색 곡선은 기준 $y = x^2$, 진한 곡선이 현재 식입니다.</p>
 </div>
 <div class="slider-group">
 <div class="row">
@@ -102,10 +104,10 @@
 <input id="q" max="6" min="-6" step="0.1" type="range" value="0"/>
 </div>
 <div class="toggles">
-<label><input checked="" id="showBase" type="checkbox"/> 기준 y = x² 함께 표시</label>
+<label><input checked="" id="showBase" type="checkbox"/> 기준 $y = x^2$ 함께 표시</label>
 <label><input checked="" id="showVertex" type="checkbox"/> 꼭짓점 강조</label>
 <label><input checked="" id="showAxis" type="checkbox"/> 대칭축 표시</label>
-<label><input id="expand" type="checkbox"/> 일반형 y = ax² + bx + c로 보기</label>
+<label><input id="expand" type="checkbox"/> 일반형 $y = ax^2 + bx + c$로 보기</label>
 </div>
 <div class="vertex" id="vertexBox">꼭짓점: <strong>(0, 0)</strong></div>
 <button class="reset-btn" id="reset">기본값으로 리셋</button>

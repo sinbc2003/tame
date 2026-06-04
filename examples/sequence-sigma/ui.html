@@ -392,9 +392,9 @@
       </div>
 
       <footer class="ea-status">
-        <span class="chip" id="statusGeneral">일반항: a_n = ?</span>
-        <span class="chip" id="statusSum">부분합: S_n = ?</span>
-        <span class="chip" id="statusN">n = 1</span>
+        <span class="chip" id="statusGeneral">일반항: $a_n = ?$</span>
+        <span class="chip" id="statusSum">부분합: $S_n = ?$</span>
+        <span class="chip" id="statusN">$n = 1$</span>
       </footer>
     </div>
 
@@ -410,28 +410,28 @@
         <h2 id="paramTitle">변수</h2>
         <div class="ea-control-group">
           <div class="row">
-            <span class="label" id="aLbl">첫째항 a</span>
+            <span class="label" id="aLbl">첫째항 $a$</span>
             <span class="val" id="aVal">1</span>
           </div>
           <input type="range" id="aSlider" min="-10" max="10" step="1" value="1" />
         </div>
         <div class="ea-control-group" id="dGroup">
           <div class="row">
-            <span class="label">공차 d</span>
+            <span class="label">공차 $d$</span>
             <span class="val" id="dVal">2</span>
           </div>
           <input type="range" id="dSlider" min="-5" max="5" step="1" value="2" />
         </div>
         <div class="ea-control-group" id="rGroup" style="display:none">
           <div class="row">
-            <span class="label">공비 r</span>
+            <span class="label">공비 $r$</span>
             <span class="val" id="rVal">2</span>
           </div>
-          <input type="range" id="rSlider" min="0.1" max="3" step="0.05" value="2" />
+          <input type="range" id="rSlider" min="-2" max="3" step="0.05" value="2" title="음수 r: 항이 진동 (예: r=-1, r=-2)" />
         </div>
         <div class="ea-control-group">
           <div class="row">
-            <span class="label">항 위치 n</span>
+            <span class="label">항 위치 $n$</span>
             <span class="val" id="nVal">10</span>
           </div>
           <input type="range" id="nSlider" min="1" max="30" step="1" value="10" />
@@ -442,7 +442,7 @@
         <h2>표시</h2>
         <div class="ea-toggle on" id="sumToggle">
           <span class="box"></span>
-          <span>부분합 S<sub>n</sub> 막대 누적</span>
+          <span>부분합 $S_n$ 막대 누적</span>
         </div>
         <div class="ea-toggle" id="sigmaExpandToggle" style="margin-top:8px; display:none">
           <span class="box"></span>
@@ -465,11 +465,11 @@
         <h2>시그마 공식</h2>
         <div class="formula-card-row">
           <div class="formula-card">
-            <div class="cap">∑ K</div>
+            <div class="cap">$\sum k$</div>
             <div id="sumK"></div>
           </div>
           <div class="formula-card">
-            <div class="cap">∑ K²</div>
+            <div class="cap">$\sum k^2$</div>
             <div id="sumK2"></div>
           </div>
         </div>
@@ -478,7 +478,7 @@
       <div class="panel">
         <h2>색 영역</h2>
         <div class="legend">
-          <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>항 점 a_n</span></div>
+          <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>항 점 $a_n$</span></div>
           <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>부분합 막대</span></div>
           <div class="item"><span class="swatch" style="background:var(--sage)"></span><span>가우스 짝</span></div>
           <div class="item"><span class="swatch" style="background:var(--soft)"></span><span>축·기준선</span></div>

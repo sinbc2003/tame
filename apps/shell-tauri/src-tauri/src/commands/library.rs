@@ -69,7 +69,11 @@ pub fn uninstall(app: AppHandle, id: String, keep_data: Option<bool>) -> Result<
 #[tauri::command]
 pub fn launch(app: AppHandle, id: String) -> Result<(), String> {
     let s = get_or_init(&app)?;
-    // Phase 3에서 자식 webview 띄우기 — 임시: 마지막 실행 시각 갱신만
+    let entry = s
+        .registry
+        .get(&id)
+        .ok_or_else(|| format!("앱 없음: {}", id))?;
+    crate::runtime::tier1::launch_tier1(&app, &entry).map_err(|e| e.to_string())?;
     s.registry.touch_launch(&id).map_err(|e| e.to_string())
 }
 
@@ -139,7 +143,10 @@ pub fn seed_examples_if_empty(app: AppHandle) -> Result<SeedResult, String> {
 
 fn examples_candidate_dirs(app: &AppHandle) -> Vec<PathBuf> {
     let mut v = vec![];
-    // 개발: 워크스페이스 루트 기준 examples/
+    // 개발: 컴파일 시 박힌 src-tauri 절대경로 기준 → tame-shell/examples
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    v.push(manifest_dir.join("../../../examples"));
+    // 개발 fallback: cwd 기반
     if let Ok(cwd) = std::env::current_dir() {
         v.push(cwd.join("../../examples"));
         v.push(cwd.join("../../../examples"));

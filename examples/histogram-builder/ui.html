@@ -108,14 +108,14 @@
     .csv-input {
       width: 100%;
       height: 60px;
-      resize: none;
+      resize: vertical;
       background: var(--paper);
       border: 1px solid var(--ink);
       color: var(--ink);
       font-family: inherit;
       font-size: 11px;
       padding: 6px 8px;
-      display: none;
+      display: block;
     }
     .csv-input.show { display: block; }
 
@@ -415,7 +415,7 @@
 <span class="stat-val" id="valRange">—</span>
 </div>
 <div class="stat-card">
-<span class="stat-label">표준편차 (σ)</span>
+<span class="stat-label">표준편차 ($\sigma$)</span>
 <div class="stat-eq" id="eqSd"></div>
 <span class="stat-val" id="valSd">—</span>
 </div>

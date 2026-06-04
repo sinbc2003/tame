@@ -98,49 +98,68 @@ function drawSectorMode(r, thetaRad, unrollE) {
   const cy = ch / 2 + (unrollE > 0 ? -ch * 0.06 : 0);
 
   // 표시할 r은 화면 픽셀로 환산
-  const rPx = Math.min(cw, ch) * 0.32;
+  // r 값에 따라 부채꼴 크기가 바뀌도록 (학습 직관: r 커지면 부채꼴도 커짐)
+  const rPx = Math.max(20, Math.min(cw, ch) * 0.32 * (r / 5));
 
   // 좌표 라벨 도움
   ctx.font = "12px D2Coding, monospace";
 
-  // 1) 원 전체 (얇게)
-  ctx.strokeStyle = COLORS.border;
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  // θ ≈ 360° 풀원 전용 분기: 반지름 겹침/호=원전체 처리
+  const isFullCircle = thetaRad >= Math.PI * 2 - 1e-3;
 
-  // 2) 부채꼴 음영 (머스타드 highlight)
-  // 각도는 위쪽(12시)을 0°로 잡으면 직관적이지만 일반적으로 양의 x축에서 반시계
-  // 여기서는 양의 x축에서 시작해서 반시계로 θ만큼 (수학 표준)
-  if (thetaRad > 0.0001) {
-    ctx.fillStyle = "rgba(212, 163, 92, 0.55)"; // highlight, 알파
+  // 1) 원 전체 (얇게) — 풀원일 때는 점선 안 그림 (실선 원 자체가 호)
+  if (!isFullCircle) {
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // 2) 부채꼴 음영
+  if (isFullCircle) {
+    // 풀원: 원 전체 채움
+    ctx.fillStyle = "rgba(212, 163, 92, 0.55)";
+    ctx.strokeStyle = COLORS.curve;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (thetaRad > 0.0001) {
+    ctx.fillStyle = "rgba(212, 163, 92, 0.55)";
     ctx.strokeStyle = COLORS.curve;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    // canvas의 y축은 아래방향이라 수학 각도를 반영하려면 -theta
     ctx.arc(cx, cy, rPx, 0, -thetaRad, true);
     ctx.closePath();
     ctx.fill();
   }
 
-  // 3) 두 반지름 라인
+  // 3) 반지름 라인 — 풀원일 때는 단 하나만 (겹치는 두 개 그리지 않음)
   ctx.strokeStyle = COLORS.curve;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
-  // r0: 양의 x축
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + rPx, cy);
-  // r1: 각도 θ 위치
-  ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + rPx * Math.cos(thetaRad), cy - rPx * Math.sin(thetaRad));
+  if (!isFullCircle) {
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + rPx * Math.cos(thetaRad), cy - rPx * Math.sin(thetaRad));
+  }
   ctx.stroke();
 
-  // 4) 호 (테라코타로 굵게) — unrollE에 따라 일부는 직선으로 변환
-  drawArcOrUnroll(cx, cy, rPx, thetaRad, unrollE);
+  // 4) 호 — 풀원이면 원 전체 굵게, 아니면 일반 호
+  if (isFullCircle) {
+    ctx.strokeStyle = COLORS.curve;
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    drawArcOrUnroll(cx, cy, rPx, thetaRad, unrollE);
+  }
 
   // 5) 중심각 호 표시 (작은 곡선) + θ 라벨
   if (thetaRad > 0.001) {
@@ -279,7 +298,7 @@ function drawUnrolledStrip(cx, cy, rPx, thetaRad, e) {
 // 이상화된 모식: 반지름 r × 호길이 ℓ 의 절반(=½ℓ)을 가로로, r을 세로로 한 직사각형
 // (실제 무한 분할 후 재배치는 시각만 핵심: 두 변이 r과 ½ℓ)
 function drawRectMode(r, thetaRad, e) {
-  const rPx = Math.min(cw, ch) * 0.32;
+  const rPx = Math.max(20, Math.min(cw, ch) * 0.32 * (r / 5));
   const arcLenPx = rPx * thetaRad;
 
   const cx = cw / 2;
@@ -519,18 +538,32 @@ function loop(ts) {
   }
   requestAnimationFrame(loop);
 }
+
+// === 보강(P1): 슬라이더 즉시 동기 redraw ===
+function forceRedrawNow() {
+  try {
+    if (typeof fitCanvas === 'function') fitCanvas();
+    if (typeof drawScene === 'function') drawScene();
+    if (typeof updateUI === 'function') updateUI();
+    if (typeof renderHeaderFormula === 'function') renderHeaderFormula();
+    dirty = false;
+  } catch (_) {}
+}
+
 requestAnimationFrame(loop);
 
 // ----- 이벤트 ------------------------------------------------------------
 rSlider.addEventListener("input", () => {
   state.r = parseFloat(rSlider.value);
   markDirty();
+  forceRedrawNow();
   saveStateDebounced();
 });
 
 thetaSlider.addEventListener("input", () => {
   state.theta = parseFloat(thetaSlider.value);
   markDirty();
+  forceRedrawNow();
   saveStateDebounced();
 });
 
@@ -555,11 +588,19 @@ unrollBtn.addEventListener("click", () => {
   // 토글: 펼쳐있으면 되감기, 접혀있으면 펼치기
   if (state.unrollT >= 0.999) state.unrollDir = -1;
   else state.unrollDir = 1;
+  // 상호 배제: 직사각형 변환 강제 0
+  state.rectT = 0;
+  state.rectDir = 0;
+  rectBtn.classList.remove("active");
 });
 
 rectBtn.addEventListener("click", () => {
   if (state.rectT >= 0.999) state.rectDir = -1;
   else state.rectDir = 1;
+  // 상호 배제: 호 펼치기 강제 0
+  state.unrollT = 0;
+  state.unrollDir = 0;
+  unrollBtn.classList.remove("active");
 });
 
 resetBtn.addEventListener("click", () => {
@@ -649,12 +690,14 @@ async function loadState() {
   } catch (_) {}
 }
 
-if (window.tame && window.tame.events) {
-  window.tame.events.on("activate", async () => {
-    if (window.tame.log) window.tame.log.info("activated", { id: window.tame.app.id });
-    await loadState();
-    markDirty();
-  });
+if (window.tame && window.tame.events && typeof window.tame.events.on === 'function') {
+  try {
+    window.tame.events.on("activate", async () => {
+      try { if (window.tame && window.tame.log && window.tame.log.info && window.tame.app) window.tame.log.info("activated", { id: window.tame.app.id }); } catch (_) {}
+      try { await loadState(); } catch (_) {}
+      markDirty();
+    });
+  } catch (_) {}
 }
 
 // 부트
@@ -667,4 +710,17 @@ whenKatex(() => {
 (async () => {
   await loadState();
   markDirty();
+})();
+
+// === ResizeObserver for canvas wrapper ===
+(function () {
+  if (typeof ResizeObserver !== 'undefined') {
+    try {
+      const ro = new ResizeObserver(() => { try { markDirty(); } catch (_) {} });
+      const cv = document.querySelector('canvas');
+      if (cv && cv.parentElement) ro.observe(cv.parentElement);
+      const stage = document.getElementById('stage') || document.querySelector('.ea-stage');
+      if (stage) ro.observe(stage);
+    } catch (_) {}
+  }
 })();

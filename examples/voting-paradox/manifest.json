@@ -1,0 +1,66 @@
+{
+  "$schema": "https://edu-shin.com/schemas/eduapp/v1.json",
+  "manifestVersion": 1,
+  "id": "kr.edushin.voting-paradox",
+  "name": "투표의 역설 — 콩도르세와 보르다",
+  "shortDescription": "유권자 선호 순위로부터 다수결·결선·콩도르세·보르다 4가지 방식의 승자가 다르게 나오는 역설을 시연",
+  "description": "유권자 그룹별 후보 선호 순위를 입력하면, 단순 다수결, 결선투표, 콩도르세(쌍대결), 보르다(점수합) 네 가지 투표 방식이 어떤 결과를 내는지 동시에 보여 준다. 콩도르세 사이클(A>B>C>A)이 발생하는 고전 프리셋도 포함해, 민주주의의 기본인 투표가 사실 수학적으로 모순일 수 있음을 충격적으로 보여 준다.\n\n적용 단원: 수학과 문화 — 생활과 수학 / 공정한 투표.",
+  "version": "0.2.0",
+  "author": {
+    "name": "신병철",
+    "email": "byeongchul@edu-shin.com",
+    "url": "https://edu-shin.com"
+  },
+  "icon": "icon.png",
+  "tier": 2,
+  "category": "subject",
+  "tags": [
+    "투표",
+    "콩도르세",
+    "보르다",
+    "수학과문화",
+    "사회",
+    "동기유발",
+    "시연"
+  ],
+  "subjects": [
+    "수학과 문화"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
+  "entry": {
+    "type": "html",
+    "main": "ui.html",
+    "logic": "main.js"
+  },
+  "ui": {
+    "mode": "custom",
+    "minWidth": 1100,
+    "minHeight": 720,
+    "preferredWindow": "popout"
+  },
+  "permissions": [],
+  "requires": [
+    "katex"
+  ],
+  "engines": {
+    "tame": ">=0.1.0 <2.0.0"
+  },
+  "i18n": {
+    "default": "ko",
+    "supported": [
+      "ko"
+    ]
+  },
+  "license": "MIT",
+  "audience": "teacher",
+  "curriculum": {
+    "country": "KR",
+    "version": "2022",
+    "level": "high",
+    "subject": "수학과 문화",
+    "majorUnit": "생활과 수학",
+    "minorUnit": "공정한 투표"
+  }
+}

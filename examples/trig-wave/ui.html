@@ -337,7 +337,7 @@
     <!-- HEADER -->
     <header class="ea-header">
       <div>
-        <h1 class="ea-title">삼각함수 그래프 — y = A sin(B(x−C)) + D</h1>
+        <h1 class="ea-title">삼각함수 그래프 — $y = A\sin(B(x-C)) + D$</h1>
         <p class="ea-subtitle">진폭 A · 각진동수 B · 위상이동 C · 평행이동 D를 슬라이더로 변형하며 효과를 분리해 관찰한다. tan의 점근선은 자동으로 끊어 그린다.</p>
       </div>
       <div class="header-formula" id="fHeader"></div>
@@ -346,8 +346,8 @@
     <!-- STAGE -->
     <main class="ea-stage">
       <div class="stage-head">
-        <span class="stage-title">y = f(x) · x ∈ [−2π, 4π]</span>
-        <span class="stage-meta" id="stageMeta">기준 y = sin x (회색)</span>
+        <span class="stage-title">$y = f(x)$ · $x \in [-2\pi, 4\pi]$</span>
+        <span class="stage-meta" id="stageMeta">기준 $y = \sin x$ (회색)</span>
       </div>
       <canvas id="canvas"></canvas>
     </main>
@@ -390,13 +390,13 @@
 
         <div class="group-label">특수각 점프 · 위상 C</div>
         <div class="jumps" id="jumps">
-          <button class="ea-btn" data-c="0">C = 0</button>
-          <button class="ea-btn" data-c="0.7853981633974483">π/4</button>
-          <button class="ea-btn" data-c="1.5707963267948966">π/2</button>
-          <button class="ea-btn" data-c="3.141592653589793">π</button>
-          <button class="ea-btn" data-c="-0.7853981633974483">−π/4</button>
-          <button class="ea-btn" data-c="-1.5707963267948966">−π/2</button>
-          <button class="ea-btn" data-c="-3.141592653589793">−π</button>
+          <button class="ea-btn" data-c="0">$C = 0$</button>
+          <button class="ea-btn" data-c="0.7853981633974483">$\pi/4$</button>
+          <button class="ea-btn" data-c="1.5707963267948966">$\pi/2$</button>
+          <button class="ea-btn" data-c="3.141592653589793">$\pi$</button>
+          <button class="ea-btn" data-c="-0.7853981633974483">$-\pi/4$</button>
+          <button class="ea-btn" data-c="-1.5707963267948966">$-\pi/2$</button>
+          <button class="ea-btn" data-c="-3.141592653589793">$-\pi$</button>
         </div>
       </div>
 
@@ -416,9 +416,9 @@
         </div>
 
         <div class="group-label">옵션</div>
-        <label class="ea-toggle"><input type="checkbox" id="optBase" checked /> 기준 y = sin x 회색 표시</label>
-        <label class="ea-toggle"><input type="checkbox" id="optAmpBand" checked /> 진폭 영역 띠 (±|A|)</label>
-        <label class="ea-toggle"><input type="checkbox" id="optD" checked /> 평형선 y = D 점선</label>
+        <label class="ea-toggle"><input type="checkbox" id="optBase" checked /> 기준 $y = \sin x$ 회색 표시</label>
+        <label class="ea-toggle"><input type="checkbox" id="optAmpBand" checked /> 진폭 영역 띠 ($\pm|A|$)</label>
+        <label class="ea-toggle"><input type="checkbox" id="optD" checked /> 평형선 $y = D$ 점선</label>
         <label class="ea-toggle"><input type="checkbox" id="optShift" checked /> 위상 이동 화살표</label>
 
         <button class="ea-btn primary" id="isolateBtn">효과 분리 모드</button>
@@ -462,26 +462,26 @@
       <div class="stat">
         <span class="stat-label">함수</span>
         <span class="stat-eq" id="sFn">sin</span>
-        <span class="stat-val" id="sFnV">y = A sin …</span>
+        <span class="stat-val" id="sFnV">$y = A\sin\ldots$</span>
       </div>
       <div class="stat">
         <span class="stat-label">주기 T</span>
-        <span class="stat-eq">T = 2π / |B|</span>
+        <span class="stat-eq">$T = 2\pi / |B|$</span>
         <span class="stat-val" id="sT">6.2832</span>
       </div>
       <div class="stat">
-        <span class="stat-label">진폭 |A|</span>
+        <span class="stat-label">진폭 $|A|$</span>
         <span class="stat-eq">amplitude</span>
         <span class="stat-val" id="sAmp">1.00</span>
       </div>
       <div class="stat">
         <span class="stat-label">평형선</span>
-        <span class="stat-eq">y = D</span>
+        <span class="stat-eq">$y = D$</span>
         <span class="stat-val" id="sD">0.00</span>
       </div>
       <div class="stat">
         <span class="stat-label">위상이동 C</span>
-        <span class="stat-eq">x → x − C</span>
+        <span class="stat-eq">$x \to x - C$</span>
         <span class="stat-val" id="sC">0.0000</span>
       </div>
       <div class="stat-hint">

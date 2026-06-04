@@ -163,6 +163,12 @@
     .relation-badge.touching { color: var(--accent); border-color: var(--accent); }
     .relation-badge.crossing { color: var(--sage); border-color: var(--sage); }
     .relation-badge.apart { color: var(--muted); }
+    @keyframes badge-flash {
+      0%   { transform: scale(1.0); box-shadow: 0 0 0 0 rgba(255, 200, 50, 0.85); }
+      40%  { transform: scale(1.10); box-shadow: 0 0 0 10px rgba(255, 200, 50, 0.40); }
+      100% { transform: scale(1.0); box-shadow: 0 0 0 0 rgba(255, 200, 50, 0.0); }
+    }
+    .relation-badge.flash { animation: badge-flash 0.55s ease-out; }
 
     /* === CONTROLS === */
     .ea-controls {
@@ -397,33 +403,33 @@
         <h2>모드 1 · 직선</h2>
 
         <div class="pt-row">
-          <span class="pt-label">P₁</span>
+          <span class="pt-label">$P_1$</span>
           <input type="number" id="x1" step="0.5" />
           <input type="number" id="y1" step="0.5" />
         </div>
         <div class="pt-row">
-          <span class="pt-label">P₂</span>
+          <span class="pt-label">$P_2$</span>
           <input type="number" id="x2" step="0.5" />
           <input type="number" id="y2" step="0.5" />
         </div>
 
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">m <span class="desc">기울기</span></span>
+            <span class="label">$m$ <span class="desc">기울기</span></span>
             <span class="val" id="mVal">1</span>
           </div>
           <input type="range" id="mSlider" min="-5" max="5" step="0.1" value="1" />
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">n <span class="desc">y절편</span></span>
+            <span class="label">$n$ <span class="desc">$y$절편</span></span>
             <span class="val" id="nVal">0</span>
           </div>
           <input type="range" id="nSlider" min="-8" max="8" step="0.1" value="0" />
         </div>
         <div class="toggle-row">
           <label class="toggle-row" style="font-size:10.5px;color:var(--muted);">
-            슬라이더로 조작 시 P₁=(0, n), P₂=(1, m+n)으로 갱신됨
+            슬라이더로 조작 시 $P_1=(0, n)$, $P_2=(1, m+n)$으로 갱신됨
           </label>
         </div>
       </div>
@@ -434,21 +440,21 @@
 
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">a <span class="desc">중심 x</span></span>
+            <span class="label">$a$ <span class="desc">중심 $x$</span></span>
             <span class="val" id="aVal">0</span>
           </div>
           <input type="range" id="aSlider" min="-8" max="8" step="0.5" value="0" />
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">b <span class="desc">중심 y</span></span>
+            <span class="label">$b$ <span class="desc">중심 $y$</span></span>
             <span class="val" id="bVal">0</span>
           </div>
           <input type="range" id="bSlider" min="-6" max="6" step="0.5" value="0" />
         </div>
         <div class="ea-control-group ea-slider">
           <div class="row">
-            <span class="label">r <span class="desc">반지름</span></span>
+            <span class="label">$r$ <span class="desc">반지름</span></span>
             <span class="val" id="rVal">3</span>
           </div>
           <input type="range" id="rSlider" min="1" max="10" step="0.5" value="3" />
@@ -456,7 +462,7 @@
 
         <div class="toggle-row">
           <input type="checkbox" id="generalToggle" />
-          <span>일반형 <span style="color:var(--accent);">x²+y²+Dx+Ey+F=0</span> 표시</span>
+          <span>일반형 <span style="color:var(--accent);">$x^2+y^2+Dx+Ey+F=0$</span> 표시</span>
         </div>
 
         <div class="gen-steps" id="genSteps"></div>
@@ -466,11 +472,11 @@
       <div class="panel hidden" id="panel-both">
         <h2>모드 3 · 위치관계</h2>
         <div style="font-size: 11px; color: var(--ink-soft); line-height: 1.6;">
-          중심 <span class="mono">(a, b)</span>에서 직선까지 거리 <strong style="color:var(--dist);">d</strong>와
-          반지름 <strong style="color:var(--circle);">r</strong>를 비교.
-          <br>· d &gt; r → 만나지 않음
-          <br>· d = r → <span style="color:var(--accent);">접함</span>
-          <br>· d &lt; r → <span style="color:var(--sage);">두 점에서 만남</span>
+          중심 <span class="mono">$(a, b)$</span>에서 직선까지 거리 <strong style="color:var(--dist);">$d$</strong>와
+          반지름 <strong style="color:var(--circle);">$r$</strong>를 비교.
+          <br>· $d > r$ → 만나지 않음
+          <br>· $d = r$ → <span style="color:var(--accent);">접함</span>
+          <br>· $d < r$ → <span style="color:var(--sage);">두 점에서 만남</span>
         </div>
         <div class="divider"></div>
         <div style="font-size: 10.5px; color: var(--muted);">
@@ -483,14 +489,14 @@
       <h2>도형의 이동</h2>
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">p <span class="desc">x방향</span></span>
+          <span class="label">$p$ <span class="desc">$x$방향</span></span>
           <span class="val" id="pVal">0</span>
         </div>
         <input type="range" id="pSlider" min="-8" max="8" step="0.5" value="0" />
       </div>
       <div class="ea-control-group ea-slider">
         <div class="row">
-          <span class="label">q <span class="desc">y방향</span></span>
+          <span class="label">$q$ <span class="desc">$y$방향</span></span>
           <span class="val" id="qVal">0</span>
         </div>
         <input type="range" id="qSlider" min="-6" max="6" step="0.5" value="0" />
@@ -498,9 +504,9 @@
 
       <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">대칭이동</div>
       <div class="sym-row">
-        <button class="btn" data-sym="x" id="symX">x축</button>
-        <button class="btn" data-sym="y" id="symY">y축</button>
-        <button class="btn" data-sym="yx" id="symYX">y=x</button>
+        <button class="btn" data-sym="x" id="symX">$x$축</button>
+        <button class="btn" data-sym="y" id="symY">$y$축</button>
+        <button class="btn" data-sym="yx" id="symYX">$y=x$</button>
         <button class="btn" data-sym="o" id="symO">원점</button>
       </div>
 

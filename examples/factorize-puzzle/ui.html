@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="ko">
 <head>
 <meta charset="utf-8"/>
@@ -7,249 +6,203 @@
 <link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
 <script defer="" src=".tame-vendor/katex/katex.min.js"></script>
 <style>
-    /* Archetype A — Soft Card */
-    :root {
-      --bg: #F5EFE0;
-      --surface: #FFFCF5;
-      --surface-2: #EFE7D2;
-      --ink: #3E2C1B;
-      --muted: #8B7355;
-      --primary: #A57F4C;
-      --accent: #C75D2C;
-      --border: #E8DCC4;
-      --curve: #6B4F2E;
-      --highlight: #D4A35C;
-      --success: #6B7E4E;
-      --soft: #B89A6F;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; height: 100%;
-      background: var(--bg); color: var(--ink);
-      font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
-      font-size: 14px;
-    }
-    code, .mono { font-family: 'D2Coding', 'Cascadia Code', monospace; }
-    .katex { font-size: 1.05em; }
-    .katex-display { margin: 10px 0; }
+  /* === 표준 디자인 토큰 9종 (R7) === */
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
 
-    .root {
-      display: grid;
-      grid-template-columns: 220px 1fr 320px;
-      height: 100vh;
-    }
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #0E9F6E;
+    --series-4: #B45309;
 
-    /* Left — pattern tabs */
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 20px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
-    }
-    .sidebar h1 {
-      margin: 0 0 6px 0;
-      font-size: 17px;
-      color: var(--curve);
-      letter-spacing: -0.01em;
-    }
-    .sidebar p.lead {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0 0 14px 0;
-      line-height: 1.55;
-    }
-    .tab {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 12px;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.05);
-      transition: all 0.18s ease;
-      font-family: inherit;
-      color: var(--ink);
-    }
-    .tab:hover {
-      background: var(--surface-2);
-    }
-    .tab.active {
-      background: var(--surface-2);
-      border-color: var(--primary);
-      box-shadow: 0 2px 6px rgba(165, 127, 76, 0.18);
-    }
-    .tab .num {
-      display: inline-block;
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: white;
-      text-align: center;
-      line-height: 22px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-right: 8px;
-    }
-    .tab.active .num { background: var(--accent); }
-    .tab .title {
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .tab .sub {
-      display: block;
-      margin-top: 4px;
-      font-size: 11px;
-      color: var(--muted);
-      padding-left: 30px;
-    }
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --border: var(--grid);
+    --highlight: #C9302C;
+    --success: #0E9F6E;
+    --soft: #94A3B8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+    font-size: 14px;
+  }
+  code, .mono { font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace; }
+  .katex { font-size: 1.05em; }
+  .katex-display { margin: 10px 0; }
 
-    /* Stage */
-    .stage {
-      padding: 24px 28px;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      gap: 16px;
-    }
-    .stage-head h2 {
-      margin: 0 0 6px 0;
-      font-size: 22px;
-      color: var(--curve);
-    }
-    .stage-head .general {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 18px;
-      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.05);
-    }
-    .stage-head .general .lbl {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+  .root {
+    display: grid;
+    grid-template-columns: 220px 1fr 320px;
+    height: 100vh;
+  }
 
-    .canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 360px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: 0 1px 4px rgba(62, 44, 27, 0.06);
-      overflow: hidden;
-    }
-    canvas { display: block; width: 100%; height: 100%; }
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+  .sidebar h1 { margin: 0 0 6px 0; font-size: 17px; color: var(--primary); }
+  .sidebar p.lead { font-size: 12px; color: var(--muted); margin: 0 0 14px 0; line-height: 1.55; }
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    transition: all 0.18s ease;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .tab:hover { background: var(--surface-2); }
+  .tab.active {
+    background: var(--surface-2);
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(31,58,95,0.15);
+  }
+  .tab .num {
+    display: inline-block;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+  .tab.active .num { background: var(--accent); }
+  .tab .title { font-weight: 600; font-size: 13px; }
+  .tab .sub { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); padding-left: 30px; }
 
-    .formula-strip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 18px;
-      box-shadow: 0 1px 3px rgba(62, 44, 27, 0.05);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .formula-strip .row {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .formula-strip .lbl {
-      flex-shrink: 0;
-      font-size: 12px;
-      color: var(--muted);
-      width: 80px;
-    }
-    .formula-strip .check {
-      font-size: 12px;
-      color: var(--success);
-    }
+  .stage {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    gap: 16px;
+    min-height: 0;
+  }
+  .stage-head h2 { margin: 0 0 6px 0; font-size: 22px; color: var(--primary); }
+  .stage-head .general {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .stage-head .general .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 
-    /* Right — controls */
-    .controls {
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 22px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      overflow-y: auto;
-    }
-    .controls h3 {
-      margin: 0;
-      font-size: 14px;
-      color: var(--curve);
-      letter-spacing: -0.01em;
-    }
-    .slider-group { display: flex; flex-direction: column; gap: 6px; }
-    .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
-    .slider-group .label { font-weight: 600; font-size: 13px; color: var(--ink); }
-    .slider-group .val {
-      font-family: 'D2Coding', 'Cascadia Code', monospace;
-      font-size: 13px; color: var(--accent);
-    }
-    .slider-group input[type=range] {
-      width: 100%;
-      accent-color: var(--primary);
-    }
+  .canvas-wrap {
+    position: relative;
+    height: 360px;     /* 명시적 고정 높이 → 첫 paint 시 0 방지 */
+    min-height: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
 
-    .toggle-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--accent);
-      color: white;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      box-shadow: 0 2px 4px rgba(199, 93, 44, 0.18);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .toggle-btn:hover { box-shadow: 0 3px 8px rgba(199, 93, 44, 0.24); }
-    .toggle-btn:active { transform: translateY(1px); }
-    .toggle-btn.expanding { background: var(--soft); box-shadow: 0 2px 4px rgba(184, 154, 111, 0.2); }
+  .formula-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .formula-strip .row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .formula-strip .lbl { flex-shrink: 0; font-size: 12px; color: var(--muted); width: 80px; }
+  .formula-strip .check { font-size: 12px; color: var(--success); }
 
-    .reset-btn {
-      width: 100%;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--ink);
-    }
-    .reset-btn:hover { background: var(--surface-2); }
+  .controls {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-y: auto;
+  }
+  .controls h3 { margin: 0; font-size: 14px; color: var(--primary); }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; color: var(--ink); }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; accent-color: var(--primary); }
 
-    .hint {
-      background: var(--surface-2);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .hint kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-family: 'D2Coding', monospace;
-      font-size: 11px;
-      color: var(--ink);
-      margin: 0 2px;
-    }
-  </style>
+  .toggle-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(201,48,44,0.15);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .toggle-btn:hover { box-shadow: 0 3px 8px rgba(201,48,44,0.22); }
+  .toggle-btn:active { transform: translateY(1px); }
+  .toggle-btn.expanding { background: var(--soft); box-shadow: 0 2px 4px rgba(148,163,184,0.2); }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .reset-btn:hover { background: var(--surface-2); }
+
+  .hint {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .hint kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 11px;
+    color: var(--ink);
+    margin: 0 2px;
+  }
+</style>
 </head>
 <body>
 <div class="root ea-root">
@@ -258,19 +211,19 @@
 <p class="lead">전개의 역과정으로서 인수분해를 항 카드와 면적 카드로 보입니다.</p>
 <button class="tab active" data-pattern="0">
 <span><span class="num">1</span><span class="title">공통인수</span></span>
-<span class="sub">ax + bx = x(a+b)</span>
+<span class="sub">$ax + bx = x(a+b)$</span>
 </button>
 <button class="tab" data-pattern="1">
 <span><span class="num">2</span><span class="title">완전제곱식</span></span>
-<span class="sub">x² + 2bx + b² = (x+b)²</span>
+<span class="sub">$x^2 + 2bx + b^2 = (x+b)^2$</span>
 </button>
 <button class="tab" data-pattern="2">
 <span><span class="num">3</span><span class="title">합차공식</span></span>
-<span class="sub">x² − a² = (x+a)(x−a)</span>
+<span class="sub">$x^2 - a^2 = (x+a)(x-a)$</span>
 </button>
 <button class="tab" data-pattern="3">
 <span><span class="num">4</span><span class="title">이차식</span></span>
-<span class="sub">x² + (p+q)x + pq</span>
+<span class="sub">$x^2 + (p+q)x + pq$</span>
 </button>
 </aside>
 <main class="stage">
@@ -306,9 +259,9 @@
 <div class="slider-group">
 <div class="row">
 <span class="label">단계</span>
-<span class="val" id="stepVal">0 / 3</span>
+<span class="val" id="stepVal">1.50 / 3</span>
 </div>
-<input id="step" max="3" min="0" step="0.01" type="range" value="0"/>
+<input id="step" max="3" min="0" step="0.01" type="range" value="1.5"/>
 </div>
 <button class="toggle-btn" id="toggleBtn">▶ 인수분해 재생</button>
 <button class="reset-btn" id="resetBtn">초기 계수로 리셋</button>
@@ -316,7 +269,7 @@
 <kbd>1</kbd>~<kbd>4</kbd> 패턴 전환<br/>
 <kbd>Space</kbd> 전개 ↔ 인수분해 토글<br/>
 <kbd>←</kbd>/<kbd>→</kbd> 단계 조정
-      </div>
+</div>
 </aside>
 <footer class="ea-status" hidden=""></footer></div>
 <script src="main.js"></script>

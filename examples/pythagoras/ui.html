@@ -218,14 +218,14 @@
 <div class="stage ea-stage">
 <div class="formula" id="formula">
 <span><span id="aSq">9</span> + <span id="bSq">16</span> <span class="eq">=</span> <span id="cSq">25</span></span>
-<span class="small">a² + b² = c²</span>
+<span class="small">$a^2 + b^2 = c^2$</span>
 </div>
 <canvas id="canvas"></canvas>
 </div>
 <aside class="controls ea-controls">
 <div>
 <h2>피타고라스 정리</h2>
-<p class="lead">직각삼각형의 두 변 a, b를 움직여보세요. 세 정사각형의 면적이 항상 a² + b² = c²를 이룹니다.</p>
+<p class="lead">직각삼각형의 두 변 a, b를 움직여보세요. 세 정사각형의 면적이 항상 $a^2 + b^2 = c^2$를 이룹니다.</p>
 </div>
 <div class="slider-group">
 <div class="row">
@@ -243,15 +243,15 @@
 </div>
 <div class="area-grid">
 <div class="area-card a">
-<span class="tag">a²</span>
+<span class="tag">$a^2$</span>
 <span class="num" id="aSqCard">9</span>
 </div>
 <div class="area-card b">
-<span class="tag">b²</span>
+<span class="tag">$b^2$</span>
 <span class="num" id="bSqCard">16</span>
 </div>
 <div class="area-card c">
-<span class="tag">c²</span>
+<span class="tag">$c^2$</span>
 <span class="num" id="cSqCard">25</span>
 </div>
 </div>
@@ -262,9 +262,19 @@
 </div>
 <div class="step-display" id="stepDisplay"><strong>대기</strong> · 재생을 눌러 시작</div>
 <div class="anim-controls">
-<button class="btn primary" id="play">재생</button>
+<button class="btn primary" id="play" title="재생/일시정지 토글">▶ 재생</button>
 <button class="btn" id="reset">처음으로</button>
-<button class="btn" disabled="" id="pause">일시정지</button>
+<button class="btn" disabled="" id="pause" hidden>일시정지</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;">
+  <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+    <input id="autoLoop" type="checkbox" /> 5단계 후 자동 루프
+  </label>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button class="btn" id="presetIso" style="font-size:11px;padding:5px 9px;" title="a=b 직각이등변 — 빗변 c = a√2 (무리수 연결)">a = b (이등변)</button>
+    <button class="btn" id="preset345" style="font-size:11px;padding:5px 9px;">3-4-5</button>
+    <button class="btn" id="preset512" style="font-size:11px;padding:5px 9px;">5-12-13</button>
+  </div>
 </div>
 <div class="hint">단축키: Space 재생/정지 · R 처음으로</div>
 </aside>

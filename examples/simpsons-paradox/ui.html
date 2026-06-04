@@ -22,6 +22,10 @@
       --soft: #B89A6F;
       --male: #6B7E4E;
       --female: #C75D2C;
+    
+      --grid: #E2E8F0;
+      --axis: #475569;
+      --base: #94A3B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -39,7 +43,7 @@
 
     .ea-root {
       display: grid;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 360px);
       grid-template-rows: auto 1fr auto;
       grid-template-areas:
         "header  controls"
@@ -48,6 +52,10 @@
       height: 100vh;
       gap: 12px;
       padding: 14px;
+    }
+    @media (max-width: 1300px) {
+      .ea-root { grid-template-columns: minmax(0, 1fr) clamp(280px, 28vw, 340px); gap: 10px; padding: 10px; }
+      .ea-controls { padding: 14px; gap: 10px; }
     }
 
     .ea-header {
@@ -484,6 +492,11 @@
 
       <div class="divider"></div>
 
+      <h2>학과 강조</h2>
+      <div class="btn-row">
+        <button class="ea-btn" id="focusNextBtn" title="다음 학과 강조 (역설 추적)">▶ 다음 학과 강조</button>
+      </div>
+
       <h2>프리셋</h2>
       <div class="btn-row">
         <button class="ea-btn primary" id="presetBerkeley">UC 버클리 1973</button>
@@ -491,6 +504,9 @@
       <div class="btn-row">
         <button class="ea-btn" id="presetStrong">역설 강한 사례</button>
         <button class="ea-btn" id="presetNone">역설 없는 사례</button>
+      </div>
+      <div class="btn-row">
+        <button class="ea-btn" id="presetMakeParadox" title="현재 학과 수에 맞춰 역설이 발생하는 슬라이더 값을 자동 설정">★ 역설 만들기</button>
       </div>
 
       <div class="divider"></div>

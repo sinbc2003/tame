@@ -25,8 +25,12 @@
     "동기유발",
     "시연"
   ],
-  "subjects": ["수학"],
-  "gradeLevels": ["high"],
+  "subjects": [
+    "수학"
+  ],
+  "gradeLevels": [
+    "high"
+  ],
   "audience": "teacher",
   "entry": {
     "type": "html",
@@ -40,13 +44,17 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
   "i18n": {
     "default": "ko",
-    "supported": ["ko"]
+    "supported": [
+      "ko"
+    ]
   },
   "license": "MIT",
   "curriculum": {
@@ -54,7 +62,47 @@
     "version": "2022",
     "level": "high",
     "subject": "확률과 통계",
-    "majorUnit": "조건부확률",
-    "minorUnit": "베이즈 정리"
-  }
+    "track": "일반선택",
+    "majorUnit": "확률",
+    "minorUnit": "조건부확률",
+    "subUnit": "베이즈 정리·독립",
+    "grade": "고2-3"
+  },
+  "achievementStandards": [
+    {
+      "code": "12확통02-04",
+      "text": "조건부확률을 이해하고, 이를 실생활과 연결하여 문제를 해결할 수 있다.",
+      "domain": "확률",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "희귀병 검사·몬티 홀·스팸 필터 모두 P(A|B)와 P(B|A)의 차이를 다루는 조건부확률 핵심 시연."
+    },
+    {
+      "code": "12확통02-06",
+      "text": "확률의 곱셈정리를 이해하고, 이를 활용하여 문제를 해결할 수 있다.",
+      "domain": "확률",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "high",
+      "rationale": "베이즈 정리 유도에 곱셈정리가 직접 사용되며 KaTeX로 단계별 표시."
+    },
+    {
+      "code": "12확통02-05",
+      "text": "사건의 독립과 종속을 이해하고, 이를 판단할 수 있다.",
+      "domain": "확률",
+      "subject": "확률과 통계",
+      "level": "high",
+      "matchConfidence": "medium",
+      "rationale": "독립 정의를 8개 수식 중 하나로 제시하며 종속 사건 시나리오와 대비."
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12확통02-03",
+      "text": "여사건의 확률을 이해하고, 이를 활용하여 문제를 해결할 수 있다.",
+      "rationale": "전확률 정리 표시 시 여사건 사용."
+    }
+  ],
+  "curriculumRemappingNotes": "기존 majorUnit='조건부확률'은 2022 영역명 '확률'에 포함되도록 majorUnit='확률', minorUnit='조건부확률'로 위계 보정."
 }

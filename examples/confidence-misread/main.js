@@ -92,6 +92,37 @@ function randn() {
   return z0;
 }
 
+// ---------- audio (hit/miss feedback) ----------
+let _audioCtx = null;
+function _ensureAudio(){
+  if (_audioCtx) return _audioCtx;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    _audioCtx = new AC();
+  } catch(_) { _audioCtx = null; }
+  return _audioCtx;
+}
+function playTone(freq, durMs, type){
+  const ac = _ensureAudio(); if (!ac) return;
+  if (ac.state === 'suspended') { try { ac.resume(); } catch(_){} }
+  const t0 = ac.currentTime;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(0.08, t0 + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs/1000);
+  osc.connect(gain); gain.connect(ac.destination);
+  osc.start(t0);
+  osc.stop(t0 + durMs/1000 + 0.02);
+}
+let _soundEnabled = true;
+function playHit(){ if (_soundEnabled) playTone(880, 90, 'sine'); }
+function playMiss(){ if (_soundEnabled) playTone(330, 140, 'square'); }
+
+
 // Draw one CI: sample mean from N(mu, sigma/sqrt(n)), half-width = z * sigma/sqrt(n)
 function drawOneCI() {
   const { mu, sigma, n, level } = state;
@@ -105,7 +136,7 @@ function drawOneCI() {
   return { center: xbar, half, hit, born: performance.now() };
 }
 
-function pushBand(b) {
+function pushBand(b, opts) {
   state.bands.push(b);
   if (b.hit) state.hitCount++;
   else state.missCount++;
@@ -114,10 +145,17 @@ function pushBand(b) {
     if (removed.hit) state.hitCount--;
     else state.missCount--;
   }
+  if (opts && opts.sound) {
+    if (b.hit) playHit(); else playMiss();
+  }
 }
 
 function addSamples(k) {
-  for (let i = 0; i < k; i++) pushBand(drawOneCI());
+  if (k === 1) {
+    pushBand(drawOneCI(), { sound: true });
+  } else {
+    for (let i = 0; i < k; i++) pushBand(drawOneCI());
+  }
   markDirty();
   saveStateDebounced();
 }
@@ -564,17 +602,44 @@ function refreshAll() {
   markDirty();
 }
 
+// 슬라이더 변경 → 새 모수로 시뮬레이션 다발(50개)을 즉시 보강해
+// 시각적 변화를 즉시 확인할 수 있게 한다.
+function reseedAfterParamChange() {
+  // 모수 변경 시 자동 초기화 + 새 분포 결과 즉시 반영
+  resetSim();
+  for (let i = 0; i < 50; i++) pushBand(drawOneCI());
+  showToast('모수 변경 → 자동 초기화');
+  markDirty();
+}
+
+let _toastTimer = null;
+function showToast(msg) {
+  let el = document.getElementById('reseed-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'reseed-toast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1A1A1A;color:#FFFCF5;padding:8px 14px;font-family:D2Coding,monospace;font-size:12px;border:3px solid #1A1A1A;box-shadow:4px 4px 0 #C75D2C;z-index:9999;letter-spacing:0.05em;pointer-events:none;opacity:0;transition:opacity 180ms';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1100);
+}
+
 muSlider.addEventListener("input", () => {
   state.mu = parseInt(muSlider.value, 10);
-  // changing mu shifts the truth — keep accumulated bands but their hit status is fixed (computed at sample time)
+  reseedAfterParamChange();
   refreshAll();
 });
 sigSlider.addEventListener("input", () => {
   state.sigma = parseInt(sigSlider.value, 10);
+  reseedAfterParamChange();
   refreshAll();
 });
 nSlider.addEventListener("input", () => {
   state.n = parseInt(nSlider.value, 10);
+  reseedAfterParamChange();
   refreshAll();
 });
 
@@ -582,6 +647,7 @@ alphaGrid.addEventListener("click", (e) => {
   const btn = e.target.closest(".alpha-btn");
   if (!btn) return;
   state.level = btn.dataset.level;
+  reseedAfterParamChange();
   refreshAll();
 });
 
@@ -736,5 +802,9 @@ if (window.tame && window.tame.events) {
 // initial
 syncSliders();
 updateAlphaButtons();
+// 초기 데모 띠 50개 — 시각 시연 보장 (활성화 이벤트와 무관)
+if (state.bands.length === 0) {
+  for (let i = 0; i < 50; i++) pushBand(drawOneCI());
+}
 markDirty();
 requestAnimationFrame(loop);

@@ -114,7 +114,52 @@ const state = {
   showBasis: DEFAULTS.showBasis,
   showWarpGrid: DEFAULTS.showWarpGrid,
   showHouse: DEFAULTS.showHouse,
+  // 합성 모드 — BA/AB 한 번에 하나씩 토글
+  composeShow: "both",       // "BA" | "AB" | "both"
+  // 특이행렬 붕괴 애니메이션 timer (0~1)
+  collapseTimer: 0,
+  prevDetSign: 1,
 };
+
+// === 격자 OffscreenCanvas 캐시 ===
+let gridCache = {
+  canvas: null,
+  ctx: null,
+  M: null,        // 직전 행렬
+  color: null,
+  cw: 0,
+  ch: 0,
+};
+
+function getGridCache(M, color) {
+  // 동일 M·색상·크기면 재사용
+  const key = JSON.stringify(M) + "|" + color + "|" + cw + "|" + ch;
+  if (gridCache.key === key) return gridCache.canvas;
+
+  // 캐시 갱신
+  const off = (typeof OffscreenCanvas !== "undefined")
+    ? new OffscreenCanvas(Math.max(1, cw), Math.max(1, ch))
+    : Object.assign(document.createElement("canvas"), { width: Math.max(1, cw), height: Math.max(1, ch) });
+  const octx = off.getContext("2d");
+  octx.strokeStyle = color;
+  octx.lineWidth = 1;
+  octx.beginPath();
+  for (let k = Math.ceil(VIEW.xMin); k <= VIEW.xMax; k++) {
+    const p1 = matVec(M, [k, VIEW.yMin]);
+    const p2 = matVec(M, [k, VIEW.yMax]);
+    octx.moveTo(fromX(p1[0]), fromY(p1[1]));
+    octx.lineTo(fromX(p2[0]), fromY(p2[1]));
+  }
+  for (let k = Math.ceil(VIEW.yMin); k <= VIEW.yMax; k++) {
+    const p1 = matVec(M, [VIEW.xMin, k]);
+    const p2 = matVec(M, [VIEW.xMax, k]);
+    octx.moveTo(fromX(p1[0]), fromY(p1[1]));
+    octx.lineTo(fromX(p2[0]), fromY(p2[1]));
+  }
+  octx.stroke();
+  gridCache = { canvas: off, key };
+  return off;
+}
 
 // === 캔버스 보정 ===
 let cw = 0, ch = 0;
@@ -219,26 +264,32 @@ function drawAxes() {
   ctx.fillText("y", fromX(0) + 6, 12);
 }
 
-// 변환된 격자선 그리기 (M·격자)
+// 변환된 격자선 그리기 (M·격자) — OffscreenCanvas 캐시 사용
 function drawWarpedGrid(M, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  // 세로선 x = k → 변환 후 (k·a, k·c) 방향
-  for (let k = Math.ceil(VIEW.xMin); k <= VIEW.xMax; k++) {
-    // 직선 (k, t) for t in [yMin, yMax]
-    const p1 = matVec(M, [k, VIEW.yMin]);
-    const p2 = matVec(M, [k, VIEW.yMax]);
-    ctx.moveTo(fromX(p1[0]), fromY(p1[1]));
-    ctx.lineTo(fromX(p2[0]), fromY(p2[1]));
+  // 특이행렬 근처면 그리기 비효율적이므로 직접 그리기 (선이 겹쳐서)
+  const D = Math.abs(det(M));
+  if (D < 0.05) {
+    // 특이/근접 — 직접 그리되 짧게
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let k = Math.ceil(VIEW.xMin); k <= VIEW.xMax; k++) {
+      const p1 = matVec(M, [k, VIEW.yMin]);
+      const p2 = matVec(M, [k, VIEW.yMax]);
+      ctx.moveTo(fromX(p1[0]), fromY(p1[1]));
+      ctx.lineTo(fromX(p2[0]), fromY(p2[1]));
+    }
+    for (let k = Math.ceil(VIEW.yMin); k <= VIEW.yMax; k++) {
+      const p1 = matVec(M, [VIEW.xMin, k]);
+      const p2 = matVec(M, [VIEW.xMax, k]);
+      ctx.moveTo(fromX(p1[0]), fromY(p1[1]));
+      ctx.lineTo(fromX(p2[0]), fromY(p2[1]));
+    }
+    ctx.stroke();
+    return;
   }
-  for (let k = Math.ceil(VIEW.yMin); k <= VIEW.yMax; k++) {
-    const p1 = matVec(M, [VIEW.xMin, k]);
-    const p2 = matVec(M, [VIEW.xMax, k]);
-    ctx.moveTo(fromX(p1[0]), fromY(p1[1]));
-    ctx.lineTo(fromX(p2[0]), fromY(p2[1]));
-  }
-  ctx.stroke();
+  const off = getGridCache(M, color);
+  if (off) ctx.drawImage(off, 0, 0);
 }
 
 // 단위 정사각형 (꼭짓점 시계 반대방향)
@@ -298,6 +349,50 @@ function drawArrow(x1, y1, x2, y2, color, lw, label) {
   }
 }
 
+// 특이행렬: 평면이 직선으로 무너지는 모습 강조
+function drawSingularCollapse(M) {
+  // 영공간이 아닌 행렬 — Ae1 또는 Ae2 가 영벡터일 가능성
+  const ae1 = [M[0][0], M[1][0]];
+  const ae2 = [M[0][1], M[1][1]];
+  const n1 = Math.hypot(ae1[0], ae1[1]);
+  const n2 = Math.hypot(ae2[0], ae2[1]);
+  let dir = null;
+  if (n1 > 1e-6) dir = [ae1[0] / n1, ae1[1] / n1];
+  else if (n2 > 1e-6) dir = [ae2[0] / n2, ae2[1] / n2];
+  if (!dir) {
+    // 영행렬 — 점으로 붕괴 표시
+    ctx.fillStyle = COLORS.singular;
+    ctx.beginPath();
+    ctx.arc(fromX(0), fromY(0), 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = COLORS.paper;
+    ctx.font = "bold 12px D2Coding, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("0", fromX(0), fromY(0) + 4);
+    return;
+  }
+  // 영공간 방향이 아닌 dir 직선을 강조 — 화면 끝까지 그리기
+  const L = Math.max(VIEW.xMax - VIEW.xMin, VIEW.yMax - VIEW.yMin) * 1.4;
+  ctx.strokeStyle = COLORS.singular;
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  // 펄스 효과
+  const tNow = (typeof performance !== "undefined") ? performance.now() : Date.now();
+  const pulse = 0.7 + 0.3 * Math.abs(Math.sin(tNow / 350));
+  ctx.globalAlpha = pulse;
+  ctx.beginPath();
+  ctx.moveTo(fromX(-dir[0] * L), fromY(-dir[1] * L));
+  ctx.lineTo(fromX(dir[0] * L), fromY(dir[1] * L));
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  // 라벨
+  ctx.fillStyle = COLORS.singular;
+  ctx.font = "bold 12px D2Coding, monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("det = 0 (직선으로 붕괴)", fromX(dir[0] * 1.2) + 6, fromY(dir[1] * 1.2) - 6);
+  markDirty(); // 펄스 다음 프레임
+}
+
 // === 메인 렌더 ===
 let dirty = true;
 function markDirty() { dirty = true; }
@@ -317,6 +412,8 @@ function render() {
 
 function renderSingle() {
   const M = currentMatrix();
+  const D = det(M);
+  const isSingular = Math.abs(D) < 1e-3;
 
   // 1) 변환 격자선
   if (state.showWarpGrid) {
@@ -335,6 +432,11 @@ function renderSingle() {
   drawPolygon(UNIT_SQUARE, M, COLORS.xform, COLORS.xformFill, 2.4, null);
   if (state.showHouse) {
     drawPolygon(HOUSE, M, COLORS.xform, COLORS.xformFill, 1.8, null);
+  }
+
+  // 4) 특이행렬 시 직선 붕괴 강조 (det = 0)
+  if (isSingular) {
+    drawSingularCollapse(M);
   }
 
   // 4) 기저벡터 화살표
@@ -358,11 +460,14 @@ function renderCompose() {
   const BA = matMul(B, A); // 합성: 먼저 A, 그다음 B  →  (BA)v = B(Av)
   const AB = matMul(A, B); // 먼저 B, 그다음 A
 
-  // 변환된 격자 (BA, AB 동시)
+  const showBA = state.composeShow === "BA" || state.composeShow === "both";
+  const showAB = state.composeShow === "AB" || state.composeShow === "both";
+
+  // 변환된 격자
   if (state.showWarpGrid) {
     ctx.globalAlpha = 0.5;
-    drawWarpedGrid(BA, "rgba(31, 72, 112, 0.32)");
-    drawWarpedGrid(AB, "rgba(140, 44, 92, 0.32)");
+    if (showBA) drawWarpedGrid(BA, "rgba(31, 72, 112, 0.32)");
+    if (showAB) drawWarpedGrid(AB, "rgba(140, 44, 92, 0.32)");
     ctx.globalAlpha = 1;
   }
 
@@ -375,21 +480,24 @@ function renderCompose() {
   }
 
   // BA (파랑)
-  drawPolygon(UNIT_SQUARE, BA, COLORS.xformA, COLORS.xformAFill, 2.4, null);
+  if (showBA) drawPolygon(UNIT_SQUARE, BA, COLORS.xformA, COLORS.xformAFill, 2.4, null);
   // AB (자홍)
-  drawPolygon(UNIT_SQUARE, AB, COLORS.xformB, COLORS.xformBFill, 2.4, [6, 4]);
+  if (showAB) drawPolygon(UNIT_SQUARE, AB, COLORS.xformB, COLORS.xformBFill, 2.4, [6, 4]);
 
   if (state.showHouse) {
-    drawPolygon(HOUSE, BA, COLORS.xformA, COLORS.xformAFill, 1.8, null);
-    drawPolygon(HOUSE, AB, COLORS.xformB, COLORS.xformBFill, 1.4, [4, 3]);
+    if (showBA) drawPolygon(HOUSE, BA, COLORS.xformA, COLORS.xformAFill, 1.8, null);
+    if (showAB) drawPolygon(HOUSE, AB, COLORS.xformB, COLORS.xformBFill, 1.4, [4, 3]);
   }
 
   if (state.showBasis) {
-    // BA·e1, BA·e2
-    drawArrow(0, 0, BA[0][0], BA[1][0], COLORS.xformA, 2.2, `BA·e₁`);
-    drawArrow(0, 0, BA[0][1], BA[1][1], COLORS.xformA, 2.2, `BA·e₂`);
-    drawArrow(0, 0, AB[0][0], AB[1][0], COLORS.xformB, 2.2, `AB·e₁`);
-    drawArrow(0, 0, AB[0][1], AB[1][1], COLORS.xformB, 2.2, `AB·e₂`);
+    if (showBA) {
+      drawArrow(0, 0, BA[0][0], BA[1][0], COLORS.xformA, 2.2, `BA·e₁`);
+      drawArrow(0, 0, BA[0][1], BA[1][1], COLORS.xformA, 2.2, `BA·e₂`);
+    }
+    if (showAB) {
+      drawArrow(0, 0, AB[0][0], AB[1][0], COLORS.xformB, 2.2, `AB·e₁`);
+      drawArrow(0, 0, AB[0][1], AB[1][1], COLORS.xformB, 2.2, `AB·e₂`);
+    }
   }
 }
 
@@ -453,19 +561,19 @@ function updateTextOutputs() {
     const D = det(currentMatrix());
     const absD = Math.abs(D);
     if (absD < 1e-6) {
-      detBadge.textContent = `det A = 0  (특이행렬: 평면이 직선·점으로 찌그러짐)`;
+      detBadge.textContent = `$\\det A = 0$  (특이행렬: 평면이 직선·점으로 찌그러짐)`;
       detBadge.className = "det-badge singular";
     } else if (D < 0) {
-      detBadge.textContent = `det A = ${fmt(D, 3)}  (음수: 방향 반전, |면적|=${fmt(absD, 3)})`;
+      detBadge.textContent = `$\\det A = ${fmt(D, 3)}$  (음수: 방향 반전, $|\\text{면적}|=${fmt(absD, 3)}$)`;
       detBadge.className = "det-badge flipped";
     } else {
-      detBadge.textContent = `det A = ${fmt(D, 3)}  (단위정사각형 → 면적 ${fmt(absD, 3)})`;
+      detBadge.textContent = `$\\det A = ${fmt(D, 3)}$  (단위정사각형 $\\to$ 면적 ${fmt(absD, 3)})`;
       detBadge.className = "det-badge";
     }
   } else {
     const dBA = det(matMul(state.B, state.A));
     const dAB = det(matMul(state.A, state.B));
-    detBadge.textContent = `det(BA) = ${fmt(dBA, 3)}  ·  det(AB) = ${fmt(dAB, 3)}`;
+    detBadge.textContent = `$\\det(BA) = ${fmt(dBA, 3)}$  ·  $\\det(AB) = ${fmt(dAB, 3)}$`;
     detBadge.className = "det-badge";
   }
 
@@ -637,6 +745,25 @@ composeReset.addEventListener("click", () => {
   saveStateDebounced();
 });
 
+// 합성 모드: BA / AB / both 토글
+const composeShowRow = document.getElementById("composeShowRow");
+if (composeShowRow) {
+  composeShowRow.addEventListener("click", (e) => {
+    const btn = e.target.closest(".compose-show-btn");
+    if (!btn) return;
+    state.composeShow = btn.dataset.show;
+    composeShowRow.querySelectorAll(".compose-show-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.show === state.composeShow);
+    });
+    markDirty();
+    saveStateDebounced();
+  });
+  // 초기 active 표시
+  composeShowRow.querySelectorAll(".compose-show-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.show === state.composeShow);
+  });
+}
+
 // === 표시 옵션 ===
 showOrigCb.addEventListener("change", () => {
   state.showOrig = showOrigCb.checked; markDirty(); saveStateDebounced();
@@ -742,31 +869,33 @@ function saveStateDebounced() {
   }, 200);
 }
 
-if (window.tame && window.tame.events) {
-  window.tame.events.on("activate", async () => {
-    if (window.tame.log) window.tame.log.info("activated", { id: window.tame.app.id });
-    try {
-      const s = await window.tame.storage.get("state");
-      if (s && typeof s === "object") {
-        if (typeof s.mode === "string") state.mode = s.mode;
-        if (typeof s.a === "number") state.a = s.a;
-        if (typeof s.b === "number") state.b = s.b;
-        if (typeof s.c === "number") state.c = s.c;
-        if (typeof s.d === "number") state.d = s.d;
-        if (typeof s.preset === "string" || s.preset === null) state.preset = s.preset;
-        if (typeof s.presetParam === "number") state.presetParam = s.presetParam;
-        if (Array.isArray(s.A) && s.A.length === 2) state.A = s.A.map((r) => [...r]);
-        if (Array.isArray(s.B) && s.B.length === 2) state.B = s.B.map((r) => [...r]);
-        if (typeof s.showOrig === "boolean") state.showOrig = s.showOrig;
-        if (typeof s.showBasis === "boolean") state.showBasis = s.showBasis;
-        if (typeof s.showWarpGrid === "boolean") state.showWarpGrid = s.showWarpGrid;
-        if (typeof s.showHouse === "boolean") state.showHouse = s.showHouse;
-      }
-    } catch (_) { /* ignore */ }
-    syncSlidersFromState();
-    setMode(state.mode);
-    markDirty();
-  });
+if (window.tame && window.tame.events && typeof window.tame.events.on === 'function') {
+  try {
+    window.tame.events.on("activate", async () => {
+      try { if (window.tame?.log?.info && window.tame?.app?.id) window.tame.log.info("activated", { id: window.tame.app.id }); } catch (_) {}
+      try {
+        const s = await window.tame.storage.get("state");
+        if (s && typeof s === "object") {
+          if (typeof s.mode === "string") state.mode = s.mode;
+          if (typeof s.a === "number") state.a = s.a;
+          if (typeof s.b === "number") state.b = s.b;
+          if (typeof s.c === "number") state.c = s.c;
+          if (typeof s.d === "number") state.d = s.d;
+          if (typeof s.preset === "string" || s.preset === null) state.preset = s.preset;
+          if (typeof s.presetParam === "number") state.presetParam = s.presetParam;
+          if (Array.isArray(s.A) && s.A.length === 2) state.A = s.A.map((r) => [...r]);
+          if (Array.isArray(s.B) && s.B.length === 2) state.B = s.B.map((r) => [...r]);
+          if (typeof s.showOrig === "boolean") state.showOrig = s.showOrig;
+          if (typeof s.showBasis === "boolean") state.showBasis = s.showBasis;
+          if (typeof s.showWarpGrid === "boolean") state.showWarpGrid = s.showWarpGrid;
+          if (typeof s.showHouse === "boolean") state.showHouse = s.showHouse;
+        }
+      } catch (_) { /* ignore */ }
+      syncSlidersFromState();
+      setMode(state.mode);
+      markDirty();
+    });
+  } catch (e) { /* SDK absent */ }
 }
 
 // === 부트 ===
@@ -775,3 +904,14 @@ setMode(state.mode);
 loop();
 
 whenKatex(() => { markDirty(); });
+
+// === Resize: ensure redraw on container changes ===
+(function () {
+  if (typeof ResizeObserver !== 'undefined') {
+    try {
+      const ro = new ResizeObserver(() => { try { if (typeof markDirty === 'function') markDirty(); } catch (_) {} });
+      ['stage','controls','board','canvasWrap'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+      const cv = document.querySelector('canvas'); if (cv && cv.parentElement) ro.observe(cv.parentElement);
+    } catch (_) {}
+  }
+})();

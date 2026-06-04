@@ -8,10 +8,24 @@
   <style>
     /* Archetype B — Neo-Brutalist */
     :root {
+      /* 디자인 토큰 9종 (브루탈리스트 매핑) */
       --bg: #F5EFE0;
+      --ink: #1A1A1A;
+      --muted: #4F3F2C;
+      --accent: #C75D2C;
+      --primary: #6B7E4E;
+      --grid: #E8DCC4;
+      --axis: #1A1A1A;
+      --curve: #C75D2C;
+      --base: #B89A6F;
+      /* 시리즈 */
+      --series-1: #C75D2C;
+      --series-2: #D4A35C;
+      --series-3: #6B7E4E;
+      --series-4: #B89A6F;
+      /* 별칭 (브루탈리스트 변수) */
       --paper: #FFFCF5;
       --paper-2: #EFE7D2;
-      --ink: #1A1A1A;
       --hot: #C75D2C;
       --mustard: #D4A35C;
       --sage: #6B7E4E;
@@ -380,7 +394,7 @@
       <span class="badge">EDUSHIN · TIER1</span>
       <h1 class="ea-title">신뢰구간 착각 — 95%는 무엇의 95%인가</h1>
       <span class="pill warn" id="ratioPill">— / —</span>
-      <span class="hint-inline">←/→ μ · ↑/↓ σ · +/- n · A 자동 · R 리셋 · T 100개 · Space 카드 토글</span>
+      <span class="hint-inline">←/→ $\mu$ · ↑/↓ $\sigma$ · +/- $n$ · A 자동 · R 리셋 · T 100개 · Space 카드 토글</span>
     </header>
 
     <div class="ea-main">
@@ -393,21 +407,21 @@
           <h2>모수 · 표본</h2>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">μ (모수, 고정)</span>
+              <span class="label">$\mu$ (모수, 고정)</span>
               <span class="val" id="muVal">50</span>
             </div>
             <input type="range" id="mu" min="20" max="80" step="1" value="50" />
           </div>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">σ (모표준편차)</span>
+              <span class="label">$\sigma$ (모표준편차)</span>
               <span class="val" id="sigVal">10</span>
             </div>
             <input type="range" id="sig" min="2" max="25" step="1" value="10" />
           </div>
           <div class="ea-control-group">
             <div class="row">
-              <span class="label">n (표본 크기)</span>
+              <span class="label">$n$ (표본 크기)</span>
               <span class="val" id="nVal">30</span>
             </div>
             <input type="range" id="n" min="5" max="200" step="1" value="30" />
@@ -415,11 +429,11 @@
         </div>
 
         <div class="panel">
-          <h2>신뢰수준 1 − α</h2>
+          <h2>신뢰수준 $1 - \alpha$</h2>
           <div class="alpha-grid" id="alphaGrid">
-            <button class="alpha-btn" data-level="0.90">90%<br/><span style="font-size:10px; opacity:0.7">z=1.645</span></button>
-            <button class="alpha-btn active" data-level="0.95">95%<br/><span style="font-size:10px; opacity:0.7">z=1.960</span></button>
-            <button class="alpha-btn" data-level="0.99">99%<br/><span style="font-size:10px; opacity:0.7">z=2.576</span></button>
+            <button class="alpha-btn" data-level="0.90">90%<br/><span style="font-size:10px; opacity:0.7">$z=1.645$</span></button>
+            <button class="alpha-btn active" data-level="0.95">95%<br/><span style="font-size:10px; opacity:0.7">$z=1.960$</span></button>
+            <button class="alpha-btn" data-level="0.99">99%<br/><span style="font-size:10px; opacity:0.7">$z=2.576$</span></button>
           </div>
         </div>
 
@@ -446,11 +460,11 @@
               <div class="num" id="totalVal">0</div>
             </div>
             <div class="stat hit">
-              <div class="lhs">μ 포함 (적중)</div>
+              <div class="lhs">$\mu$ 포함 (적중)</div>
               <div class="num" id="hitVal">0</div>
             </div>
             <div class="stat miss">
-              <div class="lhs">μ 미포함</div>
+              <div class="lhs">$\mu$ 미포함</div>
               <div class="num" id="missVal">0</div>
             </div>
             <div class="stat theory">
@@ -459,7 +473,7 @@
             </div>
           </div>
           <div class="approx-note" id="approxNote">
-            띠 색: 머스타드 = μ 포함, 테라코타 = μ 미포함. 최대 1000개 누적, 초과 시 오래된 띠부터 제거.
+            띠 색: 머스타드 = $\mu$ 포함, 테라코타 = $\mu$ 미포함. <strong>최대 1000개 누적, 화면에는 최근 100개만 표시</strong> (초과 시 오래된 띠부터 제거). 표본 +1 클릭 시 적중=고음(880Hz), 미포함=낮은음(330Hz)
           </div>
         </div>
 
@@ -481,9 +495,9 @@
         <div id="liveStats" class="formula-block"></div>
         <div style="margin-top: 10px">
           <div class="legend">
-            <div class="item"><span class="swatch dashed"></span><span>모수 μ (고정)</span></div>
-            <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>μ 포함</span></div>
-            <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>μ 미포함</span></div>
+            <div class="item"><span class="swatch dashed"></span><span>모수 $\mu$ (고정)</span></div>
+            <div class="item"><span class="swatch" style="background:var(--mustard)"></span><span>$\mu$ 포함</span></div>
+            <div class="item"><span class="swatch" style="background:var(--hot)"></span><span>$\mu$ 미포함</span></div>
           </div>
         </div>
       </div>

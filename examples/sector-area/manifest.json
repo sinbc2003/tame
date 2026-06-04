@@ -5,7 +5,7 @@
   "name": "부채꼴의 호와 넓이",
   "shortDescription": "반지름 r·중심각 θ를 슬라이더로 조작하며 부채꼴의 호 길이·넓이가 변하는 모습을 시연",
   "description": "교사가 칠판 대신 스크린에 띄우고 r과 θ를 직접 움직이며 부채꼴의 호 길이 ℓ과 넓이 S가 어떻게 비례하는지 시연하기 위한 도구다. '호 길이 펼치기' 버튼으로 호를 직선으로 펼쳐 ℓ = rθ를 가시화하고, '직사각형 변환' 버튼으로 부채꼴을 잘라 펼친 직사각형으로 변형해 S = (1/2)·r·ℓ 공식을 유도해 보인다. 도(°)/라디안 토글, 특수각(90·180·270·360°) 점프 지원.\n\n적용 단원: 중1 도형과 측정 / 평면도형 / 원과 부채꼴.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -41,7 +41,9 @@
     "preferredWindow": "popout"
   },
   "permissions": [],
-  "requires": ["katex"],
+  "requires": [
+    "katex"
+  ],
   "engines": {
     "tame": ">=0.1.0 <2.0.0"
   },
@@ -58,8 +60,27 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "평면도형",
-    "minorUnit": "부채꼴",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "도형과 측정",
+    "minorUnit": "부채꼴의 호의 길이와 넓이"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수03-06",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "12대수02-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "2022 개정 중학 도형과 측정 영역 9수03-06(부채꼴의 중심각과 호의 관계, 호의 길이와 넓이)에 정확히 대응된다. 라디안 토글은 일반선택 <대수> 12대수02-01(일반각·호도법) 도입 동기로 활용 가능."
 }

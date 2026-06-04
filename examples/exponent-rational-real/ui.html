@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>지수의 확장 — 유리수와 실수 지수</title>
+<link href=".tame-vendor/katex/katex.min.css" rel="stylesheet"/>
+<script defer src=".tame-vendor/katex/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #FBF8F0;
+    --board: #FFFFFF;
+    --line: #2A2520;
+    --chalk: #4A413A;
+    --hint: #B89A6F;
+    --accent: #C75D2C;
+    --muted: #8B7355;
+    --soft-line: #E6DEC9;
+    --grid: #EFE7D2;
+    --integer: #1F3A5F;
+    --rational: #5C7A2E;
+    --real: #C75D2C;
+    --root: #5E4B8C;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--chalk);
+    font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    font-size: 14px; overflow: hidden;
+  }
+  .root {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'header header' 'stage side';
+    gap: 14px; padding: 14px; height: 100vh;
+  }
+  .ea-header {
+    grid-area: header;
+    padding: 12px 18px 10px 18px;
+    background: linear-gradient(135deg, var(--root) 0%, var(--rational) 100%);
+    border-bottom: 2px solid var(--root);
+    margin: -14px -14px 0 -14px;
+    color: white;
+  }
+  .ea-title { margin: 0; font-size: 16px; font-weight: 700; color: white; letter-spacing: -0.01em; }
+  .ea-sub { margin: 2px 0 0 0; font-size: 12px; color: rgba(255,255,255,0.85); }
+  .stage {
+    grid-area: stage;
+    background: var(--board);
+    border: 1px solid var(--hint);
+    border-radius: 4px;
+    display: flex; flex-direction: column;
+    min-width: 0; min-height: 0; overflow: hidden;
+  }
+  .stage-head {
+    padding: 12px 18px 10px 18px;
+    border-bottom: 1px dashed var(--soft-line);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .stage-title { font-weight: 700; font-size: 15px; color: var(--line); }
+  .stage-sub { font-size: 12px; color: var(--muted); font-family: 'D2Coding', monospace; }
+  .formula-bar {
+    padding: 12px 18px; border-bottom: 1px dashed var(--soft-line);
+    background: #FBF8F0; min-height: 56px; display: flex; align-items: center;
+  }
+  .formula-bar .big-eq { font-size: 22px; color: var(--line); }
+  canvas { flex: 1; width: 100%; height: 100%; display: block; background: var(--board); }
+  .side {
+    grid-area: side;
+    display: flex; flex-direction: column; gap: 12px;
+    min-height: 0; overflow-y: auto;
+  }
+  .wb-card {
+    background: var(--board); border: 1px solid var(--hint);
+    border-radius: 4px; padding: 16px 18px;
+  }
+  .wb-card.tight { padding: 12px 14px; }
+  .card-title {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px 0;
+  }
+  .mode-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .mode-btn {
+    padding: 10px 6px; background: transparent;
+    border: 1px solid var(--soft-line); border-radius: 3px;
+    cursor: pointer; font-family: inherit; font-size: 12px;
+    font-weight: 600; color: var(--chalk);
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .mode-btn:hover { background: #FAF6EC; }
+  .mode-btn.on { background: var(--line); color: #FFF; border-color: var(--line); }
+  .mode-btn .num { font-weight: 700; margin-right: 4px; color: var(--hint); }
+  .mode-btn.on .num { color: rgba(255,255,255,0.6); }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-size: 13px; font-weight: 600; color: var(--line); }
+  .slider-group .val {
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 13px; color: var(--accent); font-weight: 700;
+  }
+  .slider-group input[type=range] {
+    width: 100%; accent-color: var(--accent);
+  }
+  .def-list { display: flex; flex-direction: column; gap: 8px; }
+  .def-item {
+    padding: 8px 10px; border-left: 2px solid var(--hint);
+    background: #FBF8F0;
+  }
+  .def-name {
+    font-size: 11px; color: var(--muted); font-weight: 600;
+    margin-bottom: 4px; letter-spacing: 0.02em;
+  }
+  .def-eq { color: var(--line); font-size: 13px; line-height: 1.6; }
+  .insight {
+    padding: 10px 12px; border-radius: 3px;
+    background: #F0F4E8; border-left: 3px solid var(--rational);
+    font-size: 12px; color: var(--line); line-height: 1.55;
+  }
+  .insight.real { background: #FBEDE3; border-left-color: var(--real); }
+  .insight strong { color: var(--accent); }
+  .hint-line {
+    font-size: 11px; color: var(--muted);
+    font-family: 'D2Coding', monospace; margin-top: 8px;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 8px; }
+  .btn {
+    flex: 1; padding: 8px 12px;
+    border: 1px solid var(--line); background: var(--board);
+    border-radius: 3px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    color: var(--line); transition: background 0.12s;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .legend {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted);
+  }
+  .legend .swatch {
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 2px; margin-right: 4px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="root">
+  <header class="ea-header">
+    <h1 class="ea-title">지수의 확장 — 유리수와 실수 지수</h1>
+    <p class="ea-sub">정수 → 유리수 → 실수 지수의 자연스러운 확장 과정을 시각으로.</p>
+  </header>
+  <main class="stage">
+    <div class="stage-head">
+      <div class="stage-title" id="stageTitle">1. 정수 지수 복습</div>
+      <div class="stage-sub" id="stageSub">$a^x\ \text{for}\ x \in \mathbb{Z}$</div>
+    </div>
+    <div class="formula-bar">
+      <div class="big-eq" id="bigEq"></div>
+    </div>
+    <canvas id="canvas"></canvas>
+  </main>
+  <aside class="side">
+    <div class="wb-card">
+      <p class="card-title">학습 단계 · 1–5 키</p>
+      <div class="mode-grid" id="modeGrid">
+        <button class="mode-btn on" data-mode="int"><span class="num">1</span>정수</button>
+        <button class="mode-btn" data-mode="root"><span class="num">2</span>거듭제곱근</button>
+        <button class="mode-btn" data-mode="rat"><span class="num">3</span>유리수 지수</button>
+        <button class="mode-btn" data-mode="real"><span class="num">4</span>실수 지수</button>
+        <button class="mode-btn" data-mode="unify"><span class="num">5</span>통합 그래프</button>
+      </div>
+    </div>
+    <div class="wb-card tight" id="controlsCard">
+      <p class="card-title">조절 슬라이더</p>
+      <div id="sliderArea"></div>
+    </div>
+    <div class="wb-card" id="insightCard">
+      <p class="card-title">핵심 깨달음</p>
+      <div id="insightBody"></div>
+    </div>
+    <div class="wb-card tight">
+      <p class="card-title">색상 범례</p>
+      <div class="legend">
+        <span><span class="swatch" style="background:#1F3A5F"></span>정수 지수</span>
+        <span><span class="swatch" style="background:#5C7A2E"></span>유리수 지수</span>
+        <span><span class="swatch" style="background:#C75D2C"></span>실수 지수</span>
+        <span><span class="swatch" style="background:#5E4B8C"></span>거듭제곱근</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="resetBtn">초기화 (R)</button>
+      </div>
+      <div class="hint-line">1–5 모드 · ←/→ 슬라이더 · R 리셋</div>
+    </div>
+  </aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

@@ -6,6 +6,13 @@
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
+// 폭격기 SVG 이미지 (B-17 스타일 평면도) — 캔버스에 drawImage 로 합성
+const bomberImg = new Image();
+let bomberReady = false;
+bomberImg.onload = () => { bomberReady = true; markDirty(); };
+bomberImg.onerror = () => { /* 실패 시 그대로 빈 동체 — 라벨/점은 유지 */ };
+bomberImg.src = "bomber.svg";
+
 const stepListEl = document.getElementById("stepList");
 const stepPill = document.getElementById("stepPill");
 const stepNumLabel = document.getElementById("stepNumLabel");
@@ -92,22 +99,27 @@ const STEPS = [
 
 const CASES = [
   {
+    icon: "👤",
     tag: "성공자 인터뷰",
     body: "베스트셀러 자기계발서 \"성공한 CEO 100명 인터뷰\" — 그들의 공통 습관이 성공의 비결로 소개된다. 하지만 같은 습관을 가진 채 실패한 수많은 사람은 인터뷰되지 않았다.",
   },
   {
+    icon: "📈",
     tag: "살아남은 펀드",
     body: "최근 10년 평균 수익률 상위 펀드 광고. 그 기간 동안 청산되어 사라진 펀드들은 통계에서 빠져 있다 (생존편향 효과: 연 수익률 1~2%p 부풀려짐).",
   },
   {
+    icon: "🐈",
     tag: "고양이 낙하 역설",
     body: "수의사 보고: 7층 이상에서 떨어진 고양이가 더 적게 다친다. 실제로는 즉사한 고양이는 병원에 오지 않아 통계에서 사라졌을 뿐.",
   },
   {
+    icon: "🏛️",
     tag: "오래된 건물의 미신",
     body: "\"옛날 건물이 더 튼튼하다\" — 약한 옛 건물은 이미 무너져 사라졌고, 살아남은 튼튼한 옛 건물만 우리 눈에 보인다.",
   },
   {
+    icon: "⛑️",
     tag: "전쟁터 헬멧 통계",
     body: "헬멧 도입 후 머리 부상 환자가 늘었다. 헬멧이 위험해진 게 아니라, 헬멧 없으면 사망(통계 제외)했을 사람이 부상으로 살아 통계에 잡힌 것.",
   },
@@ -278,100 +290,27 @@ function clearBg(layout) {
 }
 
 function drawPlane(b) {
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = COLOR.ink;
-
-  // 동체 (가로 직사각형 + 코끝 둥글게)
-  ctx.fillStyle = COLOR.fuselage;
-  ctx.beginPath();
-  // 동체 윤곽: 코(왼쪽 둥근) → 동체 → 꼬리 (오른쪽 좁아짐)
-  const noseTipX = -0.92, noseEndX = -0.7;
-  const tailStartX = 0.45, tailEndX = 0.85;
-  const fuselageY = 0.06;
-  // 위쪽
-  ctx.moveTo(...pToScreen(noseTipX, 0, b)); // 코끝 중앙
-  ctx.bezierCurveTo(
-    ...pToScreen(noseTipX, -fuselageY * 0.7, b),
-    ...pToScreen(noseEndX, -fuselageY, b),
-    ...pToScreen(noseEndX + 0.05, -fuselageY, b)
-  );
-  ctx.lineTo(...pToScreen(tailStartX, -fuselageY, b));
-  ctx.lineTo(...pToScreen(tailEndX, -0.02, b));
-  ctx.lineTo(...pToScreen(tailEndX, 0.02, b));
-  ctx.lineTo(...pToScreen(tailStartX, fuselageY, b));
-  ctx.lineTo(...pToScreen(noseEndX + 0.05, fuselageY, b));
-  ctx.bezierCurveTo(
-    ...pToScreen(noseEndX, fuselageY, b),
-    ...pToScreen(noseTipX, fuselageY * 0.7, b),
-    ...pToScreen(noseTipX, 0, b)
-  );
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // 좌측 날개 (위 — 화면 기준 위쪽 = y 음수)
-  ctx.fillStyle = COLOR.fuselage;
-  ctx.beginPath();
-  ctx.moveTo(...pToScreen(-0.18, -0.06, b));
-  ctx.lineTo(...pToScreen(-0.05, -0.6, b));
-  ctx.lineTo(...pToScreen(0.18, -0.6, b));
-  ctx.lineTo(...pToScreen(0.20, -0.06, b));
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // 우측 날개 (아래 — y 양수)
-  ctx.beginPath();
-  ctx.moveTo(...pToScreen(-0.18, 0.06, b));
-  ctx.lineTo(...pToScreen(-0.05, 0.6, b));
-  ctx.lineTo(...pToScreen(0.18, 0.6, b));
-  ctx.lineTo(...pToScreen(0.20, 0.06, b));
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // 수평 안정판 (꼬리 양옆 작은 날개)
-  ctx.beginPath();
-  ctx.moveTo(...pToScreen(0.62, -0.04, b));
-  ctx.lineTo(...pToScreen(0.66, -0.24, b));
-  ctx.lineTo(...pToScreen(0.83, -0.22, b));
-  ctx.lineTo(...pToScreen(0.84, -0.04, b));
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(...pToScreen(0.62, 0.04, b));
-  ctx.lineTo(...pToScreen(0.66, 0.24, b));
-  ctx.lineTo(...pToScreen(0.83, 0.22, b));
-  ctx.lineTo(...pToScreen(0.84, 0.04, b));
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // 엔진 (날개 안쪽 두 개)
-  ctx.fillStyle = COLOR.fuselageDark;
-  for (const [cx, cy] of [[-0.05, -0.34], [-0.05, 0.34]]) {
-    const [sx, sy] = pToScreen(cx, cy, b);
-    const rx = (b.pw / 2) * 0.07;
-    const ry = (b.ph / 2) * 0.09;
+  // 동체·날개·엔진·조종석·꼬리는 외부 SVG(bomber.svg)로 일괄 렌더.
+  // 좌표계: SVG viewBox(0..800, 0..500) 가 normalized [-1..1]^2 와 일치하도록 설계됨.
+  // 따라서 plane bounds 사각형 (cx-pw/2, cy-ph/2)..(cx+pw/2, cy+ph/2) 에 그대로 매핑.
+  if (bomberReady && bomberImg.naturalWidth > 0) {
+    const dx = b.cx - b.pw / 2;
+    const dy = b.cy - b.ph / 2;
+    ctx.drawImage(bomberImg, dx, dy, b.pw, b.ph);
+  } else {
+    // 폴백: 옅은 윤곽만 그려 표본점이 떠다니는 듯 보이지 않게
+    ctx.fillStyle = COLOR.fuselage;
+    ctx.strokeStyle = COLOR.ink;
+    ctx.lineWidth = 2;
+    const [x0, y0] = pToScreen(-0.92, -0.06, b);
+    const [x1, y1] = pToScreen(0.85, 0.06, b);
     ctx.beginPath();
-    ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.rect(x0, y0, x1 - x0, y1 - y0);
     ctx.fill();
     ctx.stroke();
   }
 
-  // 조종석 (캐노피, 코 근처)
-  const [cpx, cpy] = pToScreen(-0.78, 0, b);
-  const cprx = (b.pw / 2) * 0.085;
-  const cpry = (b.ph / 2) * 0.06;
-  ctx.fillStyle = "#7F8DA0";
-  ctx.beginPath();
-  ctx.ellipse(cpx, cpy, cprx, cpry, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // 부위 라벨 (작게)
+  // 부위 라벨 (작게) — SVG 위에 캔버스로 한국어 라벨 오버레이
   ctx.fillStyle = COLOR.ink;
   ctx.font = "11px D2Coding, monospace";
   ctx.textAlign = "center";
@@ -527,7 +466,7 @@ function syncStepUI() {
 
 function syncCaseUI() {
   const c = CASES[state.caseIdx];
-  caseTagEl.textContent = c.tag;
+  caseTagEl.textContent = (c.icon ? c.icon + "  " : "") + c.tag;
   caseBody.textContent = c.body;
   caseDotsEl.innerHTML = "";
   for (let i = 0; i < CASES.length; i++) {

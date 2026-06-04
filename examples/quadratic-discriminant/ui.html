@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>이차방정식 판별식 D</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --primary: #1F3A5F;
+    --accent: #C9302C;
+    --grid: #E2E8F0;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #16A34A;
+    --series-4: #F97316;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif; }
+  .root { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage { position: relative; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--primary);
+    text-align: center;
+    letter-spacing: -0.01em;
+  }
+  .formula .line { color: var(--accent); }
+  #canvas {
+    flex: 1; min-height: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    display: block;
+    width: 100%;
+  }
+  .controls {
+    padding: 22px;
+    background: white;
+    border-left: 1px solid var(--grid);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 10px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 13px; }
+  .slider-group .val { font-family: 'D2Coding', monospace; font-size: 13px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .modes { display: flex; gap: 6px; }
+  .modes button {
+    flex: 1; padding: 8px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .modes button.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1; padding: 9px;
+    border-radius: 8px; border: 1px solid var(--grid);
+    background: white; cursor: pointer; font-size: 14px; font-family: inherit;
+  }
+  .actions button.primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .dcard {
+    padding: 14px 16px;
+    border-radius: 10px;
+    text-align: center;
+    font-family: 'D2Coding', monospace;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.18s ease;
+  }
+  .dcard.pos { background: #FEF2F2; color: var(--accent); border: 1px solid #FCA5A5; }
+  .dcard.zero { background: #FFEDD5; color: var(--series-4); border: 1px solid #FB923C; animation: pulse 0.9s infinite; }
+  .dcard.neg { background: #DBEAFE; color: var(--series-1); border: 1px solid #93C5FD; }
+  .dcard.disabled { background: #F1F5F9; color: var(--muted); border: 1px dashed #CBD5E1; opacity: 0.7; }
+  input[type=range]:disabled { opacity: 0.45; cursor: not-allowed; }
+  input[type=range].locked { filter: grayscale(0.6); }
+  .dcard .big { font-size: 28px; font-weight: 700; }
+  .dcard .small { font-size: 12px; margin-top: 4px; opacity: 0.8; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  .summary {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .summary strong { color: var(--ink); font-family: 'D2Coding', monospace; }
+  .legend { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .legend span.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="root ea-root">
+  <header class="ea-header" hidden></header>
+  <div class="stage ea-stage">
+    <div class="formula" id="formula"></div>
+    <canvas id="canvas"></canvas>
+  </div>
+  <aside class="controls ea-controls">
+    <div>
+      <h2>판별식 D — 그래프와 직선</h2>
+      <p class="lead">포물선과 직선의 교점은 $ax^2+(b-m)x+(c-n)=0$ 의 실근. 판별식 $D$의 부호로 교점 개수가 결정됩니다.</p>
+    </div>
+    <div class="modes">
+      <button id="modeAll" class="active">5개 슬라이더</button>
+      <button id="modeShift">직선 평행이동</button>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">a · 포물선 폭/방향</span><span class="val" id="aVal">1.00</span></div>
+      <input id="a" min="-3" max="3" step="0.05" value="1" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">b</span><span class="val" id="bVal">0.0</span></div>
+      <input id="b" min="-6" max="6" step="0.1" value="0" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">c</span><span class="val" id="cVal">−2.0</span></div>
+      <input id="c" min="-6" max="6" step="0.1" value="-2" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">m · 직선 기울기</span><span class="val" id="mVal">1.0</span></div>
+      <input id="m" min="-6" max="6" step="0.1" value="1" type="range"/>
+    </div>
+    <div class="slider-group">
+      <div class="row"><span class="label">n · 직선 y절편</span><span class="val" id="nVal">0.0</span></div>
+      <input id="n" min="-8" max="8" step="0.1" value="0" type="range"/>
+    </div>
+    <div class="dcard" id="dcard">
+      <div class="big" id="dBig">D = 0.00</div>
+      <div class="small" id="dSmall">교점 0개</div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="findTangent">접선 위치 찾기</button>
+      <button id="reset">기본값</button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="legend">
+      <div><span class="swatch" style="background: var(--series-1)"></span>포물선</div>
+      <div><span class="swatch" style="background: var(--series-2)"></span>직선</div>
+      <div><span class="swatch" style="background: var(--series-4)"></span>교점</div>
+    </div>
+  </aside>
+  <footer class="ea-status" hidden></footer>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

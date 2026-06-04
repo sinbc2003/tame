@@ -6,15 +6,25 @@
 <title>데카르트의 파리 — 좌표평면 도입</title>
 <style>
     :root {
+      /* 디자인 토큰 9종 */
       --bg: #F5EFE0;
-      --surface: #FFFCF5;
-      --surface-2: #EFE7D2;
       --ink: #3E2C1B;
       --muted: #8B7355;
-      --primary: #A57F4C;
       --accent: #C75D2C;
-      --border: #E8DCC4;
+      --primary: #A57F4C;
+      --grid: #E8DCC4;
+      --axis: #6B4F2E;
       --curve: #6B4F2E;
+      --base: #B89A6F;
+      /* 시리즈 */
+      --series-1: #6B4F2E;
+      --series-2: #C75D2C;
+      --series-3: #6B7E4E;
+      --series-4: #A57F4C;
+      /* 표면 */
+      --surface: #FFFCF5;
+      --surface-2: #EFE7D2;
+      --border: #E8DCC4;
       --highlight: #D4A35C;
       --success: #6B7E4E;
       --soft: #B89A6F;
@@ -344,10 +354,10 @@
 <div class="quad" id="exploreQuad">아직 클릭하지 않았어요.</div>
 </div>
 <div class="legend">
-<span><span class="swatch" style="background: var(--surface)"></span>제1사분면 (+, +)</span>
-<span><span class="swatch" style="background: #ECE3CC"></span>제2사분면 (−, +)</span>
-<span><span class="swatch" style="background: var(--bg)"></span>제3사분면 (−, −)</span>
-<span><span class="swatch" style="background: #E5DCC0"></span>제4사분면 (+, −)</span>
+<span><span class="swatch" style="background: var(--surface)"></span>제1사분면 $(+, +)$</span>
+<span><span class="swatch" style="background: #ECE3CC"></span>제2사분면 $(-, +)$</span>
+<span><span class="swatch" style="background: var(--bg)"></span>제3사분면 $(-, -)$</span>
+<span><span class="swatch" style="background: #E5DCC0"></span>제4사분면 $(+, -)$</span>
 </div>
 <p class="muted">키보드 <code>1</code>·<code>2</code>·<code>3</code> 으로 모드를 빠르게 바꿀 수 있습니다.</p>
 </section>

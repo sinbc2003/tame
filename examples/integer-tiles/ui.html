@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>정수 사칙 - 타일과 화살표</title>
+<style>
+  :root {
+    --bg: #FAFBFD;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --accent: #C9302C;
+    --primary: #1F3A5F;
+    --grid: #E2E8F0;
+    --axis: #475569;
+    --curve: #1F3A5F;
+    --base: #94A3B8;
+    --series-1: #1F3A5F;
+    --series-2: #C9302C;
+    --series-3: #0E9F6E;
+    --series-4: #B45309;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  .root { display: grid; grid-template-columns: 1fr 320px; height: 100vh; }
+  .stage { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  canvas { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); flex: 1; }
+  .formula {
+    font-family: 'D2Coding', 'Cascadia Code', 'Consolas', monospace;
+    font-size: 28px; font-weight: 600; color: var(--primary);
+    letter-spacing: -0.01em;
+  }
+  .formula .red { color: var(--accent); }
+  .formula .eq { color: var(--muted); margin: 0 8px; }
+  .controls {
+    padding: 24px; background: white;
+    border-left: 1px solid var(--grid);
+    display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  }
+  h2 { margin: 0 0 4px 0; font-size: 18px; color: var(--primary); }
+  p.lead { margin: 0 0 8px 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .slider-group { display: flex; flex-direction: column; gap: 6px; }
+  .slider-group .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider-group .label { font-weight: 600; font-size: 14px; }
+  .slider-group .val { font-family: 'D2Coding', 'Consolas', monospace; font-size: 14px; color: var(--accent); }
+  .slider-group input[type=range] { width: 100%; }
+  .op-row { display: flex; gap: 6px; }
+  .op-btn {
+    flex: 1; padding: 8px 0;
+    border: 1px solid var(--grid); border-radius: 6px;
+    background: white; cursor: pointer;
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 18px; font-weight: 600; color: var(--ink);
+  }
+  .op-btn.active {
+    background: var(--primary); color: white; border-color: var(--primary);
+  }
+  .toggles { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .result-box {
+    padding: 12px 14px;
+    background: #F1F5F9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .result-box strong {
+    color: var(--ink);
+    font-family: 'D2Coding', 'Consolas', monospace;
+    font-size: 14px;
+  }
+  .result-box .res {
+    color: var(--accent);
+    font-size: 16px;
+  }
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reset-btn:hover { background: #F1F5F9; }
+</style>
+</head>
+<body>
+<div class="root">
+<div class="stage">
+  <div class="formula" id="formula"><span class="red">−3</span> <span class="eq">×</span> <span class="red">−2</span> <span class="eq">=</span> <span>+6</span></div>
+  <canvas id="canvas"></canvas>
+</div>
+<aside class="controls">
+  <div>
+    <h2>정수 사칙 모델</h2>
+    <p class="lead">위쪽 칠판은 <span style="color:var(--accent);font-weight:600;">빨강$(+)$</span>·<span style="color:var(--primary);font-weight:600;">파랑$(-)$</span> 타일, 아래는 수직선의 화살표 합성. 두 모델이 같은 답에 도달하는 과정을 동시에 봅니다.</p>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">a · 첫째 수</span><span class="val" id="aVal">−3</span></div>
+    <input id="a" type="range" min="-9" max="9" step="1" value="-3"/>
+  </div>
+
+  <div class="slider-group">
+    <div class="row"><span class="label">b · 둘째 수</span><span class="val" id="bVal">−2</span></div>
+    <input id="b" type="range" min="-9" max="9" step="1" value="-2"/>
+  </div>
+
+  <div>
+    <div class="row" style="display:flex;justify-content:space-between;margin-bottom:6px;">
+      <span class="label" style="font-weight:600;font-size:14px;">연산</span>
+    </div>
+    <div class="op-row" id="opRow">
+      <button class="op-btn" data-op="+">+</button>
+      <button class="op-btn" data-op="-">−</button>
+      <button class="op-btn active" data-op="*">×</button>
+      <button class="op-btn" data-op="/">÷</button>
+    </div>
+  </div>
+
+  <button class="reset-btn" id="cycle" style="margin-top:0;">다음 시나리오 보기</button>
+
+  <div class="result-box" id="resultBox">
+    a = <strong>−3</strong> · b = <strong>−2</strong> · op = <strong>×</strong><br/>
+    결과: <strong class="res">+6</strong><br/>
+    <span style="font-size:12px;">음수 그룹의 반대 = 양수 (음수×음수 모델)</span>
+  </div>
+
+  <button class="reset-btn" id="reset">기본값으로 리셋</button>
+</aside>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

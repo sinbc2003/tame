@@ -5,7 +5,7 @@
   "name": "일차방정식 — 균형 저울로 풀어보기",
   "shortDescription": "양팔 저울 시각으로 등식의 성질을 체험하며 일차방정식을 단계별로 푸는 시연 앱",
   "description": "양팔 저울 위에 일차방정식의 좌·우변을 시각화하여, 등식의 성질('양변에 같은 수를 더하거나 빼거나, 0이 아닌 같은 수를 곱하거나 나누어도 등호가 유지된다')을 손에 잡히는 감각으로 학습한다. 학생이 +1, -1, +x, -x, ×2, ÷2, 동류항 정리 버튼을 눌러 양변을 동시에 변형하며 x = ? 형태에 도달한다. 한쪽만 변형하는 잘못된 조작은 저울이 기울며 시각적으로 오류를 알린다.\n\n적용 단원: 중1 일차방정식 / 공통수학1 방정식과 부등식.",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "author": {
     "name": "신병철",
     "email": "byeongchul@edu-shin.com",
@@ -54,8 +54,34 @@
     "version": "2022",
     "level": "middle",
     "subject": "수학",
-    "majorUnit": "문자와 식",
-    "minorUnit": "일차방정식의 풀이",
-    "grade": 1
-  }
+    "track": "공통",
+    "majorUnit": "변화와 관계",
+    "minorUnit": "일차방정식과 등식의 성질"
+  },
+  "achievementStandards": [
+    {
+      "code": "9수02-03",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    },
+    {
+      "code": "9수02-04",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "alternativeStandards": [
+    {
+      "code": "9수02-01",
+      "text": null,
+      "domain": null,
+      "subject": null,
+      "level": null
+    }
+  ],
+  "curriculumRemappingNotes": "양팔저울 모델로 등식의 성질을 가르치는 도구로 9수02-03(방정식과 그 해, 등식의 성질 설명)과 9수02-04(일차방정식 풀이·활용)에 정확히 대응. 문자식 활용(9수02-01)과도 연결된다."
 }

@@ -118,7 +118,7 @@ function seededRandom(seed) {
 }
 
 function regenerateJitter() {
-  const rng = seededRandom(state.data.length * 7919 + 1);
+  const rng = seededRandom(state.data.length * 7919 + 1 + (state.jitterSeedTick || 0) * 31);
   state.jitterSeed = state.data.map(() => rng());
 }
 
@@ -221,6 +221,37 @@ function renderRaw() {
   const lo = mn - pad;
   const hi = mx + pad;
 
+  // 계급 경계선 (rawCanvas에서도 슬라이더 변화가 즉각 보이도록)
+  const distEarly = buildDistribution();
+  if (distEarly && distEarly.classes.length > 0) {
+    const startX = distEarly.start;
+    const endX = distEarly.start + distEarly.classes.length * distEarly.width;
+    const xToPxRaw = (xv) => padL + innerW * ((xv - lo) / (hi - lo));
+    ctx.save();
+    ctx.strokeStyle = "rgba(184, 90, 44, 0.35)";
+    ctx.fillStyle = "rgba(184, 90, 44, 0.07)";
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= distEarly.classes.length; k++) {
+      const xv = startX + k * distEarly.width;
+      const px = xToPxRaw(xv);
+      if (px < padL - 2 || px > w - padR + 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(px, padT);
+      ctx.lineTo(px, h - padB);
+      ctx.stroke();
+    }
+    // 짝수 계급 옅은 배경 stripe (시각적 변화 보강)
+    for (let k = 0; k < distEarly.classes.length; k++) {
+      if (k % 2 !== 0) continue;
+      const x1s = xToPxRaw(startX + k * distEarly.width);
+      const x2s = xToPxRaw(startX + (k + 1) * distEarly.width);
+      const xa = Math.max(padL, x1s);
+      const xb = Math.min(w - padR, x2s);
+      if (xb > xa) ctx.fillRect(xa, padT, xb - xa, innerH);
+    }
+    ctx.restore();
+  }
+
   // 수직선 (x축)
   ctx.strokeStyle = COLORS.ink;
   ctx.lineWidth = 1;
@@ -288,10 +319,11 @@ function renderRaw() {
       drawY = py + (targetY - py) * k;
     }
 
-    // 색상: 계급별 alternating accent
+    // 색상: 계급별 alternating accent (stage 0부터 계급 색 노출 → 슬라이더 변화 즉시 시각화)
     let fill = COLORS.inkSoft;
-    if (stage >= 2 && inClass) {
-      fill = (classIdx % 2 === 0) ? COLORS.accent : COLORS.sage;
+    if (inClass) {
+      const palette = [COLORS.accent, COLORS.sage, COLORS.accentSoft, COLORS.bar, COLORS.inkSoft, COLORS.muted];
+      fill = palette[classIdx % palette.length];
     }
     ctx.fillStyle = fill;
     ctx.globalAlpha = 0.85;
@@ -319,6 +351,19 @@ function renderRaw() {
     ctx.textAlign = "left";
     ctx.fillText(`x̄ = ${stats.mean.toFixed(2)}`, mx + 4, padT + 10);
   }
+
+  // 우상단 큰 라벨 (슬라이더 변화 시각 즉시 반영 보강)
+  const wNow = currentWidth();
+  ctx.save();
+  ctx.fillStyle = COLORS.accent;
+  ctx.font = "bold 22px D2Coding, monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.fillText(`w=${wNow}`, w - padR - 4, padT - 18);
+  ctx.font = "11px D2Coding, monospace";
+  ctx.fillStyle = COLORS.muted;
+  ctx.fillText(`start=${classStart()}`, w - padR - 4, padT + 6);
+  ctx.restore();
 
   rawMeta.textContent = `n = ${state.data.length} · 단위: ${state.unit}`;
 }
@@ -518,9 +563,12 @@ function renderHistogram() {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = COLORS.accent;
-      ctx.font = "10px D2Coding, monospace";
-      ctx.textAlign = "left";
-      ctx.fillText(`x̄ ± σ`, mx + 3, y1 + 12);
+      ctx.font = '10px D2Coding, monospace';
+      ctx.textAlign = 'center';
+      // μ−σ, μ, μ+σ 각각 라벨
+      if (lx > x0) ctx.fillText('μ−σ=' + (stats.mean - stats.sd).toFixed(1), lx, y1 + 12);
+      ctx.fillText('μ=' + stats.mean.toFixed(1), mx, y1 + 12);
+      if (rx < x1) ctx.fillText('μ+σ=' + (stats.mean + stats.sd).toFixed(1), rx, y1 + 12);
     }
   }
 
@@ -785,9 +833,13 @@ widthSlider.addEventListener("input", () => {
   state.widthIdx = parseInt(widthSlider.value, 10);
   state.startOffset = 0;
   startSlider.value = "0";
+  // jitter 재생성으로 시각 변화 보강 (raw 점 위치 흔들림)
+  state.jitterSeedTick = (state.jitterSeedTick || 0) + 1;
+  regenerateJitter();
   updateLabels();
   startBarLerp();
   saveState();
+  render();
 });
 
 startSlider.addEventListener("input", () => {

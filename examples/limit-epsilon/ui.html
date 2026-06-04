@@ -22,6 +22,13 @@
       --eps-line: #C75D2C;
       --delta-band: rgba(107, 126, 78, 0.14);
       --delta-line: #6B7E4E;
+    
+      /* F3 design tokens (additive — 충돌 회피) */
+          --primary: #1F3A5F;
+          --grid: #E2E8F0;
+          --axis: #475569;
+          --curve-line: #1F3A5F;
+          --base: #94A3B8;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -331,7 +338,7 @@
       <canvas id="canvas"></canvas>
       <div class="stage-overlay" id="overlay">
         <div><b>좌측에서 →</b> · <b>← 우측에서</b> 진동하며 접근</div>
-        <div>가로 띠 = ε(허용오차) · 세로 띠 = δ</div>
+        <div>가로 띠 $=\varepsilon$(허용오차) · 세로 띠 $=\delta$</div>
       </div>
     </main>
 
@@ -339,17 +346,18 @@
       <h2>함수 선택</h2>
       <div class="fn-picker" id="fn-picker"></div>
 
-      <h2>접근하는 점 a</h2>
-      <div class="ea-control-group">
-        <div class="vrow"><span>$a$ 값</span><span class="v" id="aVal">1.00</span></div>
-        <input type="range" id="aSlider" />
-      </div>
-
-      <h2>허용오차 ε</h2>
+      <!-- F3:eps-first -->
+      <h2>허용오차 $\varepsilon$</h2>
       <div class="ea-control-group">
         <div class="vrow"><span>$\varepsilon$ (가로 띠 폭)</span><span class="v" id="epsVal">0.50</span></div>
         <input type="range" id="epsSlider" min="0.05" max="2" step="0.01" value="0.5" />
         <div class="vrow"><span>$\delta$ (자동 계산)</span><span class="v" id="deltaVal">—</span></div>
+      </div>
+
+      <h2>접근하는 점 $a$</h2>
+      <div class="ea-control-group">
+        <div class="vrow"><span>$a$ 값</span><span class="v" id="aVal">1.00</span></div>
+        <input type="range" id="aSlider" />
       </div>
 
       <h2>모드</h2>
@@ -362,12 +370,12 @@
       <h2>액션</h2>
       <div class="btn-row">
         <button class="ea-btn primary" id="playBtn">재생</button>
-        <button class="ea-btn" id="zoomBtn">줌인</button>
+        <button class="ea-btn" id="zoomBtn">ε 구간 확대</button>
         <button class="ea-btn" id="resetBtn">리셋</button>
       </div>
 
       <div class="formula-card">
-        <span class="lbl">ε-δ 정의</span>
+        <span class="lbl">$\varepsilon$-$\delta$ 정의</span>
         <div class="eq-block" id="eq-epsdelta"></div>
       </div>
 
@@ -377,7 +385,7 @@
       </div>
 
       <div class="formula-card">
-        <span class="lbl">0/0 변형</span>
+        <span class="lbl">$0/0$ 변형</span>
         <div class="eq-block" id="eq-trans"></div>
       </div>
     </aside>
